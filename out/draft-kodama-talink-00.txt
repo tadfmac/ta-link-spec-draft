@@ -29,8 +29,10 @@ About This Document
 
    This note is to be removed before publishing as an RFC.
 
-   Status information for this document may be found at
-   https://datatracker.ietf.org/doc/draft-kodama-talink/.
+   The latest revision of this draft can be found at
+   https://tadfmac.github.io/ta-link-spec-draft/.  Status information
+   for this document may be found at https://datatracker.ietf.org/doc/
+   draft-kodama-talink/.
 
    Source for this draft and an issue tracker can be found at
    https://github.com/tadfmac/ta-link-spec-draft.
@@ -45,10 +47,8 @@ Status of This Memo
    working documents as Internet-Drafts.  The list of current Internet-
    Drafts is at https://datatracker.ietf.org/drafts/current/.
 
-   Internet-Drafts are draft documents valid for a maximum of six months
-   and may be updated, replaced, or obsoleted by other documents at any
-   time.  It is inappropriate to use Internet-Drafts as reference
-   material or to cite them other than as "work in progress."
+
+
 
 
 
@@ -57,6 +57,11 @@ Kodama                    Expires 24 June 2027                  [Page 1]
 
 Internet-Draft                   ta-link                   December 2026
 
+
+   Internet-Drafts are draft documents valid for a maximum of six months
+   and may be updated, replaced, or obsoleted by other documents at any
+   time.  It is inappropriate to use Internet-Drafts as reference
+   material or to cite them other than as "work in progress."
 
    This Internet-Draft will expire on 24 June 2027.
 
@@ -78,34 +83,29 @@ Table of Contents
 
    1.  Introduction  . . . . . . . . . . . . . . . . . . . . . . . .   3
      1.1.  Motivation: Why Not IP and UDP  . . . . . . . . . . . . .   4
-     1.2.  Requirements Language . . . . . . . . . . . . . . . . . .   5
+     1.2.  Requirements Language . . . . . . . . . . . . . . . . . .   6
      1.3.  Terminology . . . . . . . . . . . . . . . . . . . . . . .   6
-     1.4.  Versions  . . . . . . . . . . . . . . . . . . . . . . . .   6
+     1.4.  Versions  . . . . . . . . . . . . . . . . . . . . . . . .   7
    2.  Architecture and Scope  . . . . . . . . . . . . . . . . . . .   7
-   3.  Requirements on the Underlying 802.11 Implementation  . . . .   8
+   3.  Requirements on the Underlying 802.11 Implementation  . . . .   9
    4.  Frame Format  . . . . . . . . . . . . . . . . . . . . . . . .   9
      4.1.  Conventions . . . . . . . . . . . . . . . . . . . . . . .   9
      4.2.  Overview  . . . . . . . . . . . . . . . . . . . . . . . .   9
-     4.3.  MAC Header  . . . . . . . . . . . . . . . . . . . . . . .   9
+     4.3.  MAC Header  . . . . . . . . . . . . . . . . . . . . . . .  10
      4.4.  Category and Organization Identifier  . . . . . . . . . .  10
-     4.5.  ta-link Header  . . . . . . . . . . . . . . . . . . . . .  10
-     4.6.  Flags . . . . . . . . . . . . . . . . . . . . . . . . . .  11
+     4.5.  ta-link Header  . . . . . . . . . . . . . . . . . . . . .  11
+     4.6.  Flags . . . . . . . . . . . . . . . . . . . . . . . . . .  12
      4.7.  Optional Fields . . . . . . . . . . . . . . . . . . . . .  12
-     4.8.  Bodies  . . . . . . . . . . . . . . . . . . . . . . . . .  12
-       4.8.1.  DATA  . . . . . . . . . . . . . . . . . . . . . . . .  12
-       4.8.2.  ACK . . . . . . . . . . . . . . . . . . . . . . . . .  12
-       4.8.3.  CTRL  . . . . . . . . . . . . . . . . . . . . . . . .  12
-     4.9.  Length  . . . . . . . . . . . . . . . . . . . . . . . . .  13
-   5.  Reception . . . . . . . . . . . . . . . . . . . . . . . . . .  13
-   6.  Transmission and Acknowledgement  . . . . . . . . . . . . . .  14
-     6.1.  Send Parameters . . . . . . . . . . . . . . . . . . . . .  14
-     6.2.  Acknowledgement Modes . . . . . . . . . . . . . . . . . .  14
-     6.3.  Sender Procedure, Immediate Mode  . . . . . . . . . . . .  15
-     6.4.  Sender Procedure, Link-Assisted Mode  . . . . . . . . . .  15
-       6.4.1.  Attempt . . . . . . . . . . . . . . . . . . . . . . .  15
-       6.4.2.  Transmit Status . . . . . . . . . . . . . . . . . . .  15
-       6.4.3.  Result  . . . . . . . . . . . . . . . . . . . . . . .  15
-     6.5.  Results . . . . . . . . . . . . . . . . . . . . . . . . .  16
+     4.8.  Bodies  . . . . . . . . . . . . . . . . . . . . . . . . .  13
+       4.8.1.  DATA  . . . . . . . . . . . . . . . . . . . . . . . .  13
+       4.8.2.  ACK . . . . . . . . . . . . . . . . . . . . . . . . .  13
+       4.8.3.  CTRL  . . . . . . . . . . . . . . . . . . . . . . . .  13
+     4.9.  Length  . . . . . . . . . . . . . . . . . . . . . . . . .  14
+   5.  Reception . . . . . . . . . . . . . . . . . . . . . . . . . .  14
+   6.  Transmission and Acknowledgement  . . . . . . . . . . . . . .  15
+     6.1.  Send Parameters . . . . . . . . . . . . . . . . . . . . .  15
+     6.2.  Acknowledgement Modes . . . . . . . . . . . . . . . . . .  15
+     6.3.  Sender Procedure, Immediate Mode  . . . . . . . . . . . .  16
 
 
 
@@ -114,37 +114,42 @@ Kodama                    Expires 24 June 2027                  [Page 2]
 Internet-Draft                   ta-link                   December 2026
 
 
-     6.6.  Receiver Acknowledgement  . . . . . . . . . . . . . . . .  17
-     6.7.  Piggybacked Acknowledgement . . . . . . . . . . . . . . .  17
-     6.8.  Limits on Outstanding Sends . . . . . . . . . . . . . . .  17
-     6.9.  Unresponsive Peers  . . . . . . . . . . . . . . . . . . .  18
-   7.  Duplicate Detection and Sender Epoch  . . . . . . . . . . . .  18
-   8.  Timing  . . . . . . . . . . . . . . . . . . . . . . . . . . .  19
-     8.1.  Clock . . . . . . . . . . . . . . . . . . . . . . . . . .  19
-     8.2.  T_ack and Jitter  . . . . . . . . . . . . . . . . . . . .  19
-     8.3.  E2E_WAIT  . . . . . . . . . . . . . . . . . . . . . . . .  20
-     8.4.  Receiver Busy . . . . . . . . . . . . . . . . . . . . . .  20
-     8.5.  Transmit Refusal  . . . . . . . . . . . . . . . . . . . .  20
-   9.  Channel Management  . . . . . . . . . . . . . . . . . . . . .  20
-     9.1.  Channel Move  . . . . . . . . . . . . . . . . . . . . . .  21
-     9.2.  Channel Survey  . . . . . . . . . . . . . . . . . . . . .  21
-   10. Abstract Service Interface  . . . . . . . . . . . . . . . . .  21
-   11. Management Information  . . . . . . . . . . . . . . . . . . .  22
-   12. Protocol Constants  . . . . . . . . . . . . . . . . . . . . .  22
-   13. Implementation Status . . . . . . . . . . . . . . . . . . . .  23
-   14. Security Considerations . . . . . . . . . . . . . . . . . . .  24
-   15. Regulatory and Coexistence Considerations . . . . . . . . . .  25
-   16. IANA Considerations . . . . . . . . . . . . . . . . . . . . .  25
-   17. References  . . . . . . . . . . . . . . . . . . . . . . . . .  25
-     17.1.  Normative References . . . . . . . . . . . . . . . . . .  25
-     17.2.  Informative References . . . . . . . . . . . . . . . . .  26
-   Appendix A.  Example Frames . . . . . . . . . . . . . . . . . . .  28
-   Appendix B.  Design Rationale and Impact on the Upper Layer . . .  28
-   Appendix C.  Alternatives Not Adopted . . . . . . . . . . . . . .  30
-   Appendix D.  Open Issues  . . . . . . . . . . . . . . . . . . . .  31
-   Appendix E.  Change Log . . . . . . . . . . . . . . . . . . . . .  32
-   Acknowledgments . . . . . . . . . . . . . . . . . . . . . . . . .  32
-   Author's Address  . . . . . . . . . . . . . . . . . . . . . . . .  32
+     6.4.  Sender Procedure, Link-Assisted Mode  . . . . . . . . . .  16
+       6.4.1.  Attempt . . . . . . . . . . . . . . . . . . . . . . .  16
+       6.4.2.  Transmit Status . . . . . . . . . . . . . . . . . . .  16
+       6.4.3.  Result  . . . . . . . . . . . . . . . . . . . . . . .  16
+     6.5.  Results . . . . . . . . . . . . . . . . . . . . . . . . .  17
+     6.6.  Receiver Acknowledgement  . . . . . . . . . . . . . . . .  18
+     6.7.  Piggybacked Acknowledgement . . . . . . . . . . . . . . .  18
+     6.8.  Limits on Outstanding Sends . . . . . . . . . . . . . . .  18
+     6.9.  Unresponsive Peers  . . . . . . . . . . . . . . . . . . .  19
+   7.  Duplicate Detection and Sender Epoch  . . . . . . . . . . . .  19
+   8.  Timing  . . . . . . . . . . . . . . . . . . . . . . . . . . .  20
+     8.1.  Clock . . . . . . . . . . . . . . . . . . . . . . . . . .  20
+     8.2.  T_ack and Jitter  . . . . . . . . . . . . . . . . . . . .  20
+     8.3.  E2E_WAIT  . . . . . . . . . . . . . . . . . . . . . . . .  21
+     8.4.  Receiver Busy . . . . . . . . . . . . . . . . . . . . . .  21
+     8.5.  Transmit Refusal  . . . . . . . . . . . . . . . . . . . .  21
+   9.  Channel Management  . . . . . . . . . . . . . . . . . . . . .  21
+     9.1.  Channel Move  . . . . . . . . . . . . . . . . . . . . . .  22
+     9.2.  Channel Survey  . . . . . . . . . . . . . . . . . . . . .  22
+   10. Abstract Service Interface  . . . . . . . . . . . . . . . . .  22
+   11. Management Information  . . . . . . . . . . . . . . . . . . .  23
+   12. Protocol Constants  . . . . . . . . . . . . . . . . . . . . .  23
+   13. Implementation Status . . . . . . . . . . . . . . . . . . . .  24
+   14. Security Considerations . . . . . . . . . . . . . . . . . . .  25
+   15. Regulatory and Coexistence Considerations . . . . . . . . . .  26
+   16. IANA Considerations . . . . . . . . . . . . . . . . . . . . .  26
+   17. References  . . . . . . . . . . . . . . . . . . . . . . . . .  26
+     17.1.  Normative References . . . . . . . . . . . . . . . . . .  26
+     17.2.  Informative References . . . . . . . . . . . . . . . . .  27
+   Appendix A.  Example Frames . . . . . . . . . . . . . . . . . . .  29
+   Appendix B.  Design Rationale and Impact on the Upper Layer . . .  29
+   Appendix C.  Alternatives Not Adopted . . . . . . . . . . . . . .  31
+   Appendix D.  Open Issues  . . . . . . . . . . . . . . . . . . . .  32
+   Appendix E.  Change Log . . . . . . . . . . . . . . . . . . . . .  33
+   Acknowledgments . . . . . . . . . . . . . . . . . . . . . . . . .  33
+   Author's Address  . . . . . . . . . . . . . . . . . . . . . . . .  33
 
 1.  Introduction
 
@@ -157,11 +162,6 @@ Internet-Draft                   ta-link                   December 2026
    interoperability specification nor terms under which others may
    implement them.
 
-   ta-link aims to provide the same class of service with an open
-   specification, so that independent implementations on different chips
-   and operating systems can interoperate.  Its first user is a MIDI
-   link protocol [MIMUZ-LINK].
-
 
 
 
@@ -169,6 +169,11 @@ Kodama                    Expires 24 June 2027                  [Page 3]
 
 Internet-Draft                   ta-link                   December 2026
 
+
+   ta-link aims to provide the same class of service with an open
+   specification, so that independent implementations on different chips
+   and operating systems can interoperate.  Its first user is a MIDI
+   link protocol [MIMUZ-LINK].
 
    Anyone may implement this specification without fee or membership.
    The author does not assert any patent rights against implementations
@@ -213,11 +218,6 @@ Internet-Draft                   ta-link                   December 2026
       discriminatory (not necessarily royalty-free) terms, in the 1.9
       GHz band, with few available chips.
 
-   *  Fast enough, but proprietary: [ESPNOW] and similar vendor
-      transports.  Implementations by others exist, but they reproduce
-      an undocumented format without the vendor's terms and can stop
-      working when the vendor changes it.
-
 
 
 
@@ -225,6 +225,11 @@ Kodama                    Expires 24 June 2027                  [Page 4]
 
 Internet-Draft                   ta-link                   December 2026
 
+
+   *  Fast enough, but proprietary: [ESPNOW] and similar vendor
+      transports.  Implementations by others exist, but they reproduce
+      an undocumented format without the vendor's terms and can stop
+      working when the vendor changes it.
 
    The closest openly published specification found over raw 802.11 is
    [WFB-NG], which carries broadcast data with forward error correction
@@ -265,13 +270,8 @@ Internet-Draft                   ta-link                   December 2026
    and the latency of that network is acceptable, IP-based protocols
    such as RTP-MIDI or Network MIDI 2.0 remain the better choice.
 
-1.2.  Requirements Language
 
-   The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT",
-   "SHOULD", "SHOULD NOT", "RECOMMENDED", "NOT RECOMMENDED", "MAY", and
-   "OPTIONAL" in this document are to be interpreted as described in
-   BCP 14 [RFC2119] [RFC8174] when, and only when, they appear in all
-   capitals, as shown here.
+
 
 
 
@@ -281,6 +281,14 @@ Kodama                    Expires 24 June 2027                  [Page 5]
 
 Internet-Draft                   ta-link                   December 2026
 
+
+1.2.  Requirements Language
+
+   The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT",
+   "SHOULD", "SHOULD NOT", "RECOMMENDED", "NOT RECOMMENDED", "MAY", and
+   "OPTIONAL" in this document are to be interpreted as described in
+   BCP 14 [RFC2119] [RFC8174] when, and only when, they appear in all
+   capitals, as shown here.
 
 1.3.  Terminology
 
@@ -322,14 +330,6 @@ Internet-Draft                   ta-link                   December 2026
    Network ID:  A 16-bit value that separates independent ta-link
       networks on the same channel.
 
-   Lifetime:  The time after which an acknowledged send is not attempted
-      again.
-
-1.4.  Versions
-
-   Three numbers are used, and they are independent of each other:
-
-   Specification version:  The version of this specification as a
 
 
 
@@ -338,6 +338,14 @@ Kodama                    Expires 24 June 2027                  [Page 6]
 Internet-Draft                   ta-link                   December 2026
 
 
+   Lifetime:  The time after which an acknowledged send is not attempted
+      again.
+
+1.4.  Versions
+
+   Three numbers are used, and they are independent of each other:
+
+   Specification version:  The version of this specification as a
       document.  This document is specification version 0.1.4.  Earlier
       private drafts called "v0.1" to "v0.3" are 0.1.1 to 0.1.3.
 
@@ -371,6 +379,21 @@ Internet-Draft                   ta-link                   December 2026
 
 2.  Architecture and Scope
 
+
+
+
+
+
+
+
+
+
+
+Kodama                    Expires 24 June 2027                  [Page 7]
+
+Internet-Draft                   ta-link                   December 2026
+
+
    +-------------------------------+
    | upper layer (policy)          |  e.g., MIDI link protocol
    +-------------------------------+
@@ -386,13 +409,6 @@ Internet-Draft                   ta-link                   December 2026
    abstraction layer) is an implementation matter and is out of scope.
 
    The TLE provides:
-
-
-
-Kodama                    Expires 24 June 2027                  [Page 7]
-
-Internet-Draft                   ta-link                   December 2026
-
 
    *  individually addressed and group addressed datagram transmission;
 
@@ -424,6 +440,16 @@ Internet-Draft                   ta-link                   December 2026
    policy.  ta-link deliberately defines no security mechanism; see
    Section 14.
 
+
+
+
+
+
+Kodama                    Expires 24 June 2027                  [Page 8]
+
+Internet-Draft                   ta-link                   December 2026
+
+
 3.  Requirements on the Underlying 802.11 Implementation
 
    A TLE needs the following from the lower layer.  How they are
@@ -441,14 +467,6 @@ Internet-Draft                   ta-link                   December 2026
        Address 1 is the station's own address or the broadcast address,
        with the received signal strength (RSSI, dBm) and the receive
        time.
-
-
-
-
-Kodama                    Expires 24 June 2027                  [Page 8]
-
-Internet-Draft                   ta-link                   December 2026
-
 
    4.  Channel: set and report the operating channel.
 
@@ -480,6 +498,14 @@ Internet-Draft                   ta-link                   December 2026
 
 4.2.  Overview
 
+
+
+
+Kodama                    Expires 24 June 2027                  [Page 9]
+
+Internet-Draft                   ta-link                   December 2026
+
+
    +------------+----------+----+---------+----------+------+-----+
    | MAC header | Category | OI | ta-link | optional | body | FCS |
    |     24     |    1     | 3  | hdr 8   |  0..7    |      |  4  |
@@ -498,14 +524,6 @@ Internet-Draft                   ta-link                   December 2026
    | Frame Control | Management, Action (0xD0 0x00)                   |
    +---------------+--------------------------------------------------+
    | Duration      | Set by the lower layer                           |
-
-
-
-Kodama                    Expires 24 June 2027                  [Page 9]
-
-Internet-Draft                   ta-link                   December 2026
-
-
    +---------------+--------------------------------------------------+
    | Address 1     | Individually addressed: destination peer.  Group |
    |               | addressed: FF:FF:FF:FF:FF:FF                     |
@@ -536,6 +554,14 @@ Internet-Draft                   ta-link                   December 2026
    not guaranteed, and receivers also check the Magic and Version
    fields.  If a Company ID is obtained from the IEEE Registration
    Authority, it will replace this value.  Until then, this value is for
+
+
+
+Kodama                    Expires 24 June 2027                 [Page 10]
+
+Internet-Draft                   ta-link                   December 2026
+
+
    experiments only and MUST NOT be used in products.
 
    A later wire version may change the Category (for example to the
@@ -554,13 +580,6 @@ Internet-Draft                   ta-link                   December 2026
    +-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 
                           Figure 3: ta-link Header
-
-
-
-Kodama                    Expires 24 June 2027                 [Page 10]
-
-Internet-Draft                   ta-link                   December 2026
-
 
    Magic:  0x7A (provisional).
 
@@ -583,6 +602,21 @@ Internet-Draft                   ta-link                   December 2026
       same value for retransmissions and for repetitions of the same
       CTRL announcement.  The initial value MUST be chosen at random at
       each start.  ACK frames carry 0.
+
+
+
+
+
+
+
+
+
+
+
+Kodama                    Expires 24 June 2027                 [Page 11]
+
+Internet-Draft                   ta-link                   December 2026
+
 
 4.6.  Flags
 
@@ -611,19 +645,34 @@ Internet-Draft                   ta-link                   December 2026
          |      |      | on receipt                              |
          +------+------+-----------------------------------------+
 
-
-
-Kodama                    Expires 24 June 2027                 [Page 11]
-
-Internet-Draft                   ta-link                   December 2026
-
-
                                Table 2: Flags
 
 4.7.  Optional Fields
 
    When their flags are set, optional fields follow the header in this
    order:
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Kodama                    Expires 24 June 2027                 [Page 12]
+
+Internet-Draft                   ta-link                   December 2026
+
 
        +=============+======+========+=============================+
        | Field       | Flag | Octets | Content                     |
@@ -669,7 +718,14 @@ Internet-Draft                   ta-link                   December 2026
 
 
 
-Kodama                    Expires 24 June 2027                 [Page 12]
+
+
+
+
+
+
+
+Kodama                    Expires 24 June 2027                 [Page 13]
 
 Internet-Draft                   ta-link                   December 2026
 
@@ -725,7 +781,7 @@ Internet-Draft                   ta-link                   December 2026
 
 
 
-Kodama                    Expires 24 June 2027                 [Page 13]
+Kodama                    Expires 24 June 2027                 [Page 14]
 
 Internet-Draft                   ta-link                   December 2026
 
@@ -781,7 +837,7 @@ Internet-Draft                   ta-link                   December 2026
 
 
 
-Kodama                    Expires 24 June 2027                 [Page 14]
+Kodama                    Expires 24 June 2027                 [Page 15]
 
 Internet-Draft                   ta-link                   December 2026
 
@@ -837,7 +893,7 @@ Internet-Draft                   ta-link                   December 2026
 
 
 
-Kodama                    Expires 24 June 2027                 [Page 15]
+Kodama                    Expires 24 June 2027                 [Page 16]
 
 Internet-Draft                   ta-link                   December 2026
 
@@ -893,7 +949,7 @@ Internet-Draft                   ta-link                   December 2026
 
 
 
-Kodama                    Expires 24 June 2027                 [Page 16]
+Kodama                    Expires 24 June 2027                 [Page 17]
 
 Internet-Draft                   ta-link                   December 2026
 
@@ -949,7 +1005,7 @@ Internet-Draft                   ta-link                   December 2026
 
 
 
-Kodama                    Expires 24 June 2027                 [Page 17]
+Kodama                    Expires 24 June 2027                 [Page 18]
 
 Internet-Draft                   ta-link                   December 2026
 
@@ -1005,7 +1061,7 @@ Internet-Draft                   ta-link                   December 2026
 
 
 
-Kodama                    Expires 24 June 2027                 [Page 18]
+Kodama                    Expires 24 June 2027                 [Page 19]
 
 Internet-Draft                   ta-link                   December 2026
 
@@ -1061,7 +1117,7 @@ Internet-Draft                   ta-link                   December 2026
 
 
 
-Kodama                    Expires 24 June 2027                 [Page 19]
+Kodama                    Expires 24 June 2027                 [Page 20]
 
 Internet-Draft                   ta-link                   December 2026
 
@@ -1117,7 +1173,7 @@ Internet-Draft                   ta-link                   December 2026
 
 
 
-Kodama                    Expires 24 June 2027                 [Page 20]
+Kodama                    Expires 24 June 2027                 [Page 21]
 
 Internet-Draft                   ta-link                   December 2026
 
@@ -1173,7 +1229,7 @@ Internet-Draft                   ta-link                   December 2026
 
 
 
-Kodama                    Expires 24 June 2027                 [Page 21]
+Kodama                    Expires 24 June 2027                 [Page 22]
 
 Internet-Draft                   ta-link                   December 2026
 
@@ -1229,7 +1285,7 @@ Internet-Draft                   ta-link                   December 2026
 
 
 
-Kodama                    Expires 24 June 2027                 [Page 22]
+Kodama                    Expires 24 June 2027                 [Page 23]
 
 Internet-Draft                   ta-link                   December 2026
 
@@ -1285,7 +1341,7 @@ Internet-Draft                   ta-link                   December 2026
 
 
 
-Kodama                    Expires 24 June 2027                 [Page 23]
+Kodama                    Expires 24 June 2027                 [Page 24]
 
 Internet-Draft                   ta-link                   December 2026
 
@@ -1341,7 +1397,7 @@ Internet-Draft                   ta-link                   December 2026
 
 
 
-Kodama                    Expires 24 June 2027                 [Page 24]
+Kodama                    Expires 24 June 2027                 [Page 25]
 
 Internet-Draft                   ta-link                   December 2026
 
@@ -1397,7 +1453,7 @@ Internet-Draft                   ta-link                   December 2026
 
 
 
-Kodama                    Expires 24 June 2027                 [Page 25]
+Kodama                    Expires 24 June 2027                 [Page 26]
 
 Internet-Draft                   ta-link                   December 2026
 
@@ -1453,7 +1509,7 @@ Internet-Draft                   ta-link                   December 2026
 
 
 
-Kodama                    Expires 24 June 2027                 [Page 26]
+Kodama                    Expires 24 June 2027                 [Page 27]
 
 Internet-Draft                   ta-link                   December 2026
 
@@ -1509,7 +1565,7 @@ Internet-Draft                   ta-link                   December 2026
 
 
 
-Kodama                    Expires 24 June 2027                 [Page 27]
+Kodama                    Expires 24 June 2027                 [Page 28]
 
 Internet-Draft                   ta-link                   December 2026
 
@@ -1565,7 +1621,7 @@ Appendix B.  Design Rationale and Impact on the Upper Layer
 
 
 
-Kodama                    Expires 24 June 2027                 [Page 28]
+Kodama                    Expires 24 June 2027                 [Page 29]
 
 Internet-Draft                   ta-link                   December 2026
 
@@ -1621,7 +1677,7 @@ Internet-Draft                   ta-link                   December 2026
 
 
 
-Kodama                    Expires 24 June 2027                 [Page 29]
+Kodama                    Expires 24 June 2027                 [Page 30]
 
 Internet-Draft                   ta-link                   December 2026
 
@@ -1677,7 +1733,7 @@ Appendix C.  Alternatives Not Adopted
 
 
 
-Kodama                    Expires 24 June 2027                 [Page 30]
+Kodama                    Expires 24 June 2027                 [Page 31]
 
 Internet-Draft                   ta-link                   December 2026
 
@@ -1733,7 +1789,7 @@ Appendix D.  Open Issues
 
 
 
-Kodama                    Expires 24 June 2027                 [Page 31]
+Kodama                    Expires 24 June 2027                 [Page 32]
 
 Internet-Draft                   ta-link                   December 2026
 
@@ -1789,4 +1845,4 @@ Author's Address
 
 
 
-Kodama                    Expires 24 June 2027                 [Page 32]
+Kodama                    Expires 24 June 2027                 [Page 33]

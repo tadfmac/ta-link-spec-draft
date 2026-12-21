@@ -9,6 +9,7 @@ v: 3
 date: 2026-12-21
 venue:
   github: "tadfmac/ta-link-spec-draft"
+  latest: "https://tadfmac.github.io/ta-link-spec-draft/"
 keyword:
   - 802.11
   - action frame

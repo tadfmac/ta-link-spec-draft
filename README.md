@@ -8,6 +8,8 @@ ta-link is a thin transport that carries small datagrams (for example MIDI messa
 
 This repository contains the specification only. The reference implementation is not part of it.
 
+**Read online: https://tadfmac.github.io/ta-link-spec-draft/** (English, and the Japanese translation)
+
 ## Status
 
 This is the **editor's copy** of an individual Internet-Draft, written in the IETF format. **It has not been submitted to the IETF yet**, and it is changing often. The boilerplate in the rendered text ("This Internet-Draft is submitted ...", the datatracker link) describes the document as it will be once submitted.
@@ -28,6 +30,7 @@ Each specification version is tagged in this repository (for example `v0.1.4`). 
 | [`out/draft-kodama-talink-00.txt`](out/draft-kodama-talink-00.txt), [`.html`](out/draft-kodama-talink-00.html), [`.xml`](out/draft-kodama-talink-00.xml) | Rendered draft |
 | [`draft-kodama-talink-00.ja.md`](draft-kodama-talink-00.ja.md), [`out/draft-kodama-talink-00.ja.html`](out/draft-kodama-talink-00.ja.html) | Unofficial Japanese translation |
 | [`tools/render_ja.py`](tools/render_ja.py) | Renders the Japanese translation to HTML with the same style |
+| [`index.html`](index.html) | Top page of the GitHub Pages site |
 
 ## License and patents
 
@@ -66,6 +69,8 @@ ESP-NOW showed that a connectionless low-latency transport directly over 802.11 
 ta-link は、近くの機器どうしが、小さなデータ（MIDI のメッセージなど）を、数ミリ秒を十分に下回る往復の時間でやり取りするための、薄いトランスポートです。アクセスポイントも IP も使わず、802.11 の上に直接置きます。ESP-NOW のような会社独自のトランスポートに代わる、オープンなものを目指しています。誰でも、費用も会員の資格もなしに実装できます。
 
 このリポジトリは仕様だけを置きます。リファレンス実装は含みません。
+
+**ブラウザーで読む：https://tadfmac.github.io/ta-link-spec-draft/**（英語と日本語訳）
 
 ### 状態
 
