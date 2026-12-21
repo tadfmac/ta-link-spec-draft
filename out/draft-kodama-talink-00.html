@@ -1,0 +1,3541 @@
+<!DOCTYPE html>
+<html lang="en" class="Internet-Draft">
+<head>
+<meta charset="utf-8">
+<meta content="Common,Latin" name="scripts">
+<meta content="initial-scale=1.0" name="viewport">
+<title>ta-link: A Low-Latency Connectionless Transport over IEEE 802.11 Vendor-Specific Action Frames</title>
+<meta content="Hideyuki Kodama" name="author">
+<meta content="
+       This document specifies ta-link, a thin connectionless transport that
+carries small datagrams between nearby devices with low latency,
+using IEEE 802.11 Action frames of the Vendor Specific category,
+without association to an access point.  It defines the frame format,
+addressing, transport-level acknowledgement and retransmission with a
+per-send retry limit and lifetime, duplicate detection across sender
+restarts, channel move and receiver busy announcements, and an
+abstract service interface.  The protocol does not depend on any
+particular chip, driver, or operating system; what it needs from the
+802.11 implementation is stated as a set of requirements. 
+    " name="description">
+<meta content="xml2rfc 3.31.0" name="generator">
+<meta content="802.11" name="keyword">
+<meta content="action frame" name="keyword">
+<meta content="low latency" name="keyword">
+<meta content="MIDI" name="keyword">
+<meta content="connectionless transport" name="keyword">
+<meta content="draft-kodama-talink-00" name="ietf.draft">
+<!-- Generator version information:
+  xml2rfc 3.31.0
+    Python 3.9.6
+    ConfigArgParse 1.10.2
+    google-i18n-address 3.1.1
+    intervaltree 3.2.1
+    Jinja2 3.1.6
+    lxml 6.2.1
+    platformdirs 4.4.0
+    pycountry 24.6.1
+    PyYAML 6.0.3
+    requests 2.32.5
+    wcwidth 0.9.6
+-->
+<link href="draft-kodama-talink-00.xml" rel="alternate" type="application/rfc+xml">
+<link href="#copyright" rel="license">
+<style type="text/css">/*
+
+  NOTE: Changes at the bottom of this file overrides some earlier settings.
+
+  Once the style has stabilized and has been adopted as an official RFC style,
+  this can be consolidated so that style settings occur only in one place, but
+  for now the contents of this file consists first of the initial CSS work as
+  provided to the RFC Formatter (xml2rfc) work, followed by itemized and
+  commented changes found necessary during the development of the v3
+  formatters.
+
+*/
+
+/* fonts */
+@import url('https://static.ietf.org/fonts/noto-sans/import.css'); /* Sans-serif */
+@import url('https://static.ietf.org/fonts/noto-serif/import.css'); /* Serif (print) */
+@import url('https://static.ietf.org/fonts/roboto-mono/import.css'); /* Monospace */
+
+:root {
+  --font-sans: 'Noto Sans', Arial, Helvetica, sans-serif;
+  --font-serif: 'Noto Serif', 'Times', 'Times New Roman', serif;
+  --font-mono: 'Roboto Mono', Courier, 'Courier New', monospace;
+}
+
+@viewport {
+  zoom: 1.0;
+}
+@-ms-viewport {
+  width: extend-to-zoom;
+  zoom: 1.0;
+}
+/* general and mobile first */
+html {
+}
+body {
+  max-width: 90%;
+  margin: 1.5em auto;
+  color: #222;
+  background-color: #fff;
+  font-size: 14px;
+  font-family: var(--font-sans);
+  line-height: 1.6;
+  scroll-behavior: smooth;
+  overflow-wrap: break-word;
+}
+.ears {
+  display: none;
+}
+
+/* headings */
+#title, h1, h2, h3, h4, h5, h6 {
+  margin: 1em 0 0.5em;
+  font-weight: bold;
+  line-height: 1.3;
+}
+#title {
+  clear: both;
+  border-bottom: 1px solid #ddd;
+  margin: 0 0 0.5em 0;
+  padding: 1em 0 0.5em;
+}
+.author {
+  padding-bottom: 4px;
+}
+h1 {
+  font-size: 26px;
+  margin: 1em 0;
+}
+h2 {
+  font-size: 22px;
+  margin-top: -20px;  /* provide offset for in-page anchors */
+  padding-top: 33px;
+}
+h3 {
+  font-size: 18px;
+  margin-top: -36px;  /* provide offset for in-page anchors */
+  padding-top: 42px;
+}
+h4 {
+  font-size: 16px;
+  margin-top: -36px;  /* provide offset for in-page anchors */
+  padding-top: 42px;
+}
+h5, h6 {
+  font-size: 14px;
+}
+#n-copyright-notice {
+  border-bottom: 1px solid #ddd;
+  padding-bottom: 1em;
+  margin-bottom: 1em;
+}
+/* general structure */
+p {
+  padding: 0;
+  margin: 0 0 1em 0;
+  text-align: left;
+}
+div, span {
+  position: relative;
+}
+div {
+  margin: 0;
+}
+.alignRight.art-text {
+  background-color: #f9f9f9;
+  border: 1px solid #eee;
+  border-radius: 3px;
+  padding: 1em 1em 0;
+  margin-bottom: 1.5em;
+}
+.alignRight.art-text pre {
+  padding: 0;
+}
+.alignRight {
+  margin: 1em 0;
+}
+.alignRight > *:first-child {
+  border: none;
+  margin: 0;
+  float: right;
+  clear: both;
+}
+.alignRight > *:nth-child(2) {
+  clear: both;
+  display: block;
+  border: none;
+}
+svg {
+  display: block;
+}
+@media print {
+  svg {
+    max-height: 850px;
+    max-width: 660px;
+  }
+}
+svg[font-family~="serif" i], svg [font-family~="serif" i] {
+  font-family: var(--font-serif);
+}
+svg[font-family~="sans-serif" i], svg [font-family~="sans-serif" i] {
+  font-family: var(--font-sans);
+}
+svg[font-family~="monospace" i], svg [font-family~="monospace" i] {
+  font-family: var(--font-mono);
+}
+.alignCenter.art-text {
+  background-color: #f9f9f9;
+  border: 1px solid #eee;
+  border-radius: 3px;
+  padding: 1em 1em 0;
+  margin-bottom: 1.5em;
+}
+.alignCenter.art-text pre {
+  padding: 0;
+}
+.alignCenter {
+  margin: 1em 0;
+}
+.alignCenter > *:first-child {
+  display: table;
+  border: none;
+  margin: 0 auto;
+}
+
+/* lists */
+ol, ul {
+  padding: 0;
+  margin: 0 0 1em 2em;
+}
+ol ol, ul ul, ol ul, ul ol {
+  margin-left: 1em;
+}
+li {
+  margin: 0 0 0.25em 0;
+}
+.ulCompact li {
+  margin: 0;
+}
+ul.empty, .ulEmpty {
+  list-style-type: none;
+}
+ul.empty li, .ulEmpty li {
+  margin-top: 0.5em;
+}
+ul.ulBare, li.ulBare {
+  margin-left: 0em !important;
+}
+ul.compact, .ulCompact,
+ol.compact, .olCompact {
+  line-height: 100%;
+  margin: 0 0 0 2em;
+}
+
+/* definition lists */
+dl {
+}
+dl > dt {
+  float: left;
+  margin-right: 1em;
+}
+/* 
+dl.nohang > dt {
+  float: none;
+}
+*/
+dl > dd {
+  margin-bottom: .8em;
+  min-height: 1.3em;
+}
+dl.compact > dd, .dlCompact > dd {
+  margin-bottom: 0em;
+}
+dl > dd > dl {
+  margin-top: 0.5em;
+  margin-bottom: 0em;
+}
+
+/* links */
+a {
+  text-decoration: none;
+}
+a[href] {
+  color: #22e; /* Arlen: WCAG 2019 */
+}
+a[href]:hover {
+  background-color: #f2f2f2;
+}
+figcaption a[href],
+a[href].selfRef {
+  color: #222;
+}
+/* XXX probably not this:
+a.selfRef:hover {
+  background-color: transparent;
+  cursor: default;
+} */
+
+/* Figures */
+tt, code, pre {
+  background-color: #f9f9f9;
+  font-family: var(--font-mono);
+}
+pre {
+  border: 1px solid #eee;
+  margin: 0;
+  padding: 1em;
+}
+img {
+  max-width: 100%;
+}
+figure {
+  margin: 0;
+}
+figure blockquote {
+  margin: 0.8em 0.4em 0.4em;
+}
+figcaption {
+  font-style: italic;
+  margin: 0 0 1em 0;
+}
+@media screen {
+  pre {
+    overflow-x: auto;
+    max-width: 100%;
+    max-width: calc(100% - 22px);
+  }
+}
+
+/* aside, blockquote */
+aside, blockquote {
+  margin-left: 0;
+  padding: 1.2em 2em;
+}
+blockquote {
+  background-color: #f9f9f9;
+  color: #111; /* Arlen: WCAG 2019 */
+  border: 1px solid #ddd;
+  border-radius: 3px;
+  margin: 1em 0;
+}
+blockquote > *:last-child {
+  margin-bottom: 0;
+}
+cite {
+  display: block;
+  text-align: right;
+  font-style: italic;
+}
+.xref {
+  overflow-wrap: normal;
+}
+
+/* tables */
+table {
+  width: 100%;
+  margin: 0 0 1em;
+  border-collapse: collapse;
+  border: 1px solid #eee;
+}
+th, td {
+  text-align: left;
+  vertical-align: top;
+  padding: 0.5em 0.75em;
+}
+th {
+  text-align: left;
+  background-color: #e9e9e9;
+}
+tr:nth-child(2n+1) > td {
+  background-color: #f5f5f5;
+}
+table caption {
+  font-style: italic;
+  margin: 0;
+  padding: 0;
+  text-align: left;
+}
+table p {
+  /* XXX to avoid bottom margin on table row signifiers. If paragraphs should
+     be allowed within tables more generally, it would be far better to select on a class. */
+  margin: 0;
+}
+
+/* pilcrow */
+a.pilcrow {
+  color: #666; /* Arlen: AHDJ 2019 */
+  text-decoration: none;
+  visibility: hidden;
+  user-select: none;
+  -ms-user-select: none;
+  -o-user-select:none;
+  -moz-user-select: none;
+  -khtml-user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+@media screen {
+  aside:hover > a.pilcrow,
+  p:hover > a.pilcrow,
+  blockquote:hover > a.pilcrow,
+  div:hover > a.pilcrow,
+  li:hover > a.pilcrow,
+  pre:hover > a.pilcrow {
+    visibility: visible;
+  }
+  a.pilcrow:hover {
+    background-color: transparent;
+  }
+}
+
+/* misc */
+hr {
+  border: 0;
+  border-top: 1px solid #eee;
+}
+.bcp14 {
+  font-variant: small-caps;
+}
+
+.role {
+  font-variant: all-small-caps;
+}
+
+/* info block */
+#identifiers {
+  margin: 0;
+  font-size: 0.9em;
+}
+#identifiers dt {
+  width: 3em;
+  clear: left;
+}
+#identifiers dd {
+  float: left;
+  margin-bottom: 0;
+}
+/* Fix PDF info block run off issue */
+@media print {
+  #identifiers dd {
+    max-width: 100%;
+  }
+}
+#identifiers .authors .author {
+  display: inline-block;
+  margin-right: 1.5em;
+}
+#identifiers .authors .org {
+  font-style: italic;
+}
+
+/* The prepared/rendered info at the very bottom of the page */
+.docInfo {
+  color: #666; /* Arlen: WCAG 2019 */
+  font-size: 0.9em;
+  font-style: italic;
+  margin-top: 2em;
+}
+.docInfo .prepared {
+  float: left;
+}
+.docInfo .prepared {
+  float: right;
+}
+
+/* table of contents */
+#toc  {
+  padding: 0.75em 0 2em 0;
+  margin-bottom: 1em;
+}
+nav.toc ul {
+  margin: 0 0.5em 0 0;
+  padding: 0;
+  list-style: none;
+}
+nav.toc li {
+  line-height: 1.3em;
+  margin: 0.75em 0;
+  padding-left: 1.2em;
+  text-indent: -1.2em;
+}
+/* references */
+.references dt {
+  text-align: right;
+  font-weight: bold;
+  min-width: 7em;
+}
+.references dd {
+  margin-left: 8em;
+  overflow: auto;
+}
+
+.refInstance {
+  margin-bottom: 1.25em;
+}
+
+.refSubseries {
+  margin-bottom: 1.25em;
+}
+
+.references .ascii {
+  margin-bottom: 0.25em;
+}
+
+/* index */
+.index ul {
+  margin: 0 0 0 1em;
+  padding: 0;
+  list-style: none;
+}
+.index ul ul {
+  margin: 0;
+}
+.index li {
+  margin: 0;
+  text-indent: -2em;
+  padding-left: 2em;
+  padding-bottom: 5px;
+}
+.indexIndex {
+  margin: 0.5em 0 1em;
+}
+.index a {
+  font-weight: 700;
+}
+/* make the index two-column on all but the smallest screens */
+@media (min-width: 600px) {
+  .index ul {
+    -moz-column-count: 2;
+    -moz-column-gap: 20px;
+  }
+  .index ul ul {
+    -moz-column-count: 1;
+    -moz-column-gap: 0;
+  }
+}
+
+/* authors */
+address.vcard {
+  font-style: normal;
+  margin: 1em 0;
+}
+
+address.vcard .nameRole {
+  font-weight: 700;
+  margin-left: 0;
+}
+address.vcard .label {
+  font-family: var(--font-sans);
+  margin: 0.5em 0;
+}
+address.vcard .type {
+  display: none;
+}
+.alternative-contact {
+  margin: 1.5em 0 1em;
+}
+hr.addr {
+  border-top: 1px dashed;
+  margin: 0;
+  color: #ddd;
+  max-width: calc(100% - 16px);
+}
+
+/* temporary notes */
+.rfcEditorRemove::before {
+  position: absolute;
+  top: 0.2em;
+  right: 0.2em;
+  padding: 0.2em;
+  content: "The RFC Editor will remove this note";
+  color: #9e2a00; /* Arlen: WCAG 2019 */
+  background-color: #ffd; /* Arlen: WCAG 2019 */
+}
+.rfcEditorRemove {
+  position: relative;
+  padding-top: 1.8em;
+  background-color: #ffd; /* Arlen: WCAG 2019 */
+  border-radius: 3px;
+}
+.cref {
+  background-color: #ffd; /* Arlen: WCAG 2019 */
+  padding: 2px 4px;
+}
+.crefSource {
+  font-style: italic;
+}
+/* alternative layout for smaller screens */
+@media screen and (max-width: 1023px) {
+  body {
+    padding-top: 2em;
+  }
+  #title {
+    padding: 1em 0;
+  }
+  h1 {
+    font-size: 24px;
+  }
+  h2 {
+    font-size: 20px;
+    margin-top: -18px;  /* provide offset for in-page anchors */
+    padding-top: 38px;
+  }
+  #identifiers dd {
+    max-width: 60%;
+  }
+  #toc {
+    position: fixed;
+    z-index: 2;
+    top: 0;
+    right: 0;
+    padding: 0;
+    margin: 0;
+    background-color: inherit;
+    border-bottom: 1px solid #ccc;
+  }
+  #toc h2 {
+    margin: -1px 0 0 0;
+    padding: 4px 0 4px 6px;
+    padding-right: 1em;
+    min-width: 190px;
+    font-size: 1.1em;
+    text-align: right;
+    background-color: #444;
+    color: white;
+    cursor: pointer;
+  }
+  #toc h2::before { /* css hamburger */
+    float: right;
+    position: relative;
+    width: 1em;
+    height: 1px;
+    left: -164px;
+    margin: 6px 0 0 0;
+    background: white none repeat scroll 0 0;
+    box-shadow: 0 4px 0 0 white, 0 8px 0 0 white;
+    content: "";
+  }
+  #toc nav {
+    display: none;
+    padding: 0.5em 1em 1em;
+    overflow: auto;
+    height: calc(100vh - 48px);
+    border-left: 1px solid #ddd;
+  }
+}
+
+/* alternative layout for wide screens */
+@media screen and (min-width: 1024px) {
+  body {
+    max-width: 724px;
+    margin: 42px auto;
+    padding-left: 1.5em;
+    padding-right: 29em;
+  }
+  #toc {
+    position: fixed;
+    top: 42px;
+    right: 42px;
+    width: 25%;
+    margin: 0;
+    padding: 0 1em;
+    z-index: 1;
+  }
+  #toc h2 {
+    border-top: none;
+    border-bottom: 1px solid #ddd;
+    font-size: 1em;
+    font-weight: normal;
+    margin: 0;
+    padding: 0.25em 1em 1em 0;
+  }
+  #toc nav {
+    display: block;
+    height: calc(90vh - 84px);
+    bottom: 0;
+    padding: 0.5em 0 0;
+    overflow: auto;
+  }
+  img { /* future proofing */
+    max-width: 100%;
+    height: auto;
+  }
+}
+
+/* pagination */
+@media print {
+  body {
+    width: 100%;
+  }
+  p {
+    orphans: 3;
+    widows: 3;
+  }
+  #n-copyright-notice {
+    border-bottom: none;
+  }
+  #toc, #n-introduction {
+    page-break-before: always;
+  }
+  #toc {
+    border-top: none;
+    padding-top: 0;
+  }
+  figure, pre {
+    page-break-inside: avoid;
+  }
+  figure {
+    overflow: scroll;
+  }
+  .breakable pre {
+    break-inside: auto;
+  }
+  h1, h2, h3, h4, h5, h6 {
+    page-break-after: avoid;
+  }
+  h2+*, h3+*, h4+*, h5+*, h6+* {
+    page-break-before: avoid;
+  }
+  pre {
+    white-space: pre-wrap;
+    word-wrap: break-word;
+    font-size: 10pt;
+  }
+  table {
+    border: 1px solid #ddd;
+  }
+  td {
+    border-top: 1px solid #ddd;
+  }
+}
+
+/* This is commented out here, as the string-set: doesn't
+   pass W3C validation currently */
+/*
+.ears thead .left {
+  string-set: ears-top-left content();
+}
+
+.ears thead .center {
+  string-set: ears-top-center content();
+}
+
+.ears thead .right {
+  string-set: ears-top-right content();
+}
+
+.ears tfoot .left {
+  string-set: ears-bottom-left content();
+}
+
+.ears tfoot .center {
+  string-set: ears-bottom-center content();
+}
+
+.ears tfoot .right {
+  string-set: ears-bottom-right content();
+}
+*/
+
+@page :first {
+  padding-top: 0;
+  @top-left {
+    content: normal;
+    border: none;
+  }
+  @top-center {
+    content: normal;
+    border: none;
+  }
+  @top-right {
+    content: normal;
+    border: none;
+  }
+}
+
+@page {
+  size: A4;
+  margin-bottom: 45mm;
+  padding-top: 20px;
+  /* The following is commented out here, but set appropriately by in code, as
+     the content depends on the document */
+  /*
+  @top-left {
+    content: 'Internet-Draft';
+    vertical-align: bottom;
+    border-bottom: solid 1px #ccc;
+  }
+  @top-left {
+    content: string(ears-top-left);
+    vertical-align: bottom;
+    border-bottom: solid 1px #ccc;
+  }
+  @top-center {
+    content: string(ears-top-center);
+    vertical-align: bottom;
+    border-bottom: solid 1px #ccc;
+  }
+  @top-right {
+    content: string(ears-top-right);
+    vertical-align: bottom;
+    border-bottom: solid 1px #ccc;
+  }
+  @bottom-left {
+    content: string(ears-bottom-left);
+    vertical-align: top;
+    border-top: solid 1px #ccc;
+  }
+  @bottom-center {
+    content: string(ears-bottom-center);
+    vertical-align: top;
+    border-top: solid 1px #ccc;
+  }
+  @bottom-right {
+      content: '[Page ' counter(page) ']';
+      vertical-align: top;
+      border-top: solid 1px #ccc;
+  }
+  */
+
+}
+
+/* Changes introduced to fix issues found during implementation */
+/* Make sure links are clickable even if overlapped by following H* */
+a {
+  z-index: 2;
+}
+/* Separate body from document info even without intervening H1 */
+section {
+  clear: both;
+}
+
+
+/* Top align author divs, to avoid names without organization dropping level with org names */
+.author {
+  vertical-align: top;
+}
+
+/* Leave room in document info to show Internet-Draft on one line */
+#identifiers dt {
+  width: 8em;
+}
+
+/* Don't waste quite as much whitespace between label and value in doc info */
+#identifiers dd {
+  margin-left: 1em;
+}
+
+/* Give floating toc a background color (needed when it's a div inside section */
+#toc {
+  background-color: white;
+}
+
+/* Make the collapsed ToC header render white on gray also when it's a link */
+@media screen and (max-width: 1023px) {
+  #toc h2 a,
+  #toc h2 a:link,
+  #toc h2 a:focus,
+  #toc h2 a:hover,
+  #toc a.toplink,
+  #toc a.toplink:hover {
+    color: white;
+    background-color: #444;
+    text-decoration: none;
+  }
+}
+
+/* Give the bottom of the ToC some whitespace */
+@media screen and (min-width: 1024px) {
+  #toc {
+    padding: 0 0 1em 1em;
+  }
+}
+
+/* Style section numbers with more space between number and title */
+.section-number {
+  padding-right: 0.5em;
+}
+
+/* prevent monospace from becoming overly large */
+tt, code, pre {
+  font-size: 95%;
+}
+
+/* Fix the height/width aspect for ascii art*/
+.sourcecode pre,
+.art-text pre {
+  line-height: 1.12;
+}
+
+
+/* Add styling for a link in the ToC that points to the top of the document */
+a.toplink {
+  float: right;
+  margin-right: 0.5em;
+}
+
+/* Fix the dl styling to match the RFC 7992 attributes */
+dl > dt,
+dl.dlParallel > dt {
+  float: left;
+  margin-right: 1em;
+}
+dl.dlNewline > dt {
+  float: none;
+}
+
+/* Provide styling for table cell text alignment */
+table td.text-left,
+table th.text-left {
+  text-align: left;
+}
+table td.text-center,
+table th.text-center {
+  text-align: center;
+}
+table td.text-right,
+table th.text-right {
+  text-align: right;
+}
+
+/* Make the alternative author contact information look less like just another
+   author, and group it closer with the primary author contact information */
+.alternative-contact {
+  margin: 0.5em 0 0.25em 0;
+}
+address .non-ascii {
+  margin: 0 0 0 2em;
+}
+
+/* With it being possible to set tables with alignment
+  left, center, and right, { width: 100%; } does not make sense */
+table {
+  width: auto;
+}
+
+/* Avoid reference text that sits in a block with very wide left margin,
+   because of a long floating dt label.*/
+.references dd {
+  overflow: visible;
+}
+
+/* Control caption placement */
+caption {
+  caption-side: bottom;
+}
+
+/* Limit the width of the author address vcard, so names in right-to-left
+   script don't end up on the other side of the page. */
+
+address.vcard {
+  max-width: 30em;
+  margin-right: auto;
+}
+
+/* For address alignment dependent on LTR or RTL scripts */
+address div.left {
+  text-align: left;
+}
+address div.right {
+  text-align: right;
+}
+
+/* Provide table alignment support.  We can't use the alignX classes above
+   since they do unwanted things with caption and other styling. */
+table.right {
+ margin-left: auto;
+ margin-right: 0;
+}
+table.center {
+ margin-left: auto;
+ margin-right: auto;
+}
+table.left {
+ margin-left: 0;
+ margin-right: auto;
+}
+
+/* Give the table caption label the same styling as the figcaption */
+caption a[href] {
+  color: #222;
+}
+
+@media print {
+  .toplink {
+    display: none;
+  }
+
+  /* avoid overwriting the top border line with the ToC header */
+  #toc {
+    padding-top: 1px;
+  }
+
+  /* Avoid page breaks inside dl and author address entries */
+  .vcard {
+    page-break-inside: avoid;
+  }
+
+}
+/* Tweak the bcp14 keyword presentation */
+.bcp14 {
+  font-variant: small-caps;
+  font-weight: bold;
+  font-size: 0.9em;
+}
+/* Tweak the invisible space above H* in order not to overlay links in text above */
+ h2 {
+  margin-top: -18px;  /* provide offset for in-page anchors */
+  padding-top: 31px;
+ }
+ h3 {
+  margin-top: -18px;  /* provide offset for in-page anchors */
+  padding-top: 24px;
+ }
+ h4 {
+  margin-top: -18px;  /* provide offset for in-page anchors */
+  padding-top: 24px;
+ }
+/* Float artwork pilcrow to the right */
+@media screen {
+  .artwork a.pilcrow {
+    display: block;
+    line-height: 0.7;
+    margin-top: 0.15em;
+  }
+}
+/* Make pilcrows on dd visible */
+@media screen {
+  dd:hover > a.pilcrow {
+    visibility: visible;
+  }
+}
+/* Make the placement of figcaption match that of a table's caption
+   by removing the figure's added bottom margin */
+.alignLeft.art-text,
+.alignCenter.art-text,
+.alignRight.art-text {
+   margin-bottom: 0;
+}
+.alignLeft,
+.alignCenter,
+.alignRight {
+  margin: 1em 0 0 0;
+}
+/* In print, the pilcrow won't show on hover, so prevent it from taking up space,
+   possibly even requiring a new line */
+@media print {
+  a.pilcrow {
+    display: none;
+  }
+}
+/* Styling for the external metadata */
+div#external-metadata {
+  background-color: #eee;
+  padding: 0.5em;
+  margin-bottom: 0.5em;
+  display: none;
+}
+div#internal-metadata {
+  padding: 0.5em;                       /* to match the external-metadata padding */
+}
+/* Styling for title RFC Number */
+h1#rfcnum {
+  clear: both;
+  margin: 0 0 -1em;
+  padding: 1em 0 0 0;
+}
+/* Make .olPercent look the same as <ol><li> */
+dl.olPercent > dd {
+  margin-bottom: 0.25em;
+  min-height: initial;
+}
+/* Give aside some styling to set it apart */
+aside {
+  border-left: 1px solid #ddd;
+  margin: 1em 0 1em 2em;
+  padding: 0.2em 2em;
+}
+aside > dl,
+aside > ol,
+aside > ul,
+aside > table,
+aside > p {
+  margin-bottom: 0.5em;
+}
+/* Additional page break settings */
+@media print {
+  figcaption, table caption {
+    page-break-before: avoid;
+  }
+}
+/* Font size adjustments for print */
+@media print {
+  body  { font-size: 10pt;      line-height: normal; max-width: 96%; }
+  h1    { font-size: 1.72em;    padding-top: 1.5em; } /* 1*1.2*1.2*1.2 */
+  h2    { font-size: 1.44em;    padding-top: 1.5em; } /* 1*1.2*1.2 */
+  h3    { font-size: 1.2em;     padding-top: 1.5em; } /* 1*1.2 */
+  h4    { font-size: 1em;       padding-top: 1.5em; }
+  h5, h6 { font-size: 1em;      margin: initial; padding: 0.5em 0 0.3em; }
+}
+/* Sourcecode margin in print, when there's no pilcrow */
+@media print {
+  .artwork,
+  .artwork > pre,
+  .sourcecode {
+    margin-bottom: 1em;
+  }
+}
+/* Avoid narrow tables forcing too narrow table captions, which may render badly */
+table {
+  min-width: 20em;
+}
+/* ol type a */
+ol.type-a { list-style-type: lower-alpha; }
+ol.type-A { list-style-type: upper-alpha; }
+ol.type-i { list-style-type: lower-roman; }
+ol.type-I { list-style-type: upper-roman; }
+/* Apply the print table and row borders in general, on request from the RPC,
+and increase the contrast between border and odd row background slightly */
+table {
+  border: 1px solid #ddd;
+}
+td {
+  border-top: 1px solid #ddd;
+}
+tr {
+  break-inside: avoid;
+}
+tr:nth-child(2n+1) > td {
+  background-color: #f8f8f8;
+}
+/* Use style rules to govern display of the TOC. */
+@media screen and (max-width: 1023px) {
+  #toc nav { display: none; }
+  #toc.active nav { display: block; }
+}
+/* Add support for keepWithNext */
+.keepWithNext {
+  break-after: avoid-page;
+  break-after: avoid-page;
+}
+/* Add support for keepWithPrevious */
+.keepWithPrevious {
+  break-before: avoid-page;
+}
+/* Change the approach to avoiding breaks inside artwork etc. */
+figure, pre, table, .artwork, .sourcecode  {
+  break-before: auto;
+  break-after: auto;
+}
+/* Avoid breaks between <dt> and <dd> */
+dl {
+  break-before: auto;
+  break-inside: auto;
+}
+dt {
+  break-before: auto;
+  break-after: avoid-page;
+}
+dd {
+  break-before: avoid-page;
+  break-after: auto;
+  orphans: 3;
+  widows: 3
+}
+span.break, dd.break {
+  margin-bottom: 0;
+  min-height: 0;
+  break-before: auto;
+  break-inside: auto;
+  break-after: auto;
+}
+/* Undo break-before ToC */
+@media print {
+  #toc {
+    break-before: auto;
+  }
+}
+/* Text in compact lists should not get extra bottom margin space,
+   since that would makes the list not compact */
+ul.compact p, .ulCompact p,
+ol.compact p, .olCompact p {
+ margin: 0;
+}
+/* But the list as a whole needs the extra space at the end */
+section ul.compact,
+section .ulCompact,
+section ol.compact,
+section .olCompact {
+  margin-bottom: 1em;                    /* same as p not within ul.compact etc. */
+}
+/* The tt and code background above interferes with for instance table cell
+   backgrounds.  Changed to something a bit more selective. */
+tt, code {
+  background-color: transparent;
+}
+p tt, p code, li tt, li code, dt tt, dt code {
+  background-color: #f8f8f8;
+}
+/* Tweak the pre margin -- 0px doesn't come out well */
+pre {
+   margin-top: 0.5px;
+}
+/* Tweak the compact list text */
+ul.compact, .ulCompact,
+ol.compact, .olCompact,
+dl.compact, .dlCompact {
+  line-height: normal;
+}
+/* Don't add top margin for nested lists */
+li > ul, li > ol, li > dl,
+dd > ul, dd > ol, dd > dl,
+dl > dd > dl {
+  margin-top: initial;
+}
+/* Elements that should not be rendered on the same line as a <dt> */
+/* This should match the element list in writer.text.TextWriter.render_dl() */
+dd > div.artwork:first-child,
+dd > aside:first-child,
+dd > blockquote:first-child,
+dd > figure:first-child,
+dd > ol:first-child,
+dd > div.sourcecode:first-child,
+dd > table:first-child,
+dd > ul:first-child {
+  clear: left;
+}
+/* fix for weird browser behaviour when <dd/> is empty */
+dt+dd:empty::before{
+  content: "\00a0";
+}
+/* Make paragraph spacing inside <li> smaller than in body text, to fit better within the list */
+li > p {
+  margin-bottom: 0.5em
+}
+/* Don't let p margin spill out from inside list items */
+li > p:last-of-type:only-child {
+  margin-bottom: 0;
+}
+</style>
+<link href="rfc-local.css" rel="stylesheet" type="text/css">
+<script type="application/javascript">async function addMetadata(){try{const e=document.styleSheets[0].cssRules;for(let t=0;t<e.length;t++)if(/#identifiers/.exec(e[t].selectorText)){const a=e[t].cssText.replace("#identifiers","#external-updates");document.styleSheets[0].insertRule(a,document.styleSheets[0].cssRules.length)}}catch(e){console.log(e)}const e=document.getElementById("external-metadata");if(e)try{var t,a="",o=function(e){const t=document.getElementsByTagName("meta");for(let a=0;a<t.length;a++)if(t[a].getAttribute("name")===e)return t[a].getAttribute("content");return""}("rfc.number");if(o){t="https://www.rfc-editor.org/rfc/rfc"+o+".json";try{const e=await fetch(t);a=await e.json()}catch(e){t=document.URL.indexOf("html")>=0?document.URL.replace(/html$/,"json"):document.URL+".json";const o=await fetch(t);a=await o.json()}}if(!a)return;e.style.display="block";const s="",d="https://datatracker.ietf.org/doc",n="https://datatracker.ietf.org/ipr/search",c="https://www.rfc-editor.org/info",l=a.doc_id.toLowerCase(),i=a.doc_id.slice(0,3).toLowerCase(),f=a.doc_id.slice(3).replace(/^0+/,""),u={status:"Status",obsoletes:"Obsoletes",obsoleted_by:"Obsoleted By",updates:"Updates",updated_by:"Updated By",see_also:"See Also",errata_url:"Errata"};let h="<dl style='overflow:hidden' id='external-updates'>";["status","obsoletes","obsoleted_by","updates","updated_by","see_also","errata_url"].forEach(e=>{if("status"==e){a[e]=a[e].toLowerCase();var t=a[e].split(" "),o=t.length,w="",p=1;for(let e=0;e<o;e++)p<o?w=w+r(t[e])+" ":w+=r(t[e]),p++;a[e]=w}else if("obsoletes"==e||"obsoleted_by"==e||"updates"==e||"updated_by"==e){var g,m="",b=1;g=a[e].length;for(let t=0;t<g;t++)a[e][t]&&(a[e][t]=String(a[e][t]).toLowerCase(),m=b<g?m+"<a href='"+s+"/rfc/".concat(a[e][t])+"'>"+a[e][t].slice(3)+"</a>, ":m+"<a href='"+s+"/rfc/".concat(a[e][t])+"'>"+a[e][t].slice(3)+"</a>",b++);a[e]=m}else if("see_also"==e){var y,L="",C=1;y=a[e].length;for(let t=0;t<y;t++)if(a[e][t]){a[e][t]=String(a[e][t]);var _=a[e][t].slice(0,3),v=a[e][t].slice(3).replace(/^0+/,"");L=C<y?"RFC"!=_?L+"<a href='"+s+"/info/"+_.toLowerCase().concat(v.toLowerCase())+"'>"+_+" "+v+"</a>, ":L+"<a href='"+s+"/info/"+_.toLowerCase().concat(v.toLowerCase())+"'>"+v+"</a>, ":"RFC"!=_?L+"<a href='"+s+"/info/"+_.toLowerCase().concat(v.toLowerCase())+"'>"+_+" "+v+"</a>":L+"<a href='"+s+"/info/"+_.toLowerCase().concat(v.toLowerCase())+"'>"+v+"</a>",C++}a[e]=L}else if("errata_url"==e){var R="";R=a[e]?R+"<a href='"+a[e]+"'>Errata exist</a> | <a href='"+d+"/"+l+"'>Datatracker</a>| <a href='"+n+"/?"+i+"="+f+"&submit="+i+"'>IPR</a> | <a href='"+c+"/"+l+"'>Info page</a>":"<a href='"+d+"/"+l+"'>Datatracker</a> | <a href='"+n+"/?"+i+"="+f+"&submit="+i+"'>IPR</a> | <a href='"+c+"/"+l+"'>Info page</a>",a[e]=R}""!=a[e]?"Errata"==u[e]?h+=`<dt>More info:</dt><dd>${a[e]}</dd>`:h+=`<dt>${u[e]}:</dt><dd>${a[e]}</dd>`:"Errata"==u[e]&&(h+=`<dt>More info:</dt><dd>${a[e]}</dd>`)}),h+="</dl>",e.innerHTML=h}catch(e){console.log(e)}else console.log("Could not locate metadata <div> element");function r(e){return e.charAt(0).toUpperCase()+e.slice(1)}}window.removeEventListener("load",addMetadata),window.addEventListener("load",addMetadata);</script>
+</head>
+<body class="xml2rfc">
+<table class="ears">
+<thead><tr>
+<td class="left">Internet-Draft</td>
+<td class="center">ta-link</td>
+<td class="right">December 2026</td>
+</tr></thead>
+<tfoot><tr>
+<td class="left">Kodama</td>
+<td class="center">Expires 24 June 2027</td>
+<td class="right">[Page]</td>
+</tr></tfoot>
+</table>
+<div id="external-metadata" class="document-information"></div>
+<div id="internal-metadata" class="document-information">
+<dl id="identifiers">
+<dt class="label-workgroup">Workgroup:</dt>
+<dd class="workgroup">Network Working Group</dd>
+<dt class="label-internet-draft">Internet-Draft:</dt>
+<dd class="internet-draft">draft-kodama-talink-00</dd>
+<dt class="label-published">Published:</dt>
+<dd class="published">
+<time datetime="2026-12-21" class="published">21 December 2026</time>
+    </dd>
+<dt class="label-intended-status">Intended Status:</dt>
+<dd class="intended-status">Experimental</dd>
+<dt class="label-expires">Expires:</dt>
+<dd class="expires"><time datetime="2027-06-24">24 June 2027</time></dd>
+<dt class="label-authors">Author:</dt>
+<dd class="authors">
+<div class="author">
+      <div class="author-name">H. Kodama</div>
+<div class="org">TripArts Music</div>
+</div>
+</dd>
+</dl>
+</div>
+<h1 id="title">ta-link: A Low-Latency Connectionless Transport over IEEE 802.11 Vendor-Specific Action Frames</h1>
+<section id="section-abstract">
+      <h2 id="abstract"><a href="#abstract" class="selfRef">Abstract</a></h2>
+<p id="section-abstract-1">This document specifies ta-link, a thin connectionless transport that
+carries small datagrams between nearby devices with low latency,
+using IEEE 802.11 Action frames of the Vendor Specific category,
+without association to an access point.  It defines the frame format,
+addressing, transport-level acknowledgement and retransmission with a
+per-send retry limit and lifetime, duplicate detection across sender
+restarts, channel move and receiver busy announcements, and an
+abstract service interface.  The protocol does not depend on any
+particular chip, driver, or operating system; what it needs from the
+802.11 implementation is stated as a set of requirements.<a href="#section-abstract-1" class="pilcrow">¶</a></p>
+</section>
+<section class="note rfcEditorRemove" id="section-note.1">
+      <h2 id="name-about-this-document">
+<a href="#name-about-this-document" class="section-name selfRef">About This Document</a>
+      </h2>
+<p id="section-note.1-1">This note is to be removed before publishing as an RFC.<a href="#section-note.1-1" class="pilcrow">¶</a></p>
+<p id="section-note.1-2">
+        Status information for this document may be found at <span><a href="https://datatracker.ietf.org/doc/draft-kodama-talink/">https://datatracker.ietf.org/doc/draft-kodama-talink/</a></span>.<a href="#section-note.1-2" class="pilcrow">¶</a></p>
+<p id="section-note.1-3">Source for this draft and an issue tracker can be found at
+        <span><a href="https://github.com/tadfmac/ta-link-spec-draft">https://github.com/tadfmac/ta-link-spec-draft</a></span>.<a href="#section-note.1-3" class="pilcrow">¶</a></p>
+</section>
+<div id="status-of-memo">
+<section id="section-boilerplate.1">
+        <h2 id="name-status-of-this-memo">
+<a href="#name-status-of-this-memo" class="section-name selfRef">Status of This Memo</a>
+        </h2>
+<p id="section-boilerplate.1-1">
+        This Internet-Draft is submitted in full conformance with the
+        provisions of BCP 78 and BCP 79.<a href="#section-boilerplate.1-1" class="pilcrow">¶</a></p>
+<p id="section-boilerplate.1-2">
+        Internet-Drafts are working documents of the Internet Engineering Task
+        Force (IETF). Note that other groups may also distribute working
+        documents as Internet-Drafts. The list of current Internet-Drafts is
+        at <span><a href="https://datatracker.ietf.org/drafts/current/">https://datatracker.ietf.org/drafts/current/</a></span>.<a href="#section-boilerplate.1-2" class="pilcrow">¶</a></p>
+<p id="section-boilerplate.1-3">
+        Internet-Drafts are draft documents valid for a maximum of six months
+        and may be updated, replaced, or obsoleted by other documents at any
+        time. It is inappropriate to use Internet-Drafts as reference
+        material or to cite them other than as "work in progress."<a href="#section-boilerplate.1-3" class="pilcrow">¶</a></p>
+<p id="section-boilerplate.1-4">
+        This Internet-Draft will expire on 24 June 2027.<a href="#section-boilerplate.1-4" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="copyright">
+<section id="section-boilerplate.2">
+        <h2 id="name-copyright-notice">
+<a href="#name-copyright-notice" class="section-name selfRef">Copyright Notice</a>
+        </h2>
+<p id="section-boilerplate.2-1">
+            Copyright (c) 2026 IETF Trust and the persons identified as the
+            document authors. All rights reserved.<a href="#section-boilerplate.2-1" class="pilcrow">¶</a></p>
+<p id="section-boilerplate.2-2">
+            This document is subject to BCP 78 and the IETF Trust's Legal
+            Provisions Relating to IETF Documents
+            (<span><a href="https://trustee.ietf.org/license-info">https://trustee.ietf.org/license-info</a></span>) in effect on the date of
+            publication of this document. Please review these documents
+            carefully, as they describe your rights and restrictions with
+            respect to this document. Code Components extracted from this
+            document must include Revised BSD License text as described in
+            Section 4.e of the Trust Legal Provisions and are provided without
+            warranty as described in the Revised BSD License.<a href="#section-boilerplate.2-2" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="toc">
+<section id="section-toc.1">
+        <a href="#" onclick="scroll(0,0)" class="toplink">▲</a><h2 id="name-table-of-contents">
+<a href="#name-table-of-contents" class="section-name selfRef">Table of Contents</a>
+        </h2>
+<nav class="toc"><ul class="compact toc ulBare ulEmpty">
+<li class="compact toc ulBare ulEmpty" id="section-toc.1-1.1">
+            <p id="section-toc.1-1.1.1"><a href="#section-1" class="auto internal xref">1</a>.  <a href="#name-introduction" class="internal xref">Introduction</a></p>
+<ul class="compact toc ulBare ulEmpty">
+<li class="compact toc ulBare ulEmpty" id="section-toc.1-1.1.2.1">
+                <p id="section-toc.1-1.1.2.1.1" class="keepWithNext"><a href="#section-1.1" class="auto internal xref">1.1</a>.  <a href="#name-motivation-why-not-ip-and-u" class="internal xref">Motivation: Why Not IP and UDP</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.1.2.2">
+                <p id="section-toc.1-1.1.2.2.1" class="keepWithNext"><a href="#section-1.2" class="auto internal xref">1.2</a>.  <a href="#name-requirements-language" class="internal xref">Requirements Language</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.1.2.3">
+                <p id="section-toc.1-1.1.2.3.1" class="keepWithNext"><a href="#section-1.3" class="auto internal xref">1.3</a>.  <a href="#name-terminology" class="internal xref">Terminology</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.1.2.4">
+                <p id="section-toc.1-1.1.2.4.1"><a href="#section-1.4" class="auto internal xref">1.4</a>.  <a href="#name-versions" class="internal xref">Versions</a></p>
+</li>
+            </ul>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.2">
+            <p id="section-toc.1-1.2.1"><a href="#section-2" class="auto internal xref">2</a>.  <a href="#name-architecture-and-scope" class="internal xref">Architecture and Scope</a></p>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.3">
+            <p id="section-toc.1-1.3.1"><a href="#section-3" class="auto internal xref">3</a>.  <a href="#name-requirements-on-the-underly" class="internal xref">Requirements on the Underlying 802.11 Implementation</a></p>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.4">
+            <p id="section-toc.1-1.4.1"><a href="#section-4" class="auto internal xref">4</a>.  <a href="#name-frame-format" class="internal xref">Frame Format</a></p>
+<ul class="compact toc ulBare ulEmpty">
+<li class="compact toc ulBare ulEmpty" id="section-toc.1-1.4.2.1">
+                <p id="section-toc.1-1.4.2.1.1"><a href="#section-4.1" class="auto internal xref">4.1</a>.  <a href="#name-conventions" class="internal xref">Conventions</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.4.2.2">
+                <p id="section-toc.1-1.4.2.2.1"><a href="#section-4.2" class="auto internal xref">4.2</a>.  <a href="#name-overview" class="internal xref">Overview</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.4.2.3">
+                <p id="section-toc.1-1.4.2.3.1"><a href="#section-4.3" class="auto internal xref">4.3</a>.  <a href="#name-mac-header" class="internal xref">MAC Header</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.4.2.4">
+                <p id="section-toc.1-1.4.2.4.1"><a href="#section-4.4" class="auto internal xref">4.4</a>.  <a href="#name-category-and-organization-i" class="internal xref">Category and Organization Identifier</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.4.2.5">
+                <p id="section-toc.1-1.4.2.5.1"><a href="#section-4.5" class="auto internal xref">4.5</a>.  <a href="#name-ta-link-header" class="internal xref">ta-link Header</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.4.2.6">
+                <p id="section-toc.1-1.4.2.6.1"><a href="#section-4.6" class="auto internal xref">4.6</a>.  <a href="#name-flags" class="internal xref">Flags</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.4.2.7">
+                <p id="section-toc.1-1.4.2.7.1"><a href="#section-4.7" class="auto internal xref">4.7</a>.  <a href="#name-optional-fields" class="internal xref">Optional Fields</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.4.2.8">
+                <p id="section-toc.1-1.4.2.8.1"><a href="#section-4.8" class="auto internal xref">4.8</a>.  <a href="#name-bodies" class="internal xref">Bodies</a></p>
+<ul class="compact toc ulBare ulEmpty">
+<li class="compact toc ulBare ulEmpty" id="section-toc.1-1.4.2.8.2.1">
+                    <p id="section-toc.1-1.4.2.8.2.1.1"><a href="#section-4.8.1" class="auto internal xref">4.8.1</a>.  <a href="#name-data" class="internal xref">DATA</a></p>
+</li>
+                  <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.4.2.8.2.2">
+                    <p id="section-toc.1-1.4.2.8.2.2.1"><a href="#section-4.8.2" class="auto internal xref">4.8.2</a>.  <a href="#name-ack" class="internal xref">ACK</a></p>
+</li>
+                  <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.4.2.8.2.3">
+                    <p id="section-toc.1-1.4.2.8.2.3.1"><a href="#section-4.8.3" class="auto internal xref">4.8.3</a>.  <a href="#name-ctrl" class="internal xref">CTRL</a></p>
+</li>
+                </ul>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.4.2.9">
+                <p id="section-toc.1-1.4.2.9.1"><a href="#section-4.9" class="auto internal xref">4.9</a>.  <a href="#name-length" class="internal xref">Length</a></p>
+</li>
+            </ul>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.5">
+            <p id="section-toc.1-1.5.1"><a href="#section-5" class="auto internal xref">5</a>.  <a href="#name-reception" class="internal xref">Reception</a></p>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.6">
+            <p id="section-toc.1-1.6.1"><a href="#section-6" class="auto internal xref">6</a>.  <a href="#name-transmission-and-acknowledg" class="internal xref">Transmission and Acknowledgement</a></p>
+<ul class="compact toc ulBare ulEmpty">
+<li class="compact toc ulBare ulEmpty" id="section-toc.1-1.6.2.1">
+                <p id="section-toc.1-1.6.2.1.1"><a href="#section-6.1" class="auto internal xref">6.1</a>.  <a href="#name-send-parameters" class="internal xref">Send Parameters</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.6.2.2">
+                <p id="section-toc.1-1.6.2.2.1"><a href="#section-6.2" class="auto internal xref">6.2</a>.  <a href="#name-acknowledgement-modes" class="internal xref">Acknowledgement Modes</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.6.2.3">
+                <p id="section-toc.1-1.6.2.3.1"><a href="#section-6.3" class="auto internal xref">6.3</a>.  <a href="#name-sender-procedure-immediate-" class="internal xref">Sender Procedure, Immediate Mode</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.6.2.4">
+                <p id="section-toc.1-1.6.2.4.1"><a href="#section-6.4" class="auto internal xref">6.4</a>.  <a href="#name-sender-procedure-link-assis" class="internal xref">Sender Procedure, Link-Assisted Mode</a></p>
+<ul class="compact toc ulBare ulEmpty">
+<li class="compact toc ulBare ulEmpty" id="section-toc.1-1.6.2.4.2.1">
+                    <p id="section-toc.1-1.6.2.4.2.1.1"><a href="#section-6.4.1" class="auto internal xref">6.4.1</a>.  <a href="#name-attempt" class="internal xref">Attempt</a></p>
+</li>
+                  <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.6.2.4.2.2">
+                    <p id="section-toc.1-1.6.2.4.2.2.1"><a href="#section-6.4.2" class="auto internal xref">6.4.2</a>.  <a href="#name-transmit-status" class="internal xref">Transmit Status</a></p>
+</li>
+                  <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.6.2.4.2.3">
+                    <p id="section-toc.1-1.6.2.4.2.3.1"><a href="#section-6.4.3" class="auto internal xref">6.4.3</a>.  <a href="#name-result" class="internal xref">Result</a></p>
+</li>
+                </ul>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.6.2.5">
+                <p id="section-toc.1-1.6.2.5.1"><a href="#section-6.5" class="auto internal xref">6.5</a>.  <a href="#name-results" class="internal xref">Results</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.6.2.6">
+                <p id="section-toc.1-1.6.2.6.1"><a href="#section-6.6" class="auto internal xref">6.6</a>.  <a href="#name-receiver-acknowledgement" class="internal xref">Receiver Acknowledgement</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.6.2.7">
+                <p id="section-toc.1-1.6.2.7.1"><a href="#section-6.7" class="auto internal xref">6.7</a>.  <a href="#name-piggybacked-acknowledgement" class="internal xref">Piggybacked Acknowledgement</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.6.2.8">
+                <p id="section-toc.1-1.6.2.8.1"><a href="#section-6.8" class="auto internal xref">6.8</a>.  <a href="#name-limits-on-outstanding-sends" class="internal xref">Limits on Outstanding Sends</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.6.2.9">
+                <p id="section-toc.1-1.6.2.9.1"><a href="#section-6.9" class="auto internal xref">6.9</a>.  <a href="#name-unresponsive-peers" class="internal xref">Unresponsive Peers</a></p>
+</li>
+            </ul>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.7">
+            <p id="section-toc.1-1.7.1"><a href="#section-7" class="auto internal xref">7</a>.  <a href="#name-duplicate-detection-and-sen" class="internal xref">Duplicate Detection and Sender Epoch</a></p>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.8">
+            <p id="section-toc.1-1.8.1"><a href="#section-8" class="auto internal xref">8</a>.  <a href="#name-timing" class="internal xref">Timing</a></p>
+<ul class="compact toc ulBare ulEmpty">
+<li class="compact toc ulBare ulEmpty" id="section-toc.1-1.8.2.1">
+                <p id="section-toc.1-1.8.2.1.1"><a href="#section-8.1" class="auto internal xref">8.1</a>.  <a href="#name-clock" class="internal xref">Clock</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.8.2.2">
+                <p id="section-toc.1-1.8.2.2.1"><a href="#section-8.2" class="auto internal xref">8.2</a>.  <a href="#name-t_ack-and-jitter" class="internal xref">T_ack and Jitter</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.8.2.3">
+                <p id="section-toc.1-1.8.2.3.1"><a href="#section-8.3" class="auto internal xref">8.3</a>.  <a href="#name-e2e_wait" class="internal xref">E2E_WAIT</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.8.2.4">
+                <p id="section-toc.1-1.8.2.4.1"><a href="#section-8.4" class="auto internal xref">8.4</a>.  <a href="#name-receiver-busy" class="internal xref">Receiver Busy</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.8.2.5">
+                <p id="section-toc.1-1.8.2.5.1"><a href="#section-8.5" class="auto internal xref">8.5</a>.  <a href="#name-transmit-refusal" class="internal xref">Transmit Refusal</a></p>
+</li>
+            </ul>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.9">
+            <p id="section-toc.1-1.9.1"><a href="#section-9" class="auto internal xref">9</a>.  <a href="#name-channel-management" class="internal xref">Channel Management</a></p>
+<ul class="compact toc ulBare ulEmpty">
+<li class="compact toc ulBare ulEmpty" id="section-toc.1-1.9.2.1">
+                <p id="section-toc.1-1.9.2.1.1"><a href="#section-9.1" class="auto internal xref">9.1</a>.  <a href="#name-channel-move" class="internal xref">Channel Move</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.9.2.2">
+                <p id="section-toc.1-1.9.2.2.1"><a href="#section-9.2" class="auto internal xref">9.2</a>.  <a href="#name-channel-survey" class="internal xref">Channel Survey</a></p>
+</li>
+            </ul>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.10">
+            <p id="section-toc.1-1.10.1"><a href="#section-10" class="auto internal xref">10</a>. <a href="#name-abstract-service-interface" class="internal xref">Abstract Service Interface</a></p>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.11">
+            <p id="section-toc.1-1.11.1"><a href="#section-11" class="auto internal xref">11</a>. <a href="#name-management-information" class="internal xref">Management Information</a></p>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.12">
+            <p id="section-toc.1-1.12.1"><a href="#section-12" class="auto internal xref">12</a>. <a href="#name-protocol-constants" class="internal xref">Protocol Constants</a></p>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.13">
+            <p id="section-toc.1-1.13.1"><a href="#section-13" class="auto internal xref">13</a>. <a href="#name-implementation-status" class="internal xref">Implementation Status</a></p>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.14">
+            <p id="section-toc.1-1.14.1"><a href="#section-14" class="auto internal xref">14</a>. <a href="#name-security-considerations" class="internal xref">Security Considerations</a></p>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.15">
+            <p id="section-toc.1-1.15.1"><a href="#section-15" class="auto internal xref">15</a>. <a href="#name-regulatory-and-coexistence-" class="internal xref">Regulatory and Coexistence Considerations</a></p>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.16">
+            <p id="section-toc.1-1.16.1"><a href="#section-16" class="auto internal xref">16</a>. <a href="#name-iana-considerations" class="internal xref">IANA Considerations</a></p>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.17">
+            <p id="section-toc.1-1.17.1"><a href="#section-17" class="auto internal xref">17</a>. <a href="#name-references" class="internal xref">References</a></p>
+<ul class="compact toc ulBare ulEmpty">
+<li class="compact toc ulBare ulEmpty" id="section-toc.1-1.17.2.1">
+                <p id="section-toc.1-1.17.2.1.1"><a href="#section-17.1" class="auto internal xref">17.1</a>.  <a href="#name-normative-references" class="internal xref">Normative References</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.17.2.2">
+                <p id="section-toc.1-1.17.2.2.1"><a href="#section-17.2" class="auto internal xref">17.2</a>.  <a href="#name-informative-references" class="internal xref">Informative References</a></p>
+</li>
+            </ul>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.18">
+            <p id="section-toc.1-1.18.1"><a href="#appendix-A" class="auto internal xref">Appendix A</a>.  <a href="#name-example-frames" class="internal xref">Example Frames</a></p>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.19">
+            <p id="section-toc.1-1.19.1"><a href="#appendix-B" class="auto internal xref">Appendix B</a>.  <a href="#name-design-rationale-and-impact" class="internal xref">Design Rationale and Impact on the Upper Layer</a></p>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.20">
+            <p id="section-toc.1-1.20.1"><a href="#appendix-C" class="auto internal xref">Appendix C</a>.  <a href="#name-alternatives-not-adopted" class="internal xref">Alternatives Not Adopted</a></p>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.21">
+            <p id="section-toc.1-1.21.1"><a href="#appendix-D" class="auto internal xref">Appendix D</a>.  <a href="#name-open-issues" class="internal xref">Open Issues</a></p>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.22">
+            <p id="section-toc.1-1.22.1"><a href="#appendix-E" class="auto internal xref">Appendix E</a>.  <a href="#name-change-log" class="internal xref">Change Log</a></p>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.23">
+            <p id="section-toc.1-1.23.1"><a href="#appendix-F" class="auto internal xref"></a><a href="#name-acknowledgments" class="internal xref">Acknowledgments</a></p>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.24">
+            <p id="section-toc.1-1.24.1"><a href="#appendix-G" class="auto internal xref"></a><a href="#name-authors-address" class="internal xref">Author's Address</a></p>
+</li>
+        </ul>
+</nav>
+</section>
+</div>
+<div id="introduction">
+<section id="section-1">
+      <h2 id="name-introduction">
+<a href="#section-1" class="section-number selfRef">1. </a><a href="#name-introduction" class="section-name selfRef">Introduction</a>
+      </h2>
+<p id="section-1-1">Some microcontroller Wi-Fi stacks include a proprietary connectionless
+transport over 802.11, for example <span>[<a href="#ESPNOW" class="cite xref">ESPNOW</a>]</span>.  Such transports are
+used for wireless musical instruments and controllers; with them, an
+application-level round trip between two devices takes about 1.6 ms
+(<a href="#impl-status" class="auto internal xref">Section 13</a>).  Their frame format and behaviour are defined and
+changed by one vendor, which publishes neither an interoperability
+specification nor terms under which others may implement them.<a href="#section-1-1" class="pilcrow">¶</a></p>
+<p id="section-1-2">ta-link aims to provide the same class of service with an open
+specification, so that independent implementations on different chips
+and operating systems can interoperate.  Its first user is a MIDI link
+protocol <span>[<a href="#MIMUZ-LINK" class="cite xref">MIMUZ-LINK</a>]</span>.<a href="#section-1-2" class="pilcrow">¶</a></p>
+<p id="section-1-3">Anyone may implement this specification without fee or membership.
+The author does not assert any patent rights against implementations
+of this specification, and the editor's copy of this document is also
+available under the Creative Commons Attribution 4.0 International
+license (CC BY 4.0).<a href="#section-1-3" class="pilcrow">¶</a></p>
+<p id="section-1-4">The design follows one rule: the transport provides mechanisms, and
+the upper layer decides policy (which peers to talk to, which channel
+to use, which data needs acknowledgement, how many peers).  Defaults
+favour latency over throughput.<a href="#section-1-4" class="pilcrow">¶</a></p>
+<div id="why-not-ip">
+<section id="section-1.1">
+        <h3 id="name-motivation-why-not-ip-and-u">
+<a href="#section-1.1" class="section-number selfRef">1.1. </a><a href="#name-motivation-why-not-ip-and-u" class="section-name selfRef">Motivation: Why Not IP and UDP</a>
+        </h3>
+<p id="section-1.1-1">The main reason is that, as far as the author is aware, there is no
+open specification for this use case: connectionless exchange of small
+messages between nearby devices, without infrastructure, with
+round-trip times well below a few milliseconds, on widely available
+low-cost hardware, which anyone can implement and ship without
+membership in a closed organisation or per-product fees.  Each
+existing option misses at least one of these conditions:<a href="#section-1.1-1" class="pilcrow">¶</a></p>
+<ul class="normal">
+<li class="normal" id="section-1.1-2.1">
+            <p id="section-1.1-2.1.1">Open, but over IP: RTP-MIDI <span>[<a href="#RFC6295" class="cite xref">RFC6295</a>]</span> and Network MIDI 2.0 (UDP)
+<span>[<a href="#NMIDI2" class="cite xref">NMIDI2</a>]</span>.  Both need an IP network (see below).  Network MIDI 2.0
+adds retransmission requests and forward error correction above UDP.<a href="#section-1.1-2.1.1" class="pilcrow">¶</a></p>
+</li>
+          <li class="normal" id="section-1.1-2.2">
+            <p id="section-1.1-2.2.1">Open, but slower: the IEEE 802.15.4 MAC <span>[<a href="#IEEE802.15.4" class="cite xref">IEEE802.15.4</a>]</span> is
+connectionless and openly available, but at 250 kbit/s its airtime
+and channel access alone are estimated to make a round trip take a
+few milliseconds.<a href="#section-1.1-2.2.1" class="pilcrow">¶</a></p>
+</li>
+          <li class="normal" id="section-1.1-2.3">
+            <p id="section-1.1-2.3.1">Fast enough, but closed or restricted: Bluetooth Low Energy (used by
+BLE-MIDI <span>[<a href="#BLE-MIDI" class="cite xref">BLE-MIDI</a>]</span>) supports connection intervals down to 375
+microseconds since <span>[<a href="#BT-CORE" class="cite xref">BT-CORE</a>]</span>, but a product must be qualified by
+the Bluetooth SIG, which requires membership (not available to
+individuals or sole proprietors) and a per-product fee <span>[<a href="#BT-FEES" class="cite xref">BT-FEES</a>]</span>.
+Wi-Fi Aware and Wi-Fi Direct are Wi-Fi Alliance specifications used
+under its terms, and Wi-Fi Direct requires group formation.  Thread
+and Zigbee are licensed to their members.  DECT NR+ <span>[<a href="#DECT-NR" class="cite xref">DECT-NR</a>]</span> is
+an ETSI standard under fair, reasonable, and non-discriminatory
+(not necessarily royalty-free) terms, in the 1.9 GHz band, with few
+available chips.<a href="#section-1.1-2.3.1" class="pilcrow">¶</a></p>
+</li>
+          <li class="normal" id="section-1.1-2.4">
+            <p id="section-1.1-2.4.1">Fast enough, but proprietary: <span>[<a href="#ESPNOW" class="cite xref">ESPNOW</a>]</span> and similar vendor
+transports.  Implementations by others exist, but they reproduce an
+undocumented format without the vendor's terms and can stop working
+when the vendor changes it.<a href="#section-1.1-2.4.1" class="pilcrow">¶</a></p>
+</li>
+        </ul>
+<p id="section-1.1-3">The closest openly published specification found over raw 802.11 is
+<span>[<a href="#WFB-NG" class="cite xref">WFB-NG</a>]</span>, which carries broadcast data with forward error
+correction for long-range video; it has no acknowledgement or
+retransmission and does not address this use case.<a href="#section-1.1-3" class="pilcrow">¶</a></p>
+<p id="section-1.1-4">Using IP <span>[<a href="#RFC791" class="cite xref">RFC791</a>]</span> and UDP <span>[<a href="#RFC768" class="cite xref">RFC768</a>]</span> over 802.11 instead does not
+meet the latency goal, for the following reasons:<a href="#section-1.1-4" class="pilcrow">¶</a></p>
+<ol start="1" type="1" class="normal type-1" id="section-1.1-5">
+<li id="section-1.1-5.1">
+            <p id="section-1.1-5.1.1">Network attachment: IP over 802.11 normally requires association
+to an access point.  In infrastructure mode, frames between two
+stations of the same network are relayed by the access point, so
+each datagram occupies the medium twice and waits in the access
+point's queue.  Ad hoc (IBSS) mode and communication outside the
+context of a BSS (OCB, used by IPv6 over 802.11-OCB <span>[<a href="#RFC8691" class="cite xref">RFC8691</a>]</span>)
+avoid the access point, but are not available on many embedded
+Wi-Fi implementations.  Association, address configuration, and
+address resolution also delay the first message after power-on.<a href="#section-1.1-5.1.1" class="pilcrow">¶</a></p>
+</li>
+          <li id="section-1.1-5.2">
+            <p id="section-1.1-5.2.1">Transport semantics: UDP has no acknowledgement or retransmission.
+TCP <span>[<a href="#RFC9293" class="cite xref">RFC9293</a>]</span> retransmits, but delivers in order, so one lost
+segment delays all later data, and it has no per-message lifetime.
+SCTP with partial reliability <span>[<a href="#RFC3758" class="cite xref">RFC3758</a>]</span> and unordered delivery
+provides per-message lifetime without ordering, but it runs over IP
+and needs association setup, so reason 1 applies.  Real-time
+control data needs retransmission bounded per message ("do not
+resend a Note On that is already too late") without ordering.<a href="#section-1.1-5.2.1" class="pilcrow">¶</a></p>
+</li>
+          <li id="section-1.1-5.3">
+            <p id="section-1.1-5.3.1">Overhead (a secondary factor): LLC/SNAP, IPv4, and UDP headers add
+36 octets to every frame, about 48 microseconds at 6 Mbit/s.  The
+ta-link fields that replace them are 13 octets (Category, OI,
+header, and Epoch), a saving of about 31 microseconds per frame,
+which is small compared with the preamble and channel access.<a href="#section-1.1-5.3.1" class="pilcrow">¶</a></p>
+</li>
+        </ol>
+<p id="section-1.1-6">ta-link therefore sits directly on the 802.11 MAC and provides only
+what this use case needs.  Where devices are already on an IP
+network and the latency of that network is acceptable, IP-based
+protocols such as RTP-MIDI or Network MIDI 2.0 remain the better
+choice.<a href="#section-1.1-6" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="requirements-language">
+<section id="section-1.2">
+        <h3 id="name-requirements-language">
+<a href="#section-1.2" class="section-number selfRef">1.2. </a><a href="#name-requirements-language" class="section-name selfRef">Requirements Language</a>
+        </h3>
+<p id="section-1.2-1">The key words "<span class="bcp14">MUST</span>", "<span class="bcp14">MUST NOT</span>", "<span class="bcp14">REQUIRED</span>", "<span class="bcp14">SHALL</span>", "<span class="bcp14">SHALL NOT</span>", "<span class="bcp14">SHOULD</span>", "<span class="bcp14">SHOULD NOT</span>", "<span class="bcp14">RECOMMENDED</span>", "<span class="bcp14">NOT RECOMMENDED</span>",
+"<span class="bcp14">MAY</span>", and "<span class="bcp14">OPTIONAL</span>" in this document are to be interpreted as
+described in BCP 14 <span>[<a href="#RFC2119" class="cite xref">RFC2119</a>]</span> <span>[<a href="#RFC8174" class="cite xref">RFC8174</a>]</span> when, and only when, they
+appear in all capitals, as shown here.<a href="#section-1.2-1" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="terminology">
+<section id="section-1.3">
+        <h3 id="name-terminology">
+<a href="#section-1.3" class="section-number selfRef">1.3. </a><a href="#name-terminology" class="section-name selfRef">Terminology</a>
+        </h3>
+<span class="break"></span><dl class="dlParallel" id="section-1.3-1">
+          <dt id="section-1.3-1.1">ta-link entity (TLE):</dt>
+          <dd style="margin-left: 1.5em" id="section-1.3-1.2">
+            <p id="section-1.3-1.2.1">An implementation of this specification on one device.<a href="#section-1.3-1.2.1" class="pilcrow">¶</a></p>
+</dd>
+          <dd class="break"></dd>
+<dt id="section-1.3-1.3">Upper layer:</dt>
+          <dd style="margin-left: 1.5em" id="section-1.3-1.4">
+            <p id="section-1.3-1.4.1">The user of the ta-link service.<a href="#section-1.3-1.4.1" class="pilcrow">¶</a></p>
+</dd>
+          <dd class="break"></dd>
+<dt id="section-1.3-1.5">Lower layer:</dt>
+          <dd style="margin-left: 1.5em" id="section-1.3-1.6">
+            <p id="section-1.3-1.6.1">The IEEE 802.11 MAC and PHY <span>[<a href="#IEEE802.11" class="cite xref">IEEE802.11</a>]</span> that transmit and
+receive the frames.<a href="#section-1.3-1.6.1" class="pilcrow">¶</a></p>
+</dd>
+          <dd class="break"></dd>
+<dt id="section-1.3-1.7">Peer:</dt>
+          <dd style="margin-left: 1.5em" id="section-1.3-1.8">
+            <p id="section-1.3-1.8.1">Another TLE, identified by its MAC address.<a href="#section-1.3-1.8.1" class="pilcrow">¶</a></p>
+</dd>
+          <dd class="break"></dd>
+<dt id="section-1.3-1.9">Individually addressed frame:</dt>
+          <dd style="margin-left: 1.5em" id="section-1.3-1.10">
+            <p id="section-1.3-1.10.1">A frame whose Address 1 is the MAC address of one peer.<a href="#section-1.3-1.10.1" class="pilcrow">¶</a></p>
+</dd>
+          <dd class="break"></dd>
+<dt id="section-1.3-1.11">Group addressed frame:</dt>
+          <dd style="margin-left: 1.5em" id="section-1.3-1.12">
+            <p id="section-1.3-1.12.1">A frame whose Address 1 is the broadcast address
+FF:FF:FF:FF:FF:FF.<a href="#section-1.3-1.12.1" class="pilcrow">¶</a></p>
+</dd>
+          <dd class="break"></dd>
+<dt id="section-1.3-1.13">Link-layer acknowledgement (L-ACK):</dt>
+          <dd style="margin-left: 1.5em" id="section-1.3-1.14">
+            <p id="section-1.3-1.14.1">The 802.11 Ack frame returned by the receiving station's MAC for an
+individually addressed frame.<a href="#section-1.3-1.14.1" class="pilcrow">¶</a></p>
+</dd>
+          <dd class="break"></dd>
+<dt id="section-1.3-1.15">Transport acknowledgement (T-ACK):</dt>
+          <dd style="margin-left: 1.5em" id="section-1.3-1.16">
+            <p id="section-1.3-1.16.1">A ta-link ACK frame (<a href="#ack-body" class="auto internal xref">Section 4.8.2</a>) or a piggybacked acknowledgement
+(<a href="#piggyback" class="auto internal xref">Section 6.7</a>).<a href="#section-1.3-1.16.1" class="pilcrow">¶</a></p>
+</dd>
+          <dd class="break"></dd>
+<dt id="section-1.3-1.17">Attempt:</dt>
+          <dd style="margin-left: 1.5em" id="section-1.3-1.18">
+            <p id="section-1.3-1.18.1">One transmission of a DATA frame by the TLE.  Retransmissions done
+by the lower layer within one attempt are not counted.<a href="#section-1.3-1.18.1" class="pilcrow">¶</a></p>
+</dd>
+          <dd class="break"></dd>
+<dt id="section-1.3-1.19">Acknowledged send:</dt>
+          <dd style="margin-left: 1.5em" id="section-1.3-1.20">
+            <p id="section-1.3-1.20.1">A send of an individually addressed DATA frame with the AR flag set.<a href="#section-1.3-1.20.1" class="pilcrow">¶</a></p>
+</dd>
+          <dd class="break"></dd>
+<dt id="section-1.3-1.21">Outstanding send:</dt>
+          <dd style="margin-left: 1.5em" id="section-1.3-1.22">
+            <p id="section-1.3-1.22.1">An acknowledged send whose result has not yet been decided.<a href="#section-1.3-1.22.1" class="pilcrow">¶</a></p>
+</dd>
+          <dd class="break"></dd>
+<dt id="section-1.3-1.23">Sender epoch:</dt>
+          <dd style="margin-left: 1.5em" id="section-1.3-1.24">
+            <p id="section-1.3-1.24.1">A one-octet value chosen at random by a TLE each time it starts.<a href="#section-1.3-1.24.1" class="pilcrow">¶</a></p>
+</dd>
+          <dd class="break"></dd>
+<dt id="section-1.3-1.25">Network ID:</dt>
+          <dd style="margin-left: 1.5em" id="section-1.3-1.26">
+            <p id="section-1.3-1.26.1">A 16-bit value that separates independent ta-link networks on the
+same channel.<a href="#section-1.3-1.26.1" class="pilcrow">¶</a></p>
+</dd>
+          <dd class="break"></dd>
+<dt id="section-1.3-1.27">Lifetime:</dt>
+          <dd style="margin-left: 1.5em" id="section-1.3-1.28">
+            <p id="section-1.3-1.28.1">The time after which an acknowledged send is not attempted again.<a href="#section-1.3-1.28.1" class="pilcrow">¶</a></p>
+</dd>
+        <dd class="break"></dd>
+</dl>
+</section>
+</div>
+<div id="versions">
+<section id="section-1.4">
+        <h3 id="name-versions">
+<a href="#section-1.4" class="section-number selfRef">1.4. </a><a href="#name-versions" class="section-name selfRef">Versions</a>
+        </h3>
+<p id="section-1.4-1">Three numbers are used, and they are independent of each other:<a href="#section-1.4-1" class="pilcrow">¶</a></p>
+<span class="break"></span><dl class="dlParallel" id="section-1.4-2">
+          <dt id="section-1.4-2.1">Specification version:</dt>
+          <dd style="margin-left: 1.5em" id="section-1.4-2.2">
+            <p id="section-1.4-2.2.1">The version of this specification as a document.  This document is
+specification version 0.1.4.  Earlier private drafts called "v0.1"
+to "v0.3" are 0.1.1 to 0.1.3.<a href="#section-1.4-2.2.1" class="pilcrow">¶</a></p>
+</dd>
+          <dd class="break"></dd>
+<dt id="section-1.4-2.3">Wire version:</dt>
+          <dd style="margin-left: 1.5em" id="section-1.4-2.4">
+            <p id="section-1.4-2.4.1">The value carried in the Version field of every frame (<a href="#header" class="auto internal xref">Section 4.5</a>).
+<strong>This specification defines wire version 4 (0x04).</strong>  Each
+specification version states its wire version explicitly; the wire
+version is not derived from the specification version.<a href="#section-1.4-2.4.1" class="pilcrow">¶</a></p>
+</dd>
+          <dd class="break"></dd>
+<dt id="section-1.4-2.5">Internet-Draft revision:</dt>
+          <dd style="margin-left: 1.5em" id="section-1.4-2.6">
+            <p id="section-1.4-2.6.1">The revision number of this Internet-Draft (-00, -01, ...).<a href="#section-1.4-2.6.1" class="pilcrow">¶</a></p>
+</dd>
+        <dd class="break"></dd>
+</dl>
+<p id="section-1.4-3">A new wire version is assigned only when a change makes frames or
+procedures incompatible with the previous wire version.  Changes that
+do not affect interoperation (editorial changes, clarifications, and
+compatible extensions that use reserved flags or CTRL subtypes, which
+receivers already ignore) keep the wire version.  Several
+specification versions can therefore share one wire version.<a href="#section-1.4-3" class="pilcrow">¶</a></p>
+<p id="section-1.4-4">Wire version values are never reused.  Values 0x01 to 0x03 were used
+by earlier private drafts (0.1.1 to 0.1.3) and <span class="bcp14">MUST NOT</span> be assigned
+again.  Value 0x00 is reserved.  Value 0xFF is reserved so that a
+later specification can use it to indicate an extended version field;
+a receiver that implements this specification discards it like any
+other value.<a href="#section-1.4-4" class="pilcrow">¶</a></p>
+<p id="section-1.4-5">Because this protocol is experimental, a receiver accepts only its
+own wire version (<a href="#rx" class="auto internal xref">Section 5</a>), and a peer with another wire version
+appears unresponsive.  To make this case visible, receivers count
+such frames separately (<a href="#mib" class="auto internal xref">Section 11</a>).  Rules for accepting several wire
+versions may be defined in a later specification.<a href="#section-1.4-5" class="pilcrow">¶</a></p>
+</section>
+</div>
+</section>
+</div>
+<div id="architecture-and-scope">
+<section id="section-2">
+      <h2 id="name-architecture-and-scope">
+<a href="#section-2" class="section-number selfRef">2. </a><a href="#name-architecture-and-scope" class="section-name selfRef">Architecture and Scope</a>
+      </h2>
+<span id="name-layering"></span><figure id="figure-1">
+        <div class="alignLeft art-ascii-art art-text artwork" id="section-2-1.1">
+<pre>
++-------------------------------+
+| upper layer (policy)          |  e.g., MIDI link protocol
++-------------------------------+
+| ta-link entity                |  frames, ACK/retry, duplicates,
+| (this document)               |  channel, events
++-------------------------------+
+| lower layer: IEEE 802.11      |  requirements in Section 3
++-------------------------------+
+</pre>
+</div>
+<figcaption><a href="#figure-1" class="selfRef">Figure 1</a>:
+<a href="#name-layering" class="selfRef">Layering</a>
+        </figcaption></figure>
+<p id="section-2-2">How a TLE is attached to a particular radio driver (its hardware
+abstraction layer) is an implementation matter and is out of scope.<a href="#section-2-2" class="pilcrow">¶</a></p>
+<p id="section-2-3">The TLE provides:<a href="#section-2-3" class="pilcrow">¶</a></p>
+<ul class="normal">
+<li class="normal" id="section-2-4.1">
+          <p id="section-2-4.1.1">individually addressed and group addressed datagram transmission;<a href="#section-2-4.1.1" class="pilcrow">¶</a></p>
+</li>
+        <li class="normal" id="section-2-4.2">
+          <p id="section-2-4.2.1">for individually addressed data, optional acknowledgement with a
+per-send retry limit and lifetime, and exactly one result per send;<a href="#section-2-4.2.1" class="pilcrow">¶</a></p>
+</li>
+        <li class="normal" id="section-2-4.3">
+          <p id="section-2-4.3.1">duplicate discarding, including after a sender restart;<a href="#section-2-4.3.1" class="pilcrow">¶</a></p>
+</li>
+        <li class="normal" id="section-2-4.4">
+          <p id="section-2-4.4.1">channel setting and announced channel moves;<a href="#section-2-4.4.1" class="pilcrow">¶</a></p>
+</li>
+        <li class="normal" id="section-2-4.5">
+          <p id="section-2-4.5.1">an optional sender timestamp;<a href="#section-2-4.5.1" class="pilcrow">¶</a></p>
+</li>
+        <li class="normal" id="section-2-4.6">
+          <p id="section-2-4.6.1">receiver busy announcements;<a href="#section-2-4.6.1" class="pilcrow">¶</a></p>
+</li>
+        <li class="normal" id="section-2-4.7">
+          <p id="section-2-4.7.1">per-peer statistics and an event log.<a href="#section-2-4.7.1" class="pilcrow">¶</a></p>
+</li>
+      </ul>
+<p id="section-2-5">The upper layer decides: which peers to communicate with; which
+channel to use and when to move; which data requests acknowledgement;
+retry limits and lifetimes; the maximum number of peers; and what to
+do when a peer stops responding or the lower layer refuses
+transmission.<a href="#section-2-5" class="pilcrow">¶</a></p>
+<p id="section-2-6">ta-link does not guarantee in-order delivery.  A retransmitted DATA
+frame can arrive after a later one.  An upper layer that needs order
+uses the sequence number in the receive indication.<a href="#section-2-6" class="pilcrow">¶</a></p>
+<p id="section-2-7">Out of scope: peer discovery and pairing, and channel selection
+policy.  ta-link deliberately defines no security mechanism; see
+<a href="#security" class="auto internal xref">Section 14</a>.<a href="#section-2-7" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="lower">
+<section id="section-3">
+      <h2 id="name-requirements-on-the-underly">
+<a href="#section-3" class="section-number selfRef">3. </a><a href="#name-requirements-on-the-underly" class="section-name selfRef">Requirements on the Underlying 802.11 Implementation</a>
+      </h2>
+<p id="section-3-1">A TLE needs the following from the lower layer.  How they are obtained
+is implementation-specific.<a href="#section-3-1" class="pilcrow">¶</a></p>
+<ol start="1" type="1" class="normal type-1" id="section-3-2">
+<li id="section-3-2.1">
+          <p id="section-3-2.1.1">Transmit: send an 802.11 Action frame with the Address 1, Address 2,
+and Address 3 values given in <a href="#machdr" class="auto internal xref">Section 4.3</a>, on the current channel, at
+a PHY rate chosen by the implementation.<a href="#section-3-2.1.1" class="pilcrow">¶</a></p>
+</li>
+        <li id="section-3-2.2">
+          <p id="section-3-2.2.1">Link-layer acknowledgement: for individually addressed frames, run
+the 802.11 acknowledgement procedure (the receiver returns an Ack;
+the transmitter <span class="bcp14">MAY</span> retransmit at the link layer).<a href="#section-3-2.2.1" class="pilcrow">¶</a></p>
+</li>
+        <li id="section-3-2.3">
+          <p id="section-3-2.3.1">Receive: deliver received Vendor Specific Action frames whose
+Address 1 is the station's own address or the broadcast address,
+with the received signal strength (RSSI, dBm) and the receive time.<a href="#section-3-2.3.1" class="pilcrow">¶</a></p>
+</li>
+        <li id="section-3-2.4">
+          <p id="section-3-2.4.1">Channel: set and report the operating channel.<a href="#section-3-2.4.1" class="pilcrow">¶</a></p>
+</li>
+        <li id="section-3-2.5">
+          <p id="section-3-2.5.1">Clock: provide a time in microseconds (<a href="#clock" class="auto internal xref">Section 8.1</a>).<a href="#section-3-2.5.1" class="pilcrow">¶</a></p>
+</li>
+        <li id="section-3-2.6">
+          <p id="section-3-2.6.1">Transmit status (<span class="bcp14">OPTIONAL</span>): report, for each individually addressed
+frame, whether an L-ACK was received.  This is needed for the
+link-assisted acknowledgement mode (<a href="#modes" class="auto internal xref">Section 6.2</a>).<a href="#section-3-2.6.1" class="pilcrow">¶</a></p>
+</li>
+        <li id="section-3-2.7">
+          <p id="section-3-2.7.1">Operation without association: send and receive without being
+associated to an access point.<a href="#section-3-2.7.1" class="pilcrow">¶</a></p>
+</li>
+      </ol>
+<p id="section-3-3">A report of L-ACK success does not prove that the receiving TLE got
+the frame (<a href="#la-result" class="auto internal xref">Section 6.4.3</a>).<a href="#section-3-3" class="pilcrow">¶</a></p>
+<p id="section-3-4">Implementations that need non-public functions of a particular driver
+to meet these requirements confine that dependency to their own
+hardware abstraction layer.  Such a dependency does not change the
+frame format or the procedures in this document.<a href="#section-3-4" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="frame-format">
+<section id="section-4">
+      <h2 id="name-frame-format">
+<a href="#section-4" class="section-number selfRef">4. </a><a href="#name-frame-format" class="section-name selfRef">Frame Format</a>
+      </h2>
+<div id="conventions">
+<section id="section-4.1">
+        <h3 id="name-conventions">
+<a href="#section-4.1" class="section-number selfRef">4.1. </a><a href="#name-conventions" class="section-name selfRef">Conventions</a>
+        </h3>
+<p id="section-4.1-1">Multi-octet fields of the ta-link header and bodies are little-endian
+(least significant octet first), unlike most IETF protocols; this
+matches the byte order of the 802.11 MAC header.  Fields of the 802.11
+MAC header follow <span>[<a href="#IEEE802.11" class="cite xref">IEEE802.11</a>]</span>.  Flags are given as bit masks.<a href="#section-4.1-1" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="overview">
+<section id="section-4.2">
+        <h3 id="name-overview">
+<a href="#section-4.2" class="section-number selfRef">4.2. </a><a href="#name-overview" class="section-name selfRef">Overview</a>
+        </h3>
+<span id="name-frame-layout-lengths-in-oct"></span><figure id="figure-2">
+          <div class="alignLeft art-ascii-art art-text artwork" id="section-4.2-1.1">
+<pre>
++------------+----------+----+---------+----------+------+-----+
+| MAC header | Category | OI | ta-link | optional | body | FCS |
+|     24     |    1     | 3  | hdr 8   |  0..7    |      |  4  |
++------------+----------+----+---------+----------+------+-----+
+</pre>
+</div>
+<figcaption><a href="#figure-2" class="selfRef">Figure 2</a>:
+<a href="#name-frame-layout-lengths-in-oct" class="selfRef">Frame Layout (lengths in octets)</a>
+          </figcaption></figure>
+<p id="section-4.2-2">The ta-link header immediately follows the OI.  There is no
+destination field in the body; the destination is Address 1.<a href="#section-4.2-2" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="machdr">
+<section id="section-4.3">
+        <h3 id="name-mac-header">
+<a href="#section-4.3" class="section-number selfRef">4.3. </a><a href="#name-mac-header" class="section-name selfRef">MAC Header</a>
+        </h3>
+<span id="name-mac-header-fields"></span><table class="center" id="table-1">
+          <caption>
+<a href="#table-1" class="selfRef">Table 1</a>:
+<a href="#name-mac-header-fields" class="selfRef">MAC Header Fields</a>
+          </caption>
+<thead>
+            <tr>
+              <th class="text-left" rowspan="1" colspan="1">Field</th>
+              <th class="text-left" rowspan="1" colspan="1">Value</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="text-left" rowspan="1" colspan="1">Frame Control</td>
+              <td class="text-left" rowspan="1" colspan="1">Management, Action (0xD0 0x00)</td>
+            </tr>
+            <tr>
+              <td class="text-left" rowspan="1" colspan="1">Duration</td>
+              <td class="text-left" rowspan="1" colspan="1">Set by the lower layer</td>
+            </tr>
+            <tr>
+              <td class="text-left" rowspan="1" colspan="1">Address 1</td>
+              <td class="text-left" rowspan="1" colspan="1">Individually addressed: destination peer. Group addressed: FF:FF:FF:FF:FF:FF</td>
+            </tr>
+            <tr>
+              <td class="text-left" rowspan="1" colspan="1">Address 2</td>
+              <td class="text-left" rowspan="1" colspan="1">MAC address of the sending TLE</td>
+            </tr>
+            <tr>
+              <td class="text-left" rowspan="1" colspan="1">Address 3</td>
+              <td class="text-left" rowspan="1" colspan="1">Individually addressed: MAC address of the sending TLE. Group addressed: FF:FF:FF:FF:FF:FF</td>
+            </tr>
+            <tr>
+              <td class="text-left" rowspan="1" colspan="1">Sequence Control</td>
+              <td class="text-left" rowspan="1" colspan="1">Assigned as specified in <span>[<a href="#IEEE802.11" class="cite xref">IEEE802.11</a>]</span>; not used by ta-link</td>
+            </tr>
+          </tbody>
+        </table>
+<p id="section-4.3-2">All individually addressed frames (DATA, ACK, and CTRL) <span class="bcp14">MUST</span> be sent
+with Address 1 set to the destination.  A receiver <span class="bcp14">MUST</span> take the
+destination from Address 1 and <span class="bcp14">MUST NOT</span> use Address 3 for any
+decision.<a href="#section-4.3-2" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="oi">
+<section id="section-4.4">
+        <h3 id="name-category-and-organization-i">
+<a href="#section-4.4" class="section-number selfRef">4.4. </a><a href="#name-category-and-organization-i" class="section-name selfRef">Category and Organization Identifier</a>
+        </h3>
+<p id="section-4.4-1">Category is 127 (Vendor Specific).  The Organization Identifier (OI)
+is 32:22:E5 (provisional).  It is a value from the Administratively
+Assigned Identifier (AAI) quadrant of the local address space of
+<span>[<a href="#IEEE802c" class="cite xref">IEEE802c</a>]</span> (the low four bits of the first octet are 0x2); the other
+bits were chosen at random.  It is not registered, so uniqueness is
+not guaranteed, and receivers also check the Magic and Version fields.
+If a Company ID is obtained from the IEEE Registration Authority, it
+will replace this value.  Until then, this value is for experiments
+only and <span class="bcp14">MUST NOT</span> be used in products.<a href="#section-4.4-1" class="pilcrow">¶</a></p>
+<p id="section-4.4-2">A later wire version may change the Category (for example to the
+Vendor Specific Public Action frame) if experience with other 802.11
+implementations shows that Category 127 frames between unassociated
+stations are not reliably delivered (see Open Issues).<a href="#section-4.4-2" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="header">
+<section id="section-4.5">
+        <h3 id="name-ta-link-header">
+<a href="#section-4.5" class="section-number selfRef">4.5. </a><a href="#name-ta-link-header" class="section-name selfRef">ta-link Header</a>
+        </h3>
+<span id="name-ta-link-header-2"></span><figure id="figure-3">
+          <div class="alignLeft art-ascii-art art-text artwork" id="section-4.5-1.1">
+<pre>
+ 0                   1                   2                   3
+ 0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8 9 0 1
++-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+|     Magic     |    Version    |     Type      |     Flags     |
++-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+|      Network ID (LE)          |        Sequence (LE)          |
++-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+</pre>
+</div>
+<figcaption><a href="#figure-3" class="selfRef">Figure 3</a>:
+<a href="#name-ta-link-header-2" class="selfRef">ta-link Header</a>
+          </figcaption></figure>
+<span class="break"></span><dl class="dlParallel" id="section-4.5-2">
+          <dt id="section-4.5-2.1">Magic:</dt>
+          <dd style="margin-left: 1.5em" id="section-4.5-2.2">
+            <p id="section-4.5-2.2.1">0x7A (provisional).<a href="#section-4.5-2.2.1" class="pilcrow">¶</a></p>
+</dd>
+          <dd class="break"></dd>
+<dt id="section-4.5-2.3">Version:</dt>
+          <dd style="margin-left: 1.5em" id="section-4.5-2.4">
+            <p id="section-4.5-2.4.1">The wire version (<a href="#versions" class="auto internal xref">Section 1.4</a>).  This specification: 0x04.  A
+receiver <span class="bcp14">MUST</span> discard frames whose Version differs from its own.<a href="#section-4.5-2.4.1" class="pilcrow">¶</a></p>
+</dd>
+          <dd class="break"></dd>
+<dt id="section-4.5-2.5">Type:</dt>
+          <dd style="margin-left: 1.5em" id="section-4.5-2.6">
+            <p id="section-4.5-2.6.1">1 = DATA, 2 = ACK, 3 = CTRL.  Other values are reserved; receivers
+discard frames with them.<a href="#section-4.5-2.6.1" class="pilcrow">¶</a></p>
+</dd>
+          <dd class="break"></dd>
+<dt id="section-4.5-2.7">Flags:</dt>
+          <dd style="margin-left: 1.5em" id="section-4.5-2.8">
+            <p id="section-4.5-2.8.1">See <a href="#flags" class="auto internal xref">Section 4.6</a>.<a href="#section-4.5-2.8.1" class="pilcrow">¶</a></p>
+</dd>
+          <dd class="break"></dd>
+<dt id="section-4.5-2.9">Network ID:</dt>
+          <dd style="margin-left: 1.5em" id="section-4.5-2.10">
+            <p id="section-4.5-2.10.1">Chosen by the upper layer.  0xFFFF means "any network" and is used
+only for discovery: only DATA frames without acknowledgement <span class="bcp14">MAY</span>
+carry it, and every receiver accepts such frames regardless of its
+own Network ID.  ACK and CTRL frames never cross networks
+(<a href="#rx" class="auto internal xref">Section 5</a>).<a href="#section-4.5-2.10.1" class="pilcrow">¶</a></p>
+</dd>
+          <dd class="break"></dd>
+<dt id="section-4.5-2.11">Sequence:</dt>
+          <dd style="margin-left: 1.5em" id="section-4.5-2.12">
+            <p id="section-4.5-2.12.1">Per-sender sequence number.  The sender increments it by one for
+each new DATA or CTRL frame, modulo 2^16, and uses the same value
+for retransmissions and for repetitions of the same CTRL
+announcement.  The initial value <span class="bcp14">MUST</span> be chosen at random at each
+start.  ACK frames carry 0.<a href="#section-4.5-2.12.1" class="pilcrow">¶</a></p>
+</dd>
+        <dd class="break"></dd>
+</dl>
+</section>
+</div>
+<div id="flags">
+<section id="section-4.6">
+        <h3 id="name-flags">
+<a href="#section-4.6" class="section-number selfRef">4.6. </a><a href="#name-flags" class="section-name selfRef">Flags</a>
+        </h3>
+<span id="name-flags-2"></span><table class="center" id="table-2">
+          <caption>
+<a href="#table-2" class="selfRef">Table 2</a>:
+<a href="#name-flags-2" class="selfRef">Flags</a>
+          </caption>
+<thead>
+            <tr>
+              <th class="text-left" rowspan="1" colspan="1">Mask</th>
+              <th class="text-left" rowspan="1" colspan="1">Name</th>
+              <th class="text-left" rowspan="1" colspan="1">Meaning</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="text-left" rowspan="1" colspan="1">0x01</td>
+              <td class="text-left" rowspan="1" colspan="1">AR</td>
+              <td class="text-left" rowspan="1" colspan="1">Acknowledgement requested. DATA only, individually addressed only</td>
+            </tr>
+            <tr>
+              <td class="text-left" rowspan="1" colspan="1">0x02</td>
+              <td class="text-left" rowspan="1" colspan="1">TS</td>
+              <td class="text-left" rowspan="1" colspan="1">Timestamp field present</td>
+            </tr>
+            <tr>
+              <td class="text-left" rowspan="1" colspan="1">0x04</td>
+              <td class="text-left" rowspan="1" colspan="1">PA</td>
+              <td class="text-left" rowspan="1" colspan="1">Piggybacked ACK field present</td>
+            </tr>
+            <tr>
+              <td class="text-left" rowspan="1" colspan="1">0x08</td>
+              <td class="text-left" rowspan="1" colspan="1">RT</td>
+              <td class="text-left" rowspan="1" colspan="1">DATA: this attempt is a retransmission. ACK: an acknowledged DATA carried RT</td>
+            </tr>
+            <tr>
+              <td class="text-left" rowspan="1" colspan="1">0x10</td>
+              <td class="text-left" rowspan="1" colspan="1">SEC</td>
+              <td class="text-left" rowspan="1" colspan="1">Reserved. <span class="bcp14">MUST</span> be 0; frames with SEC set <span class="bcp14">MUST</span> be discarded (<a href="#security" class="auto internal xref">Section 14</a>)</td>
+            </tr>
+            <tr>
+              <td class="text-left" rowspan="1" colspan="1">0x20</td>
+              <td class="text-left" rowspan="1" colspan="1">EP</td>
+              <td class="text-left" rowspan="1" colspan="1">Epoch field present</td>
+            </tr>
+            <tr>
+              <td class="text-left" rowspan="1" colspan="1">0x40</td>
+              <td class="text-left" rowspan="1" colspan="1">HA</td>
+              <td class="text-left" rowspan="1" colspan="1">DATA with AR only: link-assisted mode (<a href="#modes" class="auto internal xref">Section 6.2</a>)</td>
+            </tr>
+            <tr>
+              <td class="text-left" rowspan="1" colspan="1">0x80</td>
+              <td class="text-left" rowspan="1" colspan="1">-</td>
+              <td class="text-left" rowspan="1" colspan="1">Reserved. <span class="bcp14">MUST</span> be 0 on send; ignored on receipt</td>
+            </tr>
+          </tbody>
+        </table>
+</section>
+</div>
+<div id="optional-fields">
+<section id="section-4.7">
+        <h3 id="name-optional-fields">
+<a href="#section-4.7" class="section-number selfRef">4.7. </a><a href="#name-optional-fields" class="section-name selfRef">Optional Fields</a>
+        </h3>
+<p id="section-4.7-1">When their flags are set, optional fields follow the header in this
+order:<a href="#section-4.7-1" class="pilcrow">¶</a></p>
+<span id="name-optional-fields-2"></span><table class="center" id="table-3">
+          <caption>
+<a href="#table-3" class="selfRef">Table 3</a>:
+<a href="#name-optional-fields-2" class="selfRef">Optional Fields</a>
+          </caption>
+<thead>
+            <tr>
+              <th class="text-left" rowspan="1" colspan="1">Field</th>
+              <th class="text-left" rowspan="1" colspan="1">Flag</th>
+              <th class="text-left" rowspan="1" colspan="1">Octets</th>
+              <th class="text-left" rowspan="1" colspan="1">Content</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="text-left" rowspan="1" colspan="1">Timestamp</td>
+              <td class="text-left" rowspan="1" colspan="1">TS</td>
+              <td class="text-left" rowspan="1" colspan="1">4</td>
+              <td class="text-left" rowspan="1" colspan="1">Sender clock when the send was requested, microseconds, modulo 2^32</td>
+            </tr>
+            <tr>
+              <td class="text-left" rowspan="1" colspan="1">Piggybacked ACK</td>
+              <td class="text-left" rowspan="1" colspan="1">PA</td>
+              <td class="text-left" rowspan="1" colspan="1">2</td>
+              <td class="text-left" rowspan="1" colspan="1">Sequence number of one DATA frame from the destination being acknowledged</td>
+            </tr>
+            <tr>
+              <td class="text-left" rowspan="1" colspan="1">Epoch</td>
+              <td class="text-left" rowspan="1" colspan="1">EP</td>
+              <td class="text-left" rowspan="1" colspan="1">1</td>
+              <td class="text-left" rowspan="1" colspan="1">Sender epoch (<a href="#dup" class="auto internal xref">Section 7</a>)</td>
+            </tr>
+          </tbody>
+        </table>
+<p id="section-4.7-3">DATA and CTRL frames <span class="bcp14">MUST</span> carry the Epoch field.  ACK frames <span class="bcp14">MUST NOT</span>
+carry any optional field.  Receivers discard frames that violate
+either rule (<a href="#rx" class="auto internal xref">Section 5</a>).<a href="#section-4.7-3" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="bodies">
+<section id="section-4.8">
+        <h3 id="name-bodies">
+<a href="#section-4.8" class="section-number selfRef">4.8. </a><a href="#name-bodies" class="section-name selfRef">Bodies</a>
+        </h3>
+<div id="data">
+<section id="section-4.8.1">
+          <h4 id="name-data">
+<a href="#section-4.8.1" class="section-number selfRef">4.8.1. </a><a href="#name-data" class="section-name selfRef">DATA</a>
+          </h4>
+<p id="section-4.8.1-1">Upper-layer data follows the optional fields.  Its length is given by
+the frame length.<a href="#section-4.8.1-1" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="ack-body">
+<section id="section-4.8.2">
+          <h4 id="name-ack">
+<a href="#section-4.8.2" class="section-number selfRef">4.8.2. </a><a href="#name-ack" class="section-name selfRef">ACK</a>
+          </h4>
+<p id="section-4.8.2-1">A Count octet n (1 or more) followed by n sequence numbers of 2 octets
+each.  An ACK frame is individually addressed to the sender of the
+acknowledged DATA frames.  Receivers <span class="bcp14">MUST</span> accept n up to at least 8.<a href="#section-4.8.2-1" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="ctrl">
+<section id="section-4.8.3">
+          <h4 id="name-ctrl">
+<a href="#section-4.8.3" class="section-number selfRef">4.8.3. </a><a href="#name-ctrl" class="section-name selfRef">CTRL</a>
+          </h4>
+<p id="section-4.8.3-1">After the Epoch field: a Subtype octet and its body.<a href="#section-4.8.3-1" class="pilcrow">¶</a></p>
+<span id="name-ctrl-subtypes"></span><table class="center" id="table-4">
+            <caption>
+<a href="#table-4" class="selfRef">Table 4</a>:
+<a href="#name-ctrl-subtypes" class="selfRef">CTRL Subtypes</a>
+            </caption>
+<thead>
+              <tr>
+                <th class="text-left" rowspan="1" colspan="1">Subtype</th>
+                <th class="text-left" rowspan="1" colspan="1">Name</th>
+                <th class="text-left" rowspan="1" colspan="1">Body</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="text-left" rowspan="1" colspan="1">0x01</td>
+                <td class="text-left" rowspan="1" colspan="1">Channel move</td>
+                <td class="text-left" rowspan="1" colspan="1">New channel (1 octet), delay until the move in ms (2)</td>
+              </tr>
+              <tr>
+                <td class="text-left" rowspan="1" colspan="1">0x02</td>
+                <td class="text-left" rowspan="1" colspan="1">Busy</td>
+                <td class="text-left" rowspan="1" colspan="1">Time in ms during which the sender cannot return acknowledgements (2); 0 means available again</td>
+              </tr>
+            </tbody>
+          </table>
+<p id="section-4.8.3-3">Other subtypes are reserved and ignored on receipt.<a href="#section-4.8.3-3" class="pilcrow">¶</a></p>
+</section>
+</div>
+</section>
+</div>
+<div id="length">
+<section id="section-4.9">
+        <h3 id="name-length">
+<a href="#section-4.9" class="section-number selfRef">4.9. </a><a href="#name-length" class="section-name selfRef">Length</a>
+        </h3>
+<p id="section-4.9-1">The maximum upper-layer data length is 1400 octets.  An implementation
+<span class="bcp14">MAY</span> support a smaller maximum and <span class="bcp14">MUST</span> report it through the service
+interface.  For compatibility with transports limited to 250 octets,
+upper layers <span class="bcp14">SHOULD</span> keep data at 250 octets or less.<a href="#section-4.9-1" class="pilcrow">¶</a></p>
+</section>
+</div>
+</section>
+</div>
+<div id="rx">
+<section id="section-5">
+      <h2 id="name-reception">
+<a href="#section-5" class="section-number selfRef">5. </a><a href="#name-reception" class="section-name selfRef">Reception</a>
+      </h2>
+<p id="section-5-1">A receiving TLE <span class="bcp14">MUST</span> discard a frame unless all of the following hold,
+checked in this order:<a href="#section-5-1" class="pilcrow">¶</a></p>
+<ol start="1" type="1" class="normal type-1" id="section-5-2">
+<li id="section-5-2.1">
+          <p id="section-5-2.1.1">It is a Management Action frame with Category 127 and the OI of
+<a href="#oi" class="auto internal xref">Section 4.4</a>.<a href="#section-5-2.1.1" class="pilcrow">¶</a></p>
+</li>
+        <li id="section-5-2.2">
+          <p id="section-5-2.2.1">Magic is 0x7A.<a href="#section-5-2.2.1" class="pilcrow">¶</a></p>
+</li>
+        <li id="section-5-2.3">
+          <p id="section-5-2.3.1">Version equals the receiver's wire version.  Frames discarded for
+this reason <span class="bcp14">SHOULD</span> be counted separately (<a href="#mib" class="auto internal xref">Section 11</a>).<a href="#section-5-2.3.1" class="pilcrow">¶</a></p>
+</li>
+        <li id="section-5-2.4">
+          <p id="section-5-2.4.1">SEC is clear, and Type is DATA, ACK, or CTRL.<a href="#section-5-2.4.1" class="pilcrow">¶</a></p>
+</li>
+        <li id="section-5-2.5">
+          <p id="section-5-2.5.1">For DATA and CTRL, EP is set; for ACK, TS, PA, and EP are clear.<a href="#section-5-2.5.1" class="pilcrow">¶</a></p>
+</li>
+        <li id="section-5-2.6">
+          <p id="section-5-2.6.1">Network ID equals the receiver's, or it is 0xFFFF and the frame is
+DATA.<a href="#section-5-2.6.1" class="pilcrow">¶</a></p>
+</li>
+        <li id="section-5-2.7">
+          <p id="section-5-2.7.1">Address 1 is the receiver's address or the broadcast address.<a href="#section-5-2.7.1" class="pilcrow">¶</a></p>
+</li>
+        <li id="section-5-2.8">
+          <p id="section-5-2.8.1">The frame is long enough for the header, the optional fields
+indicated by the flags, and the minimum body of its type.<a href="#section-5-2.8.1" class="pilcrow">¶</a></p>
+</li>
+      </ol>
+<p id="section-5-3">The following are not errors and are handled as stated:<a href="#section-5-3" class="pilcrow">¶</a></p>
+<ul class="normal">
+<li class="normal" id="section-5-4.1">
+          <p id="section-5-4.1.1">AR on a group addressed DATA frame, or on a DATA frame with Network
+ID 0xFFFF: no T-ACK is sent.<a href="#section-5-4.1.1" class="pilcrow">¶</a></p>
+</li>
+        <li class="normal" id="section-5-4.2">
+          <p id="section-5-4.2.1">HA without AR: HA is ignored.<a href="#section-5-4.2.1" class="pilcrow">¶</a></p>
+</li>
+        <li class="normal" id="section-5-4.3">
+          <p id="section-5-4.3.1">The reserved flag 0x80 and reserved CTRL subtypes: ignored.<a href="#section-5-4.3.1" class="pilcrow">¶</a></p>
+</li>
+        <li class="normal" id="section-5-4.4">
+          <p id="section-5-4.4.1">DATA from a sender that is not a configured peer: delivered without
+duplicate detection, and, if AR is set, acknowledged immediately
+(deferred acknowledgement needs per-peer state).<a href="#section-5-4.4.1" class="pilcrow">¶</a></p>
+</li>
+      </ul>
+<p id="section-5-5">Then, by type:<a href="#section-5-5" class="pilcrow">¶</a></p>
+<span class="break"></span><dl class="dlParallel" id="section-5-6">
+        <dt id="section-5-6.1">DATA:</dt>
+        <dd style="margin-left: 1.5em" id="section-5-6.2">
+          <p id="section-5-6.2.1">If AR is set, HA is clear, and the frame is addressed to the
+receiver, send an ACK immediately, even if the frame is a duplicate
+(<a href="#rx-ack" class="auto internal xref">Section 6.6</a>).  If AR and HA are set and the frame is addressed to
+the receiver, schedule a deferred T-ACK, even if the frame is a
+duplicate.  If PA is set, process the piggybacked acknowledgement.
+Process the Epoch field (<a href="#dup" class="auto internal xref">Section 7</a>).  Discard the frame if it is a
+duplicate; otherwise deliver it to the upper layer.<a href="#section-5-6.2.1" class="pilcrow">¶</a></p>
+</dd>
+        <dd class="break"></dd>
+<dt id="section-5-6.3">ACK:</dt>
+        <dd style="margin-left: 1.5em" id="section-5-6.4">
+          <p id="section-5-6.4.1">If addressed to the receiver, decide the matching outstanding send
+for each sequence number.<a href="#section-5-6.4.1" class="pilcrow">¶</a></p>
+</dd>
+        <dd class="break"></dd>
+<dt id="section-5-6.5">CTRL:</dt>
+        <dd style="margin-left: 1.5em" id="section-5-6.6">
+          <p id="section-5-6.6.1">Process the Epoch field, then as in <a href="#busy" class="auto internal xref">Section 8.4</a> (Busy) or <a href="#chmove" class="auto internal xref">Section 9.1</a>
+(Channel move).  Repetitions with the same sequence number are
+processed once.<a href="#section-5-6.6.1" class="pilcrow">¶</a></p>
+</dd>
+      <dd class="break"></dd>
+</dl>
+</section>
+</div>
+<div id="transmission-and-acknowledgement">
+<section id="section-6">
+      <h2 id="name-transmission-and-acknowledg">
+<a href="#section-6" class="section-number selfRef">6. </a><a href="#name-transmission-and-acknowledg" class="section-name selfRef">Transmission and Acknowledgement</a>
+      </h2>
+<div id="send-parameters">
+<section id="section-6.1">
+        <h3 id="name-send-parameters">
+<a href="#section-6.1" class="section-number selfRef">6.1. </a><a href="#name-send-parameters" class="section-name selfRef">Send Parameters</a>
+        </h3>
+<p id="section-6.1-1">For each send the upper layer gives: the destination (a peer or
+group); whether acknowledgement is requested (<span class="bcp14">MUST NOT</span> be requested
+for group addressed sends); the retry limit (number of attempts after
+the first); the lifetime; a 32-bit tag returned unchanged in the
+result; and whether to include the Timestamp field.<a href="#section-6.1-1" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="modes">
+<section id="section-6.2">
+        <h3 id="name-acknowledgement-modes">
+<a href="#section-6.2" class="section-number selfRef">6.2. </a><a href="#name-acknowledgement-modes" class="section-name selfRef">Acknowledgement Modes</a>
+        </h3>
+<p id="section-6.2-1">A sender uses one of two modes for acknowledged sends, signalled per
+frame by the HA flag.  A receiver <span class="bcp14">MUST</span> support both.<a href="#section-6.2-1" class="pilcrow">¶</a></p>
+<span class="break"></span><dl class="dlParallel" id="section-6.2-2">
+          <dt id="section-6.2-2.1">Immediate mode (HA clear):</dt>
+          <dd style="margin-left: 1.5em" id="section-6.2-2.2">
+            <p id="section-6.2-2.2.1">The receiver returns a T-ACK as soon as it receives the DATA frame.
+The sender decides delivery from the T-ACK alone.  This mode works
+with any lower layer.<a href="#section-6.2-2.2.1" class="pilcrow">¶</a></p>
+</dd>
+          <dd class="break"></dd>
+<dt id="section-6.2-2.3">Link-assisted mode (HA set):</dt>
+          <dd style="margin-left: 1.5em" id="section-6.2-2.4">
+            <p id="section-6.2-2.4.1">The sender uses the lower layer's transmit status for a fast
+decision, and the receiver returns deferred, aggregated T-ACKs for
+end-to-end confirmation.  A sender <span class="bcp14">MUST NOT</span> use this mode unless
+the lower layer provides transmit status, and <span class="bcp14">SHOULD</span> use it when
+the lower layer does.<a href="#section-6.2-2.4.1" class="pilcrow">¶</a></p>
+</dd>
+        <dd class="break"></dd>
+</dl>
+</section>
+</div>
+<div id="sender-procedure-immediate-mode">
+<section id="section-6.3">
+        <h3 id="name-sender-procedure-immediate-">
+<a href="#section-6.3" class="section-number selfRef">6.3. </a><a href="#name-sender-procedure-immediate-" class="section-name selfRef">Sender Procedure, Immediate Mode</a>
+        </h3>
+<ol start="1" type="1" class="normal type-1" id="section-6.3-1">
+<li id="section-6.3-1.1">
+            <p id="section-6.3-1.1.1">Send the DATA frame with AR set and wait for a T-ACK for T_ack
+plus jitter (<a href="#tack" class="auto internal xref">Section 8.2</a>).<a href="#section-6.3-1.1.1" class="pilcrow">¶</a></p>
+</li>
+          <li id="section-6.3-1.2">
+            <p id="section-6.3-1.2.1">If no T-ACK arrives in time, retransmit with the same sequence
+number and RT set, subject to the window rule of <a href="#dup" class="auto internal xref">Section 7</a>.  By default the interval is T_ack plus jitter
+every time (not increased).  An implementation <span class="bcp14">MAY</span> offer, per
+peer, an increasing interval (for example T_ack, 2<em>T_ack,
+4</em>T_ack).<a href="#section-6.3-1.2.1" class="pilcrow">¶</a></p>
+</li>
+          <li id="section-6.3-1.3">
+            <p id="section-6.3-1.3.1">Stop when a T-ACK arrives (DELIVERED), when the retry limit is
+reached (NO_ACK), or when the lifetime has passed (EXPIRED).<a href="#section-6.3-1.3.1" class="pilcrow">¶</a></p>
+</li>
+        </ol>
+</section>
+</div>
+<div id="sender-procedure-link-assisted-mode">
+<section id="section-6.4">
+        <h3 id="name-sender-procedure-link-assis">
+<a href="#section-6.4" class="section-number selfRef">6.4. </a><a href="#name-sender-procedure-link-assis" class="section-name selfRef">Sender Procedure, Link-Assisted Mode</a>
+        </h3>
+<div id="attempt">
+<section id="section-6.4.1">
+          <h4 id="name-attempt">
+<a href="#section-6.4.1" class="section-number selfRef">6.4.1. </a><a href="#name-attempt" class="section-name selfRef">Attempt</a>
+          </h4>
+<p id="section-6.4.1-1">Send the DATA frame with AR and HA set, individually addressed.  Do
+not start the T_ack timer; wait for the transmit status.<a href="#section-6.4.1-1" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="transmit-status">
+<section id="section-6.4.2">
+          <h4 id="name-transmit-status">
+<a href="#section-6.4.2" class="section-number selfRef">6.4.2. </a><a href="#name-transmit-status" class="section-name selfRef">Transmit Status</a>
+          </h4>
+<span class="break"></span><dl class="dlParallel" id="section-6.4.2-1">
+            <dt id="section-6.4.2-1.1">L-ACK failure:</dt>
+            <dd style="margin-left: 1.5em" id="section-6.4.2-1.2">
+              <p id="section-6.4.2-1.2.1">Make the next attempt immediately with RT set, subject to the retry
+limit, the lifetime, and the window rule of <a href="#dup" class="auto internal xref">Section 7</a>.  RT is needed
+because the receiver may have received the frame and only the
+link-layer Ack was lost.<a href="#section-6.4.2-1.2.1" class="pilcrow">¶</a></p>
+</dd>
+            <dd class="break"></dd>
+<dt id="section-6.4.2-1.3">L-ACK success:</dt>
+            <dd style="margin-left: 1.5em" id="section-6.4.2-1.4">
+              <p id="section-6.4.2-1.4.1">Wait for a T-ACK for E2E_WAIT (<a href="#e2e" class="auto internal xref">Section 8.3</a>).  If none arrives, make the
+next attempt with RT set, subject to the same limits.<a href="#section-6.4.2-1.4.1" class="pilcrow">¶</a></p>
+</dd>
+            <dd class="break"></dd>
+<dt id="section-6.4.2-1.5">No status within T_BACKSTOP:</dt>
+            <dd style="margin-left: 1.5em" id="section-6.4.2-1.6">
+              <p id="section-6.4.2-1.6.1">Treat as L-ACK failure.<a href="#section-6.4.2-1.6.1" class="pilcrow">¶</a></p>
+</dd>
+          <dd class="break"></dd>
+</dl>
+</section>
+</div>
+<div id="la-result">
+<section id="section-6.4.3">
+          <h4 id="name-result">
+<a href="#section-6.4.3" class="section-number selfRef">6.4.3. </a><a href="#name-result" class="section-name selfRef">Result</a>
+          </h4>
+<p id="section-6.4.3-1">L-ACK success is not proof of delivery: the sender's lower layer can
+accept an Ack meant for another station, and the receiving station
+can drop the frame after returning the Ack.  Therefore:<a href="#section-6.4.3-1" class="pilcrow">¶</a></p>
+<ul class="normal">
+<li class="normal" id="section-6.4.3-2.1">
+              <p id="section-6.4.3-2.1.1">The send is complete only when a T-ACK arrives, the retry limit is
+reached, or the lifetime passes.<a href="#section-6.4.3-2.1.1" class="pilcrow">¶</a></p>
+</li>
+            <li class="normal" id="section-6.4.3-2.2">
+              <p id="section-6.4.3-2.2.1">An implementation <span class="bcp14">MAY</span> report DELIVERED at the first L-ACK success
+("early result"), to match the timing of transports that rely on
+the link layer alone.  If it does, it <span class="bcp14">MUST</span> still complete the send
+as above and <span class="bcp14">MUST</span> count a send whose T-ACK never arrives as a late
+loss (<a href="#mib" class="auto internal xref">Section 11</a>).<a href="#section-6.4.3-2.2.1" class="pilcrow">¶</a></p>
+</li>
+            <li class="normal" id="section-6.4.3-2.3">
+              <p id="section-6.4.3-2.3.1">Without early result, DELIVERED is reported when the T-ACK
+arrives.<a href="#section-6.4.3-2.3.1" class="pilcrow">¶</a></p>
+</li>
+          </ul>
+<p id="section-6.4.3-3">Early result <span class="bcp14">MUST</span> be configurable.  The default is early result.<a href="#section-6.4.3-3" class="pilcrow">¶</a></p>
+<p id="section-6.4.3-4">With early result, the result is not revised: when the T-ACK never
+arrives, the transport keeps retransmitting within the retry limit
+and lifetime, counts a late loss if that fails, and issues no further
+indication.  A later indication would arrive after the time in which
+real-time data is useful, and would add processing to every send for
+a case the upper layer cannot act on in time.  An upper layer that
+uses early result <span class="bcp14">MUST</span> therefore tolerate the rare loss of data
+reported as DELIVERED.  For real-time data this is usually done by
+making later messages correct earlier ones (for example, sending the
+current state again periodically, or repeating messages whose loss
+leaves a lasting effect, such as a MIDI Note Off).  An upper layer
+that needs to know about every loss disables early result and waits
+for the T-ACK.<a href="#section-6.4.3-4" class="pilcrow">¶</a></p>
+</section>
+</div>
+</section>
+</div>
+<div id="results">
+<section id="section-6.5">
+        <h3 id="name-results">
+<a href="#section-6.5" class="section-number selfRef">6.5. </a><a href="#name-results" class="section-name selfRef">Results</a>
+        </h3>
+<p id="section-6.5-1">Each accepted send produces exactly one result:<a href="#section-6.5-1" class="pilcrow">¶</a></p>
+<span class="break"></span><dl class="dlParallel" id="section-6.5-2">
+          <dt id="section-6.5-2.1">DELIVERED:</dt>
+          <dd style="margin-left: 1.5em" id="section-6.5-2.2">
+            <p id="section-6.5-2.2.1">A T-ACK was received, or, with early result, an L-ACK success was
+reported.<a href="#section-6.5-2.2.1" class="pilcrow">¶</a></p>
+</dd>
+          <dd class="break"></dd>
+<dt id="section-6.5-2.3">SENT:</dt>
+          <dd style="margin-left: 1.5em" id="section-6.5-2.4">
+            <p id="section-6.5-2.4.1">Not acknowledged; the frame was handed to the lower layer.<a href="#section-6.5-2.4.1" class="pilcrow">¶</a></p>
+</dd>
+          <dd class="break"></dd>
+<dt id="section-6.5-2.5">NO_ACK:</dt>
+          <dd style="margin-left: 1.5em" id="section-6.5-2.6">
+            <p id="section-6.5-2.6.1">The retry limit was reached, or a further attempt was not allowed by
+the window rule of <a href="#dup" class="auto internal xref">Section 7</a>, without a T-ACK.  This means "unknown",
+not "not delivered": the data may have arrived and only the
+acknowledgement was lost or late.<a href="#section-6.5-2.6.1" class="pilcrow">¶</a></p>
+</dd>
+          <dd class="break"></dd>
+<dt id="section-6.5-2.7">EXPIRED:</dt>
+          <dd style="margin-left: 1.5em" id="section-6.5-2.8">
+            <p id="section-6.5-2.8.1">The lifetime passed.<a href="#section-6.5-2.8.1" class="pilcrow">¶</a></p>
+</dd>
+          <dd class="break"></dd>
+<dt id="section-6.5-2.9">TX_FAIL:</dt>
+          <dd style="margin-left: 1.5em" id="section-6.5-2.10">
+            <p id="section-6.5-2.10.1">The lower layer refused the frame.  It has not been transmitted, so
+the upper layer can resend at once without creating a duplicate.<a href="#section-6.5-2.10.1" class="pilcrow">¶</a></p>
+</dd>
+        <dd class="break"></dd>
+</dl>
+<p id="section-6.5-3">The result carries the tag, the number of attempts, the time the send
+was requested, and the time of the result.<a href="#section-6.5-3" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="rx-ack">
+<section id="section-6.6">
+        <h3 id="name-receiver-acknowledgement">
+<a href="#section-6.6" class="section-number selfRef">6.6. </a><a href="#name-receiver-acknowledgement" class="section-name selfRef">Receiver Acknowledgement</a>
+        </h3>
+<span class="break"></span><dl class="dlParallel" id="section-6.6-1">
+          <dt id="section-6.6-1.1">Immediate T-ACK (HA clear):</dt>
+          <dd style="margin-left: 1.5em" id="section-6.6-1.2">
+            <p id="section-6.6-1.2.1">The receiver <span class="bcp14">MUST</span> send the ACK as soon as possible, before
+delivering the data to the upper layer.  It <span class="bcp14">SHOULD</span> send it directly
+from the receive processing.  It <span class="bcp14">MAY</span> combine T-ACKs for several DATA
+frames from the same sender into one ACK frame, but <span class="bcp14">MUST NOT</span> delay a
+T-ACK to do so.<a href="#section-6.6-1.2.1" class="pilcrow">¶</a></p>
+</dd>
+          <dd class="break"></dd>
+<dt id="section-6.6-1.3">Deferred T-ACK (HA set):</dt>
+          <dd style="margin-left: 1.5em" id="section-6.6-1.4">
+            <p id="section-6.6-1.4.1">The receiver keeps, per sender, a list of sequence numbers to
+acknowledge; a number already in the list is not added again.  The
+list is sent as one ACK frame when ACK_DELAY has passed since the
+first entry was added or when it holds ACK_AGG_MAX entries,
+whichever comes first.  If the receiver has no room for the list,
+it <span class="bcp14">MUST</span> send an immediate ACK.<a href="#section-6.6-1.4.1" class="pilcrow">¶</a></p>
+</dd>
+          <dd class="break"></dd>
+<dt id="section-6.6-1.5">RT in ACK frames:</dt>
+          <dd style="margin-left: 1.5em" id="section-6.6-1.6">
+            <p id="section-6.6-1.6.1">An ACK frame <span class="bcp14">MUST</span> have RT set if any DATA frame it acknowledges had
+RT set.  Senders use only T-ACKs without RT as round-trip samples,
+which avoids the retransmission ambiguity described in <span>[<a href="#KARN" class="cite xref">KARN</a>]</span>.<a href="#section-6.6-1.6.1" class="pilcrow">¶</a></p>
+</dd>
+        <dd class="break"></dd>
+</dl>
+</section>
+</div>
+<div id="piggyback">
+<section id="section-6.7">
+        <h3 id="name-piggybacked-acknowledgement">
+<a href="#section-6.7" class="section-number selfRef">6.7. </a><a href="#name-piggybacked-acknowledgement" class="section-name selfRef">Piggybacked Acknowledgement</a>
+        </h3>
+<p id="section-6.7-1">When a receiver sends a DATA frame to a peer for which exactly one
+deferred T-ACK is pending, and that entry did not carry RT, it <span class="bcp14">MAY</span> put
+the sequence number in the PA field and remove it from the list.  It
+<span class="bcp14">MUST NOT</span> wait in order to piggyback.  A received PA field is processed
+like an ACK frame with n = 1 and RT clear.<a href="#section-6.7-1" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="limits-on-outstanding-sends">
+<section id="section-6.8">
+        <h3 id="name-limits-on-outstanding-sends">
+<a href="#section-6.8" class="section-number selfRef">6.8. </a><a href="#name-limits-on-outstanding-sends" class="section-name selfRef">Limits on Outstanding Sends</a>
+        </h3>
+<p id="section-6.8-1">A TLE <span class="bcp14">MAY</span> have up to W outstanding sends to one peer.  W is
+implementation-defined, reported through the service interface, and
+<span class="bcp14">SHOULD</span> be at least 4.<a href="#section-6.8-1" class="pilcrow">¶</a></p>
+<p id="section-6.8-2">If outstanding-send slots are shared among peers, a TLE <span class="bcp14">MUST</span> reserve R
+slots (default 2) for peers that have no outstanding send: a peer with
+an outstanding send cannot start a new acknowledged send when R or
+fewer slots are free.  This keeps unresponsive peers from blocking all
+others.<a href="#section-6.8-2" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="unresponsive-peers">
+<section id="section-6.9">
+        <h3 id="name-unresponsive-peers">
+<a href="#section-6.9" class="section-number selfRef">6.9. </a><a href="#name-unresponsive-peers" class="section-name selfRef">Unresponsive Peers</a>
+        </h3>
+<p id="section-6.9-1">A TLE <span class="bcp14">MUST</span> count, per peer, consecutive NO_ACK results and reset the
+count when a T-ACK arrives.  When the count reaches a value set by the
+upper layer, it signals PEER_UNRESPONSIVE once; when a T-ACK arrives
+afterwards, it signals PEER_RESPONSIVE.  What to do is decided by the
+upper layer.<a href="#section-6.9-1" class="pilcrow">¶</a></p>
+</section>
+</div>
+</section>
+</div>
+<div id="dup">
+<section id="section-7">
+      <h2 id="name-duplicate-detection-and-sen">
+<a href="#section-7" class="section-number selfRef">7. </a><a href="#name-duplicate-detection-and-sen" class="section-name selfRef">Duplicate Detection and Sender Epoch</a>
+      </h2>
+<p id="section-7-1">Each sender has one sequence number space for all DATA and CTRL frames
+it sends, to all destinations.  A receiver keeps, per configured peer,
+one duplicate record for DATA and CTRL frames from that peer
+(individually and group addressed): a flag "valid", the highest
+sequence number received (LAST), and a 32-bit bitmap (BITS) in which
+bit k means that LAST - k was received.  Sequence numbers are compared
+with serial number arithmetic modulo 2^16 <span>[<a href="#RFC1982" class="cite xref">RFC1982</a>]</span>: the difference
+d = SEQ - LAST is taken as a signed 16-bit value (-32768 to 32767).
+A received frame is processed as follows:<a href="#section-7-1" class="pilcrow">¶</a></p>
+<span id="name-duplicate-record"></span><figure id="figure-4">
+        <div class="lang-pseudocode sourcecode" id="section-7-2.1">
+<pre>
+if not valid:
+    valid = true; LAST = SEQ; BITS = 1
+    return NEW
+d = (SEQ - LAST) as signed 16-bit
+if d &gt; 0:
+    BITS = (d &lt; 32) ? ((BITS &lt;&lt; d) | 1) : 1   (32 bits kept)
+    LAST = SEQ
+    return NEW
+if d == 0:
+    return DUPLICATE
+k = -d
+if k &lt; 32:
+    if BITS bit k is set: return DUPLICATE
+    set BITS bit k
+    return NEW
+# more than the window behind: start of a new exchange
+LAST = SEQ; BITS = 1
+return NEW
+</pre>
+</div>
+<figcaption><a href="#figure-4" class="selfRef">Figure 4</a>:
+<a href="#name-duplicate-record" class="selfRef">Duplicate Record</a>
+        </figcaption></figure>
+<p id="section-7-3">The last case accepts a frame that is far behind as new, so that a
+sender whose sequence numbers jumped back for an unknown reason is not
+silenced for up to 32768 frames.  It would also accept an old
+retransmission as new.  To prevent that, a sender <span class="bcp14">MUST NOT</span> make an
+attempt after the first for a DATA frame once it has assigned more
+than 32 newer sequence numbers (to any destination); the send then
+ends with NO_ACK.  Since the receiver has seen no number newer than
+the sender's latest, every retransmission falls inside the window.
+With the default T_ack, a retransmission is due within about 1 ms,
+so this limit matters only for senders that assign more than about
+30 numbers per millisecond.<a href="#section-7-3" class="pilcrow">¶</a></p>
+<p id="section-7-4">A TLE chooses its epoch at random at each start and <span class="bcp14">MUST NOT</span> store it
+in non-volatile memory.  When a receiver sees a different epoch from a
+known sender, it <span class="bcp14">MUST</span> set the duplicate record for that sender to not
+valid before processing the frame, and signal PEER_RESTARTED.<a href="#section-7-4" class="pilcrow">¶</a></p>
+<p id="section-7-5">Without the epoch, a restarted sender whose new sequence numbers fall
+in the previous window (about 0.05% of restarts) would lose up to 32
+frames as duplicates.  With it, this happens only if the epoch also
+matches (1/256 of those cases).<a href="#section-7-5" class="pilcrow">¶</a></p>
+<p id="section-7-6">Frames from before a restart are not given an epoch check of their
+own; ACK frames carry no epoch, and nothing is added for this, so that
+no octets or processing are spent on it.  Instead, a TLE <span class="bcp14">MUST NOT</span> send
+its first frame after a start earlier than T_BACKSTOP after the last
+frame sent before that start.  Every frame and every T-ACK of the
+previous start has then either arrived or been lost: T-ACKs are sent
+at most ACK_DELAY after the DATA frame, and a sender waits at most
+T_BACKSTOP for transmit status.  An old-epoch frame therefore cannot
+arrive after a new-epoch frame, and a late ACK from before the restart
+cannot match a new send.  Restarting a device normally takes longer
+than T_BACKSTOP; an implementation that can stop and start the TLE
+without restarting the device has to wait.<a href="#section-7-6" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="timing">
+<section id="section-8">
+      <h2 id="name-timing">
+<a href="#section-8" class="section-number selfRef">8. </a><a href="#name-timing" class="section-name selfRef">Timing</a>
+      </h2>
+<div id="clock">
+<section id="section-8.1">
+        <h3 id="name-clock">
+<a href="#section-8.1" class="section-number selfRef">8.1. </a><a href="#name-clock" class="section-name selfRef">Clock</a>
+        </h3>
+<p id="section-8.1-1">All timers use one internal microsecond clock, which <span class="bcp14">MUST NOT</span> go
+backwards.  If an implementation detects that its time source went
+backwards, it <span class="bcp14">MUST</span> treat the step as time during which the clock was
+stopped (internal time does not go back), re-arm its timers, and
+signal CLOCK_BACK.  To detect this, it <span class="bcp14">MUST</span> read the time periodically
+by a means that does not depend on that time source.<a href="#section-8.1-1" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="tack">
+<section id="section-8.2">
+        <h3 id="name-t_ack-and-jitter">
+<a href="#section-8.2" class="section-number selfRef">8.2. </a><a href="#name-t_ack-and-jitter" class="section-name selfRef">T_ack and Jitter</a>
+        </h3>
+<p id="section-8.2-1">The default T_ack is 800 microseconds and can be set by the upper
+layer.  An implementation <span class="bcp14">MAY</span> adapt T_ack per peer from round-trip
+samples (smoothed round-trip time plus four times its variation, as in
+<span>[<a href="#RFC6298" class="cite xref">RFC6298</a>]</span>), within configured bounds.<a href="#section-8.2-1" class="pilcrow">¶</a></p>
+<p id="section-8.2-2">Each wait for a T-ACK in immediate mode is extended by a uniformly
+distributed random value between 0 and T_ack/4, so that senders that
+failed together do not retransmit together.  Jitter <span class="bcp14">MAY</span> be disabled
+for testing.<a href="#section-8.2-2" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="e2e">
+<section id="section-8.3">
+        <h3 id="name-e2e_wait">
+<a href="#section-8.3" class="section-number selfRef">8.3. </a><a href="#name-e2e_wait" class="section-name selfRef">E2E_WAIT</a>
+        </h3>
+<p id="section-8.3-1">In link-assisted mode, the wait from L-ACK success to T-ACK is: a
+configured fixed value if set; otherwise, per peer, the smoothed time
+from L-ACK success to T-ACK plus four times its variation plus 500
+microseconds, bounded below by ACK_DELAY + 500 microseconds and above
+by 30 ms; before the first sample, ACK_DELAY + 4000 microseconds.
+Samples are taken only from first attempts acknowledged without RT.<a href="#section-8.3-1" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="busy">
+<section id="section-8.4">
+        <h3 id="name-receiver-busy">
+<a href="#section-8.4" class="section-number selfRef">8.4. </a><a href="#name-receiver-busy" class="section-name selfRef">Receiver Busy</a>
+        </h3>
+<p id="section-8.4-1">T-ACKs are returned by software, so a receiver whose processing is
+suspended (for example while writing non-volatile memory) returns
+none.  The longest suspension that does not cause NO_ACK in immediate
+mode is T_ack * (retry limit + 1), about 3.2 ms with the defaults.
+Upper layers <span class="bcp14">SHOULD</span> perform long suspensions when not communicating.<a href="#section-8.4-1" class="pilcrow">¶</a></p>
+<p id="section-8.4-2">Before an unavoidable suspension, a TLE <span class="bcp14">MAY</span> send a group addressed
+Busy with the duration (default 2 repetitions, same sequence number),
+and a Busy with 0 when it ends.  The duration <span class="bcp14">MUST NOT</span> exceed BUSY_MAX
+(1000 ms); a longer suspension is announced again before the previous
+duration ends.  A receiver <span class="bcp14">MUST</span> treat a larger value as BUSY_MAX.  A TLE <span class="bcp14">MUST</span> process Busy: on a non-zero
+duration, it <span class="bcp14">MUST</span> defer attempts to that peer until the duration ends,
+a Busy with 0 arrives, or a DATA frame arrives from that peer.
+Deferred time is not counted as attempts; lifetimes still apply.  The
+announcement is signalled as PEER_BUSY.<a href="#section-8.4-2" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="transmit-refusal">
+<section id="section-8.5">
+        <h3 id="name-transmit-refusal">
+<a href="#section-8.5" class="section-number selfRef">8.5. </a><a href="#name-transmit-refusal" class="section-name selfRef">Transmit Refusal</a>
+        </h3>
+<p id="section-8.5-1">If the lower layer keeps refusing transmissions for longer than a
+configured time (default 1 s), the TLE signals TX_REFUSED, separately
+from short refusals.  An implementation <span class="bcp14">SHOULD</span> offer a means to
+restart the lower layer; when to use it is decided by the upper layer.<a href="#section-8.5-1" class="pilcrow">¶</a></p>
+</section>
+</div>
+</section>
+</div>
+<div id="channel-management">
+<section id="section-9">
+      <h2 id="name-channel-management">
+<a href="#section-9" class="section-number selfRef">9. </a><a href="#name-channel-management" class="section-name selfRef">Channel Management</a>
+      </h2>
+<p id="section-9-1">A TLE <span class="bcp14">MUST</span> provide means to set the channel and to read the current
+channel.<a href="#section-9-1" class="pilcrow">¶</a></p>
+<div id="chmove">
+<section id="section-9.1">
+        <h3 id="name-channel-move">
+<a href="#section-9.1" class="section-number selfRef">9.1. </a><a href="#name-channel-move" class="section-name selfRef">Channel Move</a>
+        </h3>
+<p id="section-9.1-1">On request, a TLE sends a group addressed Channel move with the new
+channel and the delay, repeated a number of times chosen by the upper
+layer (default 3) with the same sequence number, and moves itself
+after the delay.  A receiving TLE signals CH_MOVE_ANNOUNCED.  Whether
+to move is decided by the upper layer; by default the receiver moves
+after the delay, and the upper layer can disable this.<a href="#section-9.1-1" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="channel-survey">
+<section id="section-9.2">
+        <h3 id="name-channel-survey">
+<a href="#section-9.2" class="section-number selfRef">9.2. </a><a href="#name-channel-survey" class="section-name selfRef">Channel Survey</a>
+        </h3>
+<p id="section-9.2-1">A TLE <span class="bcp14">MAY</span> offer a survey that reports, for a given channel and dwell
+time, the fraction of time occupied by received frames.<a href="#section-9.2-1" class="pilcrow">¶</a></p>
+</section>
+</div>
+</section>
+</div>
+<div id="abstract-service-interface">
+<section id="section-10">
+      <h2 id="name-abstract-service-interface">
+<a href="#section-10" class="section-number selfRef">10. </a><a href="#name-abstract-service-interface" class="section-name selfRef">Abstract Service Interface</a>
+      </h2>
+<p id="section-10-1">The service is described by abstract primitives.  How they are
+realised (calls, callbacks, queues) is implementation-specific.<a href="#section-10-1" class="pilcrow">¶</a></p>
+<span class="break"></span><dl class="dlParallel" id="section-10-2">
+        <dt id="section-10-2.1">DATA.request:</dt>
+        <dd style="margin-left: 1.5em" id="section-10-2.2">
+          <p id="section-10-2.2.1">destination, data, acknowledgement (yes/no), retry limit, lifetime,
+tag, timestamp (yes/no).  Returns accepted, or refused (invalid
+argument, too long, full, lower layer refused).<a href="#section-10-2.2.1" class="pilcrow">¶</a></p>
+</dd>
+        <dd class="break"></dd>
+<dt id="section-10-2.3">DATA.confirm:</dt>
+        <dd style="margin-left: 1.5em" id="section-10-2.4">
+          <p id="section-10-2.4.1">tag, result (<a href="#results" class="auto internal xref">Section 6.5</a>), attempts, request time, result time.
+Issued exactly once per accepted request.<a href="#section-10-2.4.1" class="pilcrow">¶</a></p>
+</dd>
+        <dd class="break"></dd>
+<dt id="section-10-2.5">DATA.indication:</dt>
+        <dd style="margin-left: 1.5em" id="section-10-2.6">
+          <p id="section-10-2.6.1">source, group addressed (yes/no), data, sequence number, RSSI,
+receive time, timestamp (if present).<a href="#section-10-2.6.1" class="pilcrow">¶</a></p>
+</dd>
+        <dd class="break"></dd>
+<dt id="section-10-2.7">EVENT.indication:</dt>
+        <dd style="margin-left: 1.5em" id="section-10-2.8">
+          <p id="section-10-2.8.1">event, peer (if any), value.  Events: CH_MOVE_ANNOUNCED, CH_CHANGED,
+STALL_SUSPECTED (the lower layer has not completed a transmission
+for a configured time), TX_REFUSED, CLOCK_BACK, PEER_UNRESPONSIVE,
+PEER_RESPONSIVE, PEER_RESTARTED, PEER_BUSY.<a href="#section-10-2.8.1" class="pilcrow">¶</a></p>
+</dd>
+        <dd class="break"></dd>
+<dt id="section-10-2.9">Control:</dt>
+        <dd style="margin-left: 1.5em" id="section-10-2.10">
+          <p id="section-10-2.10.1">START, STOP (releases the radio), PEER add/remove with per-peer
+options, CHANNEL set/move/survey, BUSY announce.<a href="#section-10-2.10.1" class="pilcrow">¶</a></p>
+</dd>
+        <dd class="break"></dd>
+<dt id="section-10-2.11">Information:</dt>
+        <dd style="margin-left: 1.5em" id="section-10-2.12">
+          <p id="section-10-2.12.1">LIMITS (maximum data length, W, maximum peers), STATS (entity and
+per-peer statistics, per-peer state, reset of "since connection"
+counters), EVENTLOG.<a href="#section-10-2.12.1" class="pilcrow">¶</a></p>
+</dd>
+      <dd class="break"></dd>
+</dl>
+<p id="section-10-3">Table sizes are fixed when the implementation is built; a TLE <span class="bcp14">SHOULD NOT</span> allocate memory dynamically during operation.<a href="#section-10-3" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="mib">
+<section id="section-11">
+      <h2 id="name-management-information">
+<a href="#section-11" class="section-number selfRef">11. </a><a href="#name-management-information" class="section-name selfRef">Management Information</a>
+      </h2>
+<p id="section-11-1">A TLE <span class="bcp14">SHOULD</span> keep, per peer, counters "since start" and "since
+connection" (reset when the peer is added again, restarts, or on
+request): acknowledged sends started, delivered on the first attempt,
+delivered, NO_ACK, EXPIRED, TX_FAIL; the distribution of the attempt
+on which the T-ACK arrived; in link-assisted mode, L-ACK successes not
+confirmed by a T-ACK and late losses; DATA frames received,
+duplicates, and RSSI minimum, mean, and maximum; the number and last
+time of PEER_UNRESPONSIVE; and the number of restarts detected.  It
+<span class="bcp14">SHOULD</span> also keep, for the entity, the number of frames discarded
+because of a different wire version, and the number of sends ended by
+the window rule of <a href="#dup" class="auto internal xref">Section 7</a>.
+Retransmission hides degradation (the delivery ratio stays at 100%
+while the first-attempt ratio falls); these counters make it visible.<a href="#section-11-1" class="pilcrow">¶</a></p>
+<p id="section-11-2">A TLE <span class="bcp14">SHOULD</span> keep the most recent events (time, event, peer, value) in
+a fixed-size ring, so that the upper layer can read the state of
+devices without a wired console.<a href="#section-11-2" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="protocol-constants">
+<section id="section-12">
+      <h2 id="name-protocol-constants">
+<a href="#section-12" class="section-number selfRef">12. </a><a href="#name-protocol-constants" class="section-name selfRef">Protocol Constants</a>
+      </h2>
+<span id="name-constants-and-defaults"></span><table class="center" id="table-5">
+        <caption>
+<a href="#table-5" class="selfRef">Table 5</a>:
+<a href="#name-constants-and-defaults" class="selfRef">Constants and Defaults</a>
+        </caption>
+<thead>
+          <tr>
+            <th class="text-left" rowspan="1" colspan="1">Name</th>
+            <th class="text-left" rowspan="1" colspan="1">Value</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="text-left" rowspan="1" colspan="1">Magic</td>
+            <td class="text-left" rowspan="1" colspan="1">0x7A</td>
+          </tr>
+          <tr>
+            <td class="text-left" rowspan="1" colspan="1">Wire version (Version field)</td>
+            <td class="text-left" rowspan="1" colspan="1">0x04</td>
+          </tr>
+          <tr>
+            <td class="text-left" rowspan="1" colspan="1">OI</td>
+            <td class="text-left" rowspan="1" colspan="1">32:22:E5 (provisional)</td>
+          </tr>
+          <tr>
+            <td class="text-left" rowspan="1" colspan="1">Network ID "any"</td>
+            <td class="text-left" rowspan="1" colspan="1">0xFFFF</td>
+          </tr>
+          <tr>
+            <td class="text-left" rowspan="1" colspan="1">Maximum data length</td>
+            <td class="text-left" rowspan="1" colspan="1">1400 octets (implementations may report less)</td>
+          </tr>
+          <tr>
+            <td class="text-left" rowspan="1" colspan="1">T_ack default</td>
+            <td class="text-left" rowspan="1" colspan="1">800 microseconds</td>
+          </tr>
+          <tr>
+            <td class="text-left" rowspan="1" colspan="1">Jitter</td>
+            <td class="text-left" rowspan="1" colspan="1">0 to T_ack/4, uniform</td>
+          </tr>
+          <tr>
+            <td class="text-left" rowspan="1" colspan="1">Retry limit, suggested default</td>
+            <td class="text-left" rowspan="1" colspan="1">3</td>
+          </tr>
+          <tr>
+            <td class="text-left" rowspan="1" colspan="1">ACK_DELAY</td>
+            <td class="text-left" rowspan="1" colspan="1">2000 microseconds</td>
+          </tr>
+          <tr>
+            <td class="text-left" rowspan="1" colspan="1">ACK_AGG_MAX</td>
+            <td class="text-left" rowspan="1" colspan="1">8</td>
+          </tr>
+          <tr>
+            <td class="text-left" rowspan="1" colspan="1">E2E_WAIT initial</td>
+            <td class="text-left" rowspan="1" colspan="1">ACK_DELAY + 4000 microseconds</td>
+          </tr>
+          <tr>
+            <td class="text-left" rowspan="1" colspan="1">E2E_WAIT bounds</td>
+            <td class="text-left" rowspan="1" colspan="1">ACK_DELAY + 500 microseconds to 30 ms</td>
+          </tr>
+          <tr>
+            <td class="text-left" rowspan="1" colspan="1">T_BACKSTOP</td>
+            <td class="text-left" rowspan="1" colspan="1">30 ms</td>
+          </tr>
+          <tr>
+            <td class="text-left" rowspan="1" colspan="1">Duplicate window</td>
+            <td class="text-left" rowspan="1" colspan="1">32</td>
+          </tr>
+          <tr>
+            <td class="text-left" rowspan="1" colspan="1">BUSY_MAX</td>
+            <td class="text-left" rowspan="1" colspan="1">1000 ms</td>
+          </tr>
+          <tr>
+            <td class="text-left" rowspan="1" colspan="1">W, recommended minimum</td>
+            <td class="text-left" rowspan="1" colspan="1">4</td>
+          </tr>
+          <tr>
+            <td class="text-left" rowspan="1" colspan="1">R default</td>
+            <td class="text-left" rowspan="1" colspan="1">2</td>
+          </tr>
+          <tr>
+            <td class="text-left" rowspan="1" colspan="1">Busy repetitions default</td>
+            <td class="text-left" rowspan="1" colspan="1">2</td>
+          </tr>
+          <tr>
+            <td class="text-left" rowspan="1" colspan="1">Channel move repetitions default</td>
+            <td class="text-left" rowspan="1" colspan="1">3</td>
+          </tr>
+          <tr>
+            <td class="text-left" rowspan="1" colspan="1">Transmit refusal time default</td>
+            <td class="text-left" rowspan="1" colspan="1">1 s</td>
+          </tr>
+        </tbody>
+      </table>
+</section>
+</div>
+<div id="impl-status">
+<section id="section-13">
+      <h2 id="name-implementation-status">
+<a href="#section-13" class="section-number selfRef">13. </a><a href="#name-implementation-status" class="section-name selfRef">Implementation Status</a>
+      </h2>
+<p id="section-13-1">This section is to be removed before publishing as an RFC.<a href="#section-13-1" class="pilcrow">¶</a></p>
+<p id="section-13-2">This section records the status of known implementations of the
+protocol defined by this specification at the time of posting, as
+described in <span>[<a href="#RFC7942" class="cite xref">RFC7942</a>]</span>.<a href="#section-13-2" class="pilcrow">¶</a></p>
+<span class="break"></span><dl class="dlParallel" id="section-13-3">
+        <dt id="section-13-3.1">Reference implementation:</dt>
+        <dd style="margin-left: 1.5em" id="section-13-3.2">
+          <p id="section-13-3.2.1">A C99 core with no operating system dependency, and a hardware
+abstraction layer for ESP32-C6 and ESP32-S3 (ESP-IDF 5.5.4; Arduino
+esp32 core 3.3.8).  The ESP32 layer uses non-public Wi-Fi driver
+functions for reception and is therefore pinned to that ESP-IDF
+version and those chips; this does not affect the protocol.<a href="#section-13-3.2.1" class="pilcrow">¶</a></p>
+</dd>
+        <dd class="break"></dd>
+<dt id="section-13-3.3">Upper layer:</dt>
+        <dd style="margin-left: 1.5em" id="section-13-3.4">
+          <p id="section-13-3.4.1">A MIDI link protocol <span>[<a href="#MIMUZ-LINK" class="cite xref">MIMUZ-LINK</a>]</span> runs on the reference
+implementation as an alternative to <span>[<a href="#ESPNOW" class="cite xref">ESPNOW</a>]</span>.  In four
+alternating runs within 15 minutes (one channel, one bridge and
+three nearby clients, application-level ping round trip;
+ta-link 26,799 pings in 5 windows, ESP-NOW 42,789 pings in 8
+windows), the mean of the window medians was 1.578 to 1.579 ms
+against 1.593 to 1.595 ms for ESP-NOW, and of the 95th percentiles
+2.06 to 2.12 ms against 2.19 to 2.30 ms, with no lost pings in
+either.  These are measurements of one setup, not a general
+comparison.<a href="#section-13-3.4.1" class="pilcrow">¶</a></p>
+</dd>
+        <dd class="break"></dd>
+<dt id="section-13-3.5">Conformance:</dt>
+        <dd style="margin-left: 1.5em" id="section-13-3.6">
+          <p id="section-13-3.6.1">The reference implementation sends and accepts Version 0x04 only,
+discards frames with SEC set, applies the reception checks of
+<a href="#rx" class="auto internal xref">Section 5</a>, and always uses the 0.1.4 addressing (Address 1 =
+destination; Address 3 = sender or broadcast).<a href="#section-13-3.6.1" class="pilcrow">¶</a></p>
+</dd>
+        <dd class="break"></dd>
+<dt id="section-13-3.7">Maturity:</dt>
+        <dd style="margin-left: 1.5em" id="section-13-3.8">
+          <p id="section-13-3.8.1">Experimental; one implementation; no interoperability testing yet.<a href="#section-13-3.8.1" class="pilcrow">¶</a></p>
+</dd>
+      <dd class="break"></dd>
+</dl>
+</section>
+</div>
+<div id="security">
+<section id="section-14">
+      <h2 id="name-security-considerations">
+<a href="#section-14" class="section-number selfRef">14. </a><a href="#name-security-considerations" class="section-name selfRef">Security Considerations</a>
+      </h2>
+<p id="section-14-1">This version has no authentication, integrity protection, or
+confidentiality.  Any station in radio range can read all traffic and
+can transmit frames that receivers accept.  In particular:<a href="#section-14-1" class="pilcrow">¶</a></p>
+<ul class="normal">
+<li class="normal" id="section-14-2.1">
+          <p id="section-14-2.1.1">Injection: forged DATA frames are delivered to the upper layer.  For
+a MIDI application this means an attacker can play or stop notes.<a href="#section-14-2.1.1" class="pilcrow">¶</a></p>
+</li>
+        <li class="normal" id="section-14-2.2">
+          <p id="section-14-2.2.1">Forged T-ACKs: a forged ACK makes the sender report DELIVERED for
+data that was not received, hiding loss.<a href="#section-14-2.2.1" class="pilcrow">¶</a></p>
+</li>
+        <li class="normal" id="section-14-2.3">
+          <p id="section-14-2.3.1">Forged control: a forged Channel move can move receivers that follow
+it automatically to another channel; a forged Busy can make senders
+defer traffic to a peer for up to 1 second per frame (BUSY_MAX).
+CTRL frames are not accepted across Network IDs.  Both are
+denial-of-service vectors.  Upper layers <span class="bcp14">SHOULD</span> disable automatic
+channel following where this matters.<a href="#section-14-2.3.1" class="pilcrow">¶</a></p>
+</li>
+        <li class="normal" id="section-14-2.4">
+          <p id="section-14-2.4.1">Forged epoch: a frame with a sender's address and a new epoch resets
+that sender's duplicate record.<a href="#section-14-2.4.1" class="pilcrow">¶</a></p>
+</li>
+        <li class="normal" id="section-14-2.5">
+          <p id="section-14-2.5.1">Replay: recorded DATA frames are accepted again once they fall out of
+the duplicate window or after an epoch change.<a href="#section-14-2.5.1" class="pilcrow">¶</a></p>
+</li>
+        <li class="normal" id="section-14-2.6">
+          <p id="section-14-2.6.1">Jamming and congestion of the shared 2.4 GHz band cannot be
+prevented by any protocol at this layer.<a href="#section-14-2.6.1" class="pilcrow">¶</a></p>
+</li>
+      </ul>
+<p id="section-14-3">ta-link deliberately defines no security mechanism, and none is
+planned.  Per-frame authentication would add octets and processing to
+every frame and key management to every device, which works against
+the purpose of a minimal low-latency transport.  The SEC flag remains
+reserved only so that a frame carrying an unknown extension is
+discarded.<a href="#section-14-3" class="pilcrow">¶</a></p>
+<p id="section-14-4">Applicability: ta-link is intended for uses where these risks are
+acceptable, for example musical performance data.  It <span class="bcp14">MUST NOT</span> be
+used where loss, disclosure, or forgery of the data can cause harm to
+people or property, for example safety-related control, access
+control, payment, or personal data.  An upper layer that needs
+protection has to provide it end to end itself, and accepts the
+resulting cost.<a href="#section-14-4" class="pilcrow">¶</a></p>
+<p id="section-14-5">Privacy: devices use their fixed MAC addresses, which allows tracking.
+Implementations <span class="bcp14">MAY</span> use locally administered addresses <span>[<a href="#IEEE802c" class="cite xref">IEEE802c</a>]</span>.<a href="#section-14-5" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="regulatory-and-coexistence-considerations">
+<section id="section-15">
+      <h2 id="name-regulatory-and-coexistence-">
+<a href="#section-15" class="section-number selfRef">15. </a><a href="#name-regulatory-and-coexistence-" class="section-name selfRef">Regulatory and Coexistence Considerations</a>
+      </h2>
+<p id="section-15-1">ta-link transmits in unlicensed bands shared with Wi-Fi and other
+users.  Implementations <span class="bcp14">MUST</span> follow local regulations (permitted
+channels and power), and upper layers <span class="bcp14">SHOULD</span> limit their offered load:
+immediate mode with many senders and high rates can collapse under its
+own retransmissions.<a href="#section-15-1" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="iana-considerations">
+<section id="section-16">
+      <h2 id="name-iana-considerations">
+<a href="#section-16" class="section-number selfRef">16. </a><a href="#name-iana-considerations" class="section-name selfRef">IANA Considerations</a>
+      </h2>
+<p id="section-16-1">This document has no IANA actions.  The Organization Identifier is a
+locally administered IEEE value (<a href="#oi" class="auto internal xref">Section 4.4</a>) and is not managed by IANA.<a href="#section-16-1" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="sec-combined-references">
+<section id="section-17">
+      <h2 id="name-references">
+<a href="#section-17" class="section-number selfRef">17. </a><a href="#name-references" class="section-name selfRef">References</a>
+      </h2>
+<div id="sec-normative-references">
+<section id="section-17.1">
+        <h3 id="name-normative-references">
+<a href="#section-17.1" class="section-number selfRef">17.1. </a><a href="#name-normative-references" class="section-name selfRef">Normative References</a>
+        </h3>
+<dl class="references">
+<dt id="IEEE802.11">[IEEE802.11]</dt>
+        <dd>
+<span class="refAuthor">IEEE</span>, <span class="refTitle">"IEEE Standard for Information Technology--Telecommunications and Information Exchange between Systems Local and Metropolitan Area Networks--Specific Requirements - Part 11: Wireless LAN Medium Access Control (MAC) and Physical Layer (PHY) Specifications"</span>, <span class="seriesInfo">IEEE Std 802.11-2020</span>, <time datetime="2021" class="refDate">2021</time>. </dd>
+<dd class="break"></dd>
+<dt id="IEEE802c">[IEEE802c]</dt>
+        <dd>
+<span class="refAuthor">IEEE</span>, <span class="refTitle">"IEEE Standard for Local and Metropolitan Area Networks: Overview and Architecture--Amendment 2: Local Medium Access Control (MAC) Address Usage"</span>, <span class="seriesInfo">IEEE Std 802c-2017</span>, <time datetime="2017" class="refDate">2017</time>. </dd>
+<dd class="break"></dd>
+<dt id="RFC2119">[RFC2119]</dt>
+        <dd>
+<span class="refAuthor">Bradner, S.</span>, <span class="refTitle">"Key words for use in RFCs to Indicate Requirement Levels"</span>, <span class="seriesInfo">BCP 14</span>, <span class="seriesInfo">RFC 2119</span>, <span class="seriesInfo">DOI 10.17487/RFC2119</span>, <time datetime="1997-03" class="refDate">March 1997</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc2119">https://www.rfc-editor.org/rfc/rfc2119</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="RFC8174">[RFC8174]</dt>
+      <dd>
+<span class="refAuthor">Leiba, B.</span>, <span class="refTitle">"Ambiguity of Uppercase vs Lowercase in RFC 2119 Key Words"</span>, <span class="seriesInfo">BCP 14</span>, <span class="seriesInfo">RFC 8174</span>, <span class="seriesInfo">DOI 10.17487/RFC8174</span>, <time datetime="2017-05" class="refDate">May 2017</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc8174">https://www.rfc-editor.org/rfc/rfc8174</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+</dl>
+</section>
+</div>
+<div id="sec-informative-references">
+<section id="section-17.2">
+        <h3 id="name-informative-references">
+<a href="#section-17.2" class="section-number selfRef">17.2. </a><a href="#name-informative-references" class="section-name selfRef">Informative References</a>
+        </h3>
+<dl class="references">
+<dt id="BLE-MIDI">[BLE-MIDI]</dt>
+        <dd>
+<span class="refAuthor">MIDI Manufacturers Association</span>, <span class="refTitle">"Specification for MIDI over Bluetooth Low Energy (BLE-MIDI), Version 1.0"</span>, <time datetime="2015" class="refDate">2015</time>. </dd>
+<dd class="break"></dd>
+<dt id="BT-CORE">[BT-CORE]</dt>
+        <dd>
+<span class="refAuthor">Bluetooth SIG</span>, <span class="refTitle">"Bluetooth Core Specification, Version 6.2"</span>, <time datetime="2025" class="refDate">2025</time>. </dd>
+<dd class="break"></dd>
+<dt id="BT-FEES">[BT-FEES]</dt>
+        <dd>
+<span class="refAuthor">Bluetooth SIG</span>, <span class="refTitle">"Dues and Fees"</span>, <time datetime="2026" class="refDate">2026</time>, <span>&lt;<a href="https://www.bluetooth.com/fee-schedule/">https://www.bluetooth.com/fee-schedule/</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="DECT-NR">[DECT-NR]</dt>
+        <dd>
+<span class="refAuthor">ETSI</span>, <span class="refTitle">"DECT-2020 New Radio (NR)"</span>, <span class="seriesInfo">ETSI TS 103 636</span>, <span>n.d.</span>. </dd>
+<dd class="break"></dd>
+<dt id="ESPNOW">[ESPNOW]</dt>
+        <dd>
+<span class="refAuthor">Espressif Systems</span>, <span class="refTitle">"ESP-NOW"</span>, <span>n.d.</span>, <span>&lt;<a href="https://docs.espressif.com/projects/esp-idf/en/stable/esp32/api-reference/network/esp_now.html">https://docs.espressif.com/projects/esp-idf/en/stable/esp32/api-reference/network/esp_now.html</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="IEEE802.15.4">[IEEE802.15.4]</dt>
+        <dd>
+<span class="refAuthor">IEEE</span>, <span class="refTitle">"IEEE Standard for Low-Rate Wireless Networks"</span>, <span class="seriesInfo">IEEE Std 802.15.4-2020</span>, <time datetime="2020" class="refDate">2020</time>. </dd>
+<dd class="break"></dd>
+<dt id="KARN">[KARN]</dt>
+        <dd>
+<span class="refAuthor">Karn, P.</span> and <span class="refAuthor">C. Partridge</span>, <span class="refTitle">"Improving Round-Trip Time Estimates in Reliable Transport Protocols"</span>, <span class="seriesInfo">ACM SIGCOMM Computer Communication Review, vol. 17, no. 5</span>, <time datetime="1987" class="refDate">1987</time>. </dd>
+<dd class="break"></dd>
+<dt id="MIMUZ-LINK">[MIMUZ-LINK]</dt>
+        <dd>
+<span class="refTitle">"mimuz-link"</span>, <span>n.d.</span>, <span>&lt;<a href="https://github.com/mimuz/mimuz-link">https://github.com/mimuz/mimuz-link</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="NMIDI2">[NMIDI2]</dt>
+        <dd>
+<span class="refAuthor">The MIDI Association and AMEI</span>, <span class="refTitle">"Network MIDI 2.0 (UDP) Transport Specification, Version 1.0"</span>, <span class="seriesInfo">Document M2-124-UM</span>, <time datetime="2024-11" class="refDate">November 2024</time>. </dd>
+<dd class="break"></dd>
+<dt id="RFC1982">[RFC1982]</dt>
+        <dd>
+<span class="refAuthor">Elz, R.</span> and <span class="refAuthor">R. Bush</span>, <span class="refTitle">"Serial Number Arithmetic"</span>, <span class="seriesInfo">RFC 1982</span>, <span class="seriesInfo">DOI 10.17487/RFC1982</span>, <time datetime="1996-08" class="refDate">August 1996</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc1982">https://www.rfc-editor.org/rfc/rfc1982</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="RFC3758">[RFC3758]</dt>
+        <dd>
+<span class="refAuthor">Stewart, R.</span>, <span class="refAuthor">Ramalho, M.</span>, <span class="refAuthor">Xie, Q.</span>, <span class="refAuthor">Tuexen, M.</span>, and <span class="refAuthor">P. Conrad</span>, <span class="refTitle">"Stream Control Transmission Protocol (SCTP) Partial Reliability Extension"</span>, <span class="seriesInfo">RFC 3758</span>, <span class="seriesInfo">DOI 10.17487/RFC3758</span>, <time datetime="2004-05" class="refDate">May 2004</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc3758">https://www.rfc-editor.org/rfc/rfc3758</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="RFC6295">[RFC6295]</dt>
+        <dd>
+<span class="refAuthor">Lazzaro, J.</span> and <span class="refAuthor">J. Wawrzynek</span>, <span class="refTitle">"RTP Payload Format for MIDI"</span>, <span class="seriesInfo">RFC 6295</span>, <span class="seriesInfo">DOI 10.17487/RFC6295</span>, <time datetime="2011-06" class="refDate">June 2011</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc6295">https://www.rfc-editor.org/rfc/rfc6295</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="RFC6298">[RFC6298]</dt>
+        <dd>
+<span class="refAuthor">Paxson, V.</span>, <span class="refAuthor">Allman, M.</span>, <span class="refAuthor">Chu, J.</span>, and <span class="refAuthor">M. Sargent</span>, <span class="refTitle">"Computing TCP's Retransmission Timer"</span>, <span class="seriesInfo">RFC 6298</span>, <span class="seriesInfo">DOI 10.17487/RFC6298</span>, <time datetime="2011-06" class="refDate">June 2011</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc6298">https://www.rfc-editor.org/rfc/rfc6298</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="RFC768">[RFC768]</dt>
+        <dd>
+<span class="refAuthor">Postel, J.</span>, <span class="refTitle">"User Datagram Protocol"</span>, <span class="seriesInfo">STD 6</span>, <span class="seriesInfo">RFC 768</span>, <span class="seriesInfo">DOI 10.17487/RFC768</span>, <time datetime="1980-08" class="refDate">August 1980</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc768">https://www.rfc-editor.org/rfc/rfc768</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="RFC791">[RFC791]</dt>
+        <dd>
+<span class="refAuthor">Postel, J.</span>, <span class="refTitle">"Internet Protocol"</span>, <span class="seriesInfo">STD 5</span>, <span class="seriesInfo">RFC 791</span>, <span class="seriesInfo">DOI 10.17487/RFC791</span>, <time datetime="1981-09" class="refDate">September 1981</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc791">https://www.rfc-editor.org/rfc/rfc791</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="RFC7942">[RFC7942]</dt>
+        <dd>
+<span class="refAuthor">Sheffer, Y.</span> and <span class="refAuthor">A. Farrel</span>, <span class="refTitle">"Improving Awareness of Running Code: The Implementation Status Section"</span>, <span class="seriesInfo">BCP 205</span>, <span class="seriesInfo">RFC 7942</span>, <span class="seriesInfo">DOI 10.17487/RFC7942</span>, <time datetime="2016-07" class="refDate">July 2016</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc7942">https://www.rfc-editor.org/rfc/rfc7942</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="RFC8085">[RFC8085]</dt>
+        <dd>
+<span class="refAuthor">Eggert, L.</span>, <span class="refAuthor">Fairhurst, G.</span>, and <span class="refAuthor">G. Shepherd</span>, <span class="refTitle">"UDP Usage Guidelines"</span>, <span class="seriesInfo">BCP 145</span>, <span class="seriesInfo">RFC 8085</span>, <span class="seriesInfo">DOI 10.17487/RFC8085</span>, <time datetime="2017-03" class="refDate">March 2017</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc8085">https://www.rfc-editor.org/rfc/rfc8085</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="RFC8691">[RFC8691]</dt>
+        <dd>
+<span class="refAuthor">Benamar, N.</span>, <span class="refAuthor">Härri, J.</span>, <span class="refAuthor">Lee, J.</span>, and <span class="refAuthor">T. Ernst</span>, <span class="refTitle">"Basic Support for IPv6 Networks Operating Outside the Context of a Basic Service Set over IEEE Std 802.11"</span>, <span class="seriesInfo">RFC 8691</span>, <span class="seriesInfo">DOI 10.17487/RFC8691</span>, <time datetime="2019-12" class="refDate">December 2019</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc8691">https://www.rfc-editor.org/rfc/rfc8691</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="RFC9293">[RFC9293]</dt>
+        <dd>
+<span class="refAuthor">Eddy, W., Ed.</span>, <span class="refTitle">"Transmission Control Protocol (TCP)"</span>, <span class="seriesInfo">STD 7</span>, <span class="seriesInfo">RFC 9293</span>, <span class="seriesInfo">DOI 10.17487/RFC9293</span>, <time datetime="2022-08" class="refDate">August 2022</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc9293">https://www.rfc-editor.org/rfc/rfc9293</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="WFB-NG">[WFB-NG]</dt>
+      <dd>
+<span class="refTitle">"wfb-ng Data Transport Standard (Draft)"</span>, <time datetime="2026" class="refDate">2026</time>, <span>&lt;<a href="https://github.com/svpcom/wfb-ng/blob/master/doc/wfb-ng-std-draft.md">https://github.com/svpcom/wfb-ng/blob/master/doc/wfb-ng-std-draft.md</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+</dl>
+</section>
+</div>
+</section>
+</div>
+<div id="example-frames">
+<section id="appendix-A">
+      <h2 id="name-example-frames">
+<a href="#appendix-A" class="section-number selfRef">Appendix A. </a><a href="#name-example-frames" class="section-name selfRef">Example Frames</a>
+      </h2>
+<p id="appendix-A-1">Sender 02:00:00:00:00:01 to 02:00:00:00:00:02, Network ID 0x4D4C,
+sequence 0x1234, epoch 0x5A, data 90 3C 64 (MIDI Note On),
+link-assisted mode:<a href="#appendix-A-1" class="pilcrow">¶</a></p>
+<div class="alignLeft art-text artwork" id="appendix-A-2">
+<pre>
+D0 00 00 00              Frame Control, Duration
+02 00 00 00 00 02        Address 1 = destination
+02 00 00 00 00 01        Address 2 = sender
+02 00 00 00 00 01        Address 3 = sender
+xx xx                    Sequence Control
+7F 32 22 E5              Category 127, OI
+7A 04 01 61 4C 4D 34 12  Magic, Version, DATA, AR|EP|HA, Net, Seq
+5A                       Epoch
+90 3C 64                 Data
+</pre><a href="#appendix-A-2" class="pilcrow">¶</a>
+</div>
+<p id="appendix-A-3">Deferred ACK for two DATA frames (Address 1 = 02:00:00:00:00:01,
+Address 2 = Address 3 = 02:00:00:00:00:02):<a href="#appendix-A-3" class="pilcrow">¶</a></p>
+<div class="alignLeft art-text artwork" id="appendix-A-4">
+<pre>
+7F 32 22 E5
+7A 04 02 00 4C 4D 00 00  Magic, Version, ACK, no flags, Net, Seq 0
+02 34 12 35 12           Count 2, 0x1234, 0x1235
+</pre><a href="#appendix-A-4" class="pilcrow">¶</a>
+</div>
+<p id="appendix-A-5">Group addressed Busy of 14 ms (Address 1 = Address 3 = broadcast):<a href="#appendix-A-5" class="pilcrow">¶</a></p>
+<div class="alignLeft art-text artwork" id="appendix-A-6">
+<pre>
+7F 32 22 E5
+7A 04 03 20 4C 4D 36 12  CTRL, EP, Seq 0x1236
+5A 02 0E 00              Epoch, Busy, 14 ms
+</pre><a href="#appendix-A-6" class="pilcrow">¶</a>
+</div>
+</section>
+</div>
+<div id="design-rationale-and-impact-on-the-upper-layer">
+<section id="appendix-B">
+      <h2 id="name-design-rationale-and-impact">
+<a href="#appendix-B" class="section-number selfRef">Appendix B. </a><a href="#name-design-rationale-and-impact" class="section-name selfRef">Design Rationale and Impact on the Upper Layer</a>
+      </h2>
+<span id="name-design-decisions"></span><table class="center" id="table-6">
+        <caption>
+<a href="#table-6" class="selfRef">Table 6</a>:
+<a href="#name-design-decisions" class="selfRef">Design Decisions</a>
+        </caption>
+<thead>
+          <tr>
+            <th class="text-left" rowspan="1" colspan="1">Decision</th>
+            <th class="text-left" rowspan="1" colspan="1">Benefit to the upper layer</th>
+            <th class="text-left" rowspan="1" colspan="1">Cost or caution</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="text-left" rowspan="1" colspan="1">Destination only in Address 1 (new in 0.1.4)</td>
+            <td class="text-left" rowspan="1" colspan="1">6 octets (8 microseconds at 6 Mbit/s) shorter; round-trip median about 15 to 20 microseconds lower</td>
+            <td class="text-left" rowspan="1" colspan="1">Not interoperable with 0.1.3; all devices must be updated together</td>
+          </tr>
+          <tr>
+            <td class="text-left" rowspan="1" colspan="1">All individually addressed frames use Address 1 = destination (new in 0.1.4)</td>
+            <td class="text-left" rowspan="1" colspan="1">The link layer recovers lost frames within microseconds</td>
+            <td class="text-left" rowspan="1" colspan="1">Link-layer retries use airtime that the transport does not count</td>
+          </tr>
+          <tr>
+            <td class="text-left" rowspan="1" colspan="1">Address 3 = sender (individual), broadcast (group)</td>
+            <td class="text-left" rowspan="1" colspan="1">Matches what common 802.11 implementations expect: some drop group addressed Action frames whose Address 3 is not the wildcard, some handle individual frames faster when Address 3 is the sender</td>
+            <td class="text-left" rowspan="1" colspan="1">Receivers must not use Address 3</td>
+          </tr>
+          <tr>
+            <td class="text-left" rowspan="1" colspan="1">Link-assisted mode with deferred T-ACK (new in 0.1.4)</td>
+            <td class="text-left" rowspan="1" colspan="1">Same timing as link-layer-only transports; does not collapse under load; in a stress test (two senders, about 4,000 frames per second), the delivered count matched the received count</td>
+            <td class="text-left" rowspan="1" colspan="1">One extra ACK frame about 2 ms later; false link successes cause retransmissions (2 to 3% of sends at about 1,000 frames per second, about 7% at about 4,000)</td>
+          </tr>
+          <tr>
+            <td class="text-left" rowspan="1" colspan="1">T-ACK required after L-ACK success</td>
+            <td class="text-left" rowspan="1" colspan="1">Losses after the link layer are recovered</td>
+            <td class="text-left" rowspan="1" colspan="1">With early result, recovery is internal; unrecovered cases are only counted</td>
+          </tr>
+          <tr>
+            <td class="text-left" rowspan="1" colspan="1">Immediate mode kept</td>
+            <td class="text-left" rowspan="1" colspan="1">Works without transmit status</td>
+            <td class="text-left" rowspan="1" colspan="1">Can collapse under heavy load</td>
+          </tr>
+          <tr>
+            <td class="text-left" rowspan="1" colspan="1">T_ack 800 microseconds, interval not increased</td>
+            <td class="text-left" rowspan="1" colspan="1">Fast recovery (about 0.8 ms per retry)</td>
+            <td class="text-left" rowspan="1" colspan="1">The upper layer limits load</td>
+          </tr>
+          <tr>
+            <td class="text-left" rowspan="1" colspan="1">Jitter</td>
+            <td class="text-left" rowspan="1" colspan="1">Senders that failed together do not collide again</td>
+            <td class="text-left" rowspan="1" colspan="1">+0.1 ms average on retries</td>
+          </tr>
+          <tr>
+            <td class="text-left" rowspan="1" colspan="1">NO_ACK means unknown</td>
+            <td class="text-left" rowspan="1" colspan="1">-</td>
+            <td class="text-left" rowspan="1" colspan="1">Resending after NO_ACK may create a duplicate (discarded)</td>
+          </tr>
+          <tr>
+            <td class="text-left" rowspan="1" colspan="1">No security mechanism</td>
+            <td class="text-left" rowspan="1" colspan="1">Shortest frames and simplest implementations</td>
+            <td class="text-left" rowspan="1" colspan="1">Not for uses where forgery or disclosure causes harm; an upper layer that needs protection provides it</td>
+          </tr>
+          <tr>
+            <td class="text-left" rowspan="1" colspan="1">No ordering</td>
+            <td class="text-left" rowspan="1" colspan="1">A retry does not delay later data</td>
+            <td class="text-left" rowspan="1" colspan="1">The upper layer reorders if needed</td>
+          </tr>
+          <tr>
+            <td class="text-left" rowspan="1" colspan="1">W per peer, R reserved slots</td>
+            <td class="text-left" rowspan="1" colspan="1">Fixed memory; unresponsive peers do not block others</td>
+            <td class="text-left" rowspan="1" colspan="1">"Full" refusals when many peers are slow</td>
+          </tr>
+          <tr>
+            <td class="text-left" rowspan="1" colspan="1">Sender epoch</td>
+            <td class="text-left" rowspan="1" colspan="1">No loss after a peer restart; restarts are signalled</td>
+            <td class="text-left" rowspan="1" colspan="1">1 octet per DATA and CTRL</td>
+          </tr>
+          <tr>
+            <td class="text-left" rowspan="1" colspan="1">Busy announcement</td>
+            <td class="text-left" rowspan="1" colspan="1">Sends during a suspension are deferred, not wasted</td>
+            <td class="text-left" rowspan="1" colspan="1">Only peers that hear it benefit</td>
+          </tr>
+          <tr>
+            <td class="text-left" rowspan="1" colspan="1">Clock treated as stopped when it goes back</td>
+            <td class="text-left" rowspan="1" colspan="1">Operation continues after a time-source fault</td>
+            <td class="text-left" rowspan="1" colspan="1">Internal time differs from the source</td>
+          </tr>
+          <tr>
+            <td class="text-left" rowspan="1" colspan="1">Statistics and event log</td>
+            <td class="text-left" rowspan="1" colspan="1">Hidden degradation and remote state become visible</td>
+            <td class="text-left" rowspan="1" colspan="1">About 3 KB for 16 peers</td>
+          </tr>
+        </tbody>
+      </table>
+</section>
+</div>
+<div id="alternatives-not-adopted">
+<section id="appendix-C">
+      <h2 id="name-alternatives-not-adopted">
+<a href="#appendix-C" class="section-number selfRef">Appendix C. </a><a href="#name-alternatives-not-adopted" class="section-name selfRef">Alternatives Not Adopted</a>
+      </h2>
+<ul class="normal">
+<li class="normal" id="appendix-C-1.1">
+          <p id="appendix-C-1.1.1">IP and UDP over 802.11: see <a href="#why-not-ip" class="auto internal xref">Section 1.1</a>.<a href="#appendix-C-1.1.1" class="pilcrow">¶</a></p>
+</li>
+        <li class="normal" id="appendix-C-1.2">
+          <p id="appendix-C-1.2.1">Group addressing for all frames with transport ACKs only (0.1.1 to
+0.1.3): spurious retransmissions accumulated under congestion and
+throughput collapsed.<a href="#appendix-C-1.2.1" class="pilcrow">¶</a></p>
+</li>
+        <li class="normal" id="appendix-C-1.3">
+          <p id="appendix-C-1.3.1">Trusting L-ACK success alone: undetected losses were measured (0.2
+to 0.4% on a MIDI link at about 200 frames per second; about 11% of
+about 42,000 sends with two senders at about 4,000 frames per
+second).  The cause found was that one 802.11 implementation
+accepted an Ack sent to another station.<a href="#appendix-C-1.3.1" class="pilcrow">¶</a></p>
+</li>
+        <li class="normal" id="appendix-C-1.4">
+          <p id="appendix-C-1.4.1">Destination in Address 3 (0.1.2): longer processing in some lower
+layers.<a href="#appendix-C-1.4.1" class="pilcrow">¶</a></p>
+</li>
+        <li class="normal" id="appendix-C-1.5">
+          <p id="appendix-C-1.5.1">Destination field after the OI (0.1.3): duplicates Address 1.<a href="#appendix-C-1.5.1" class="pilcrow">¶</a></p>
+</li>
+        <li class="normal" id="appendix-C-1.6">
+          <p id="appendix-C-1.6.1">Short addresses assigned at join time: assignment is policy.<a href="#appendix-C-1.6.1" class="pilcrow">¶</a></p>
+</li>
+        <li class="normal" id="appendix-C-1.7">
+          <p id="appendix-C-1.7.1">Increasing retry interval by default: 12 ms instead of 3.2 ms to give
+up after 3 retries; kept as an option.<a href="#appendix-C-1.7.1" class="pilcrow">¶</a></p>
+</li>
+        <li class="normal" id="appendix-C-1.8">
+          <p id="appendix-C-1.8.1">In-order delivery: one retry would delay all later data.<a href="#appendix-C-1.8.1" class="pilcrow">¶</a></p>
+</li>
+        <li class="normal" id="appendix-C-1.9">
+          <p id="appendix-C-1.9.1">ACK_DELAY near 0: more ACK frames, collapse under load.<a href="#appendix-C-1.9.1" class="pilcrow">¶</a></p>
+</li>
+      </ul>
+</section>
+</div>
+<div id="open-issues">
+<section id="appendix-D">
+      <h2 id="name-open-issues">
+<a href="#appendix-D" class="section-number selfRef">Appendix D. </a><a href="#name-open-issues" class="section-name selfRef">Open Issues</a>
+      </h2>
+<ol start="1" type="1" class="normal type-1" id="appendix-D-1">
+<li id="appendix-D-1.1">
+          <p id="appendix-D-1.1.1">The Organization Identifier: a locally administered value is not
+sanctioned by <span>[<a href="#IEEE802c" class="cite xref">IEEE802c</a>]</span> as an OI.  Options: a Company ID from
+the IEEE Registration Authority, or an IANA-assigned value under an
+IANA OUI.  Until then the value is for experiments only.<a href="#appendix-D-1.1.1" class="pilcrow">¶</a></p>
+</li>
+        <li id="appendix-D-1.2">
+          <p id="appendix-D-1.2.1">Power saving (wake windows) and retries to sleeping peers.<a href="#appendix-D-1.2.1" class="pilcrow">¶</a></p>
+</li>
+        <li id="appendix-D-1.3">
+          <p id="appendix-D-1.3.1">Per-peer PHY rate.<a href="#appendix-D-1.3.1" class="pilcrow">¶</a></p>
+</li>
+        <li id="appendix-D-1.4">
+          <p id="appendix-D-1.4.1">A second implementation on a general-purpose OS (monitor mode with
+frame injection) and interoperability tests.<a href="#appendix-D-1.4.1" class="pilcrow">¶</a></p>
+</li>
+        <li id="appendix-D-1.5">
+          <p id="appendix-D-1.5.1">Reliability of group addressed data.<a href="#appendix-D-1.5.1" class="pilcrow">¶</a></p>
+</li>
+        <li id="appendix-D-1.6">
+          <p id="appendix-D-1.6.1">Rules for accepting more than one wire version.<a href="#appendix-D-1.6.1" class="pilcrow">¶</a></p>
+</li>
+        <li id="appendix-D-1.7">
+          <p id="appendix-D-1.7.1">Minimum common statistics.<a href="#appendix-D-1.7.1" class="pilcrow">¶</a></p>
+</li>
+        <li id="appendix-D-1.8">
+          <p id="appendix-D-1.8.1">Flow control when the lower layer's transmit queue is full.<a href="#appendix-D-1.8.1" class="pilcrow">¶</a></p>
+</li>
+        <li id="appendix-D-1.9">
+          <p id="appendix-D-1.9.1">Coexistence with association to an access point.<a href="#appendix-D-1.9.1" class="pilcrow">¶</a></p>
+</li>
+        <li id="appendix-D-1.10">
+          <p id="appendix-D-1.10.1">Conformance of Vendor Specific (Category 127) Action frames between
+unassociated stations: IEEE 802.11 may treat them as Class 3
+frames, and some implementations may discard them from unknown
+stations (to be verified).
+Alternatives: the Vendor Specific Public Action frame (Category 4,
+Action 9), or OCB.  Also the value of Address 3 for individually
+addressed frames (sender or wildcard BSSID).  This is a concern,
+not a decision: it is to be settled by tests with other 802.11
+implementations, not by one platform, and may lead to a new wire
+version (<a href="#oi" class="auto internal xref">Section 4.4</a>).<a href="#appendix-D-1.10.1" class="pilcrow">¶</a></p>
+</li>
+        <li id="appendix-D-1.11">
+          <p id="appendix-D-1.11.1">Retransmission budget and back-off under congestion (<span>[<a href="#RFC8085" class="cite xref">RFC8085</a>]</span>).<a href="#appendix-D-1.11.1" class="pilcrow">¶</a></p>
+</li>
+        <li id="appendix-D-1.12">
+          <p id="appendix-D-1.12.1">Venue: the IETF stream or the Independent Submission stream.<a href="#appendix-D-1.12.1" class="pilcrow">¶</a></p>
+</li>
+      </ol>
+</section>
+</div>
+<div id="change-log">
+<section id="appendix-E">
+      <h2 id="name-change-log">
+<a href="#appendix-E" class="section-number selfRef">Appendix E. </a><a href="#name-change-log" class="section-name selfRef">Change Log</a>
+      </h2>
+<p id="appendix-E-1">This section is to be removed before publishing as an RFC.<a href="#appendix-E-1" class="pilcrow">¶</a></p>
+<span class="break"></span><dl class="dlParallel" id="appendix-E-2">
+        <dt id="appendix-E-2.1">0.1.1 (2026-12-20):</dt>
+        <dd style="margin-left: 1.5em" id="appendix-E-2.2">
+          <p id="appendix-E-2.2.1">First private draft.<a href="#appendix-E-2.2.1" class="pilcrow">¶</a></p>
+</dd>
+        <dd class="break"></dd>
+<dt id="appendix-E-2.3">0.1.2 (2026-12-20):</dt>
+        <dd style="margin-left: 1.5em" id="appendix-E-2.4">
+          <p id="appendix-E-2.4.1">Epoch, jitter, receiver busy, transmit refusal, statistics, event
+log.<a href="#appendix-E-2.4.1" class="pilcrow">¶</a></p>
+</dd>
+        <dd class="break"></dd>
+<dt id="appendix-E-2.5">0.1.3 (2026-12-20):</dt>
+        <dd style="margin-left: 1.5em" id="appendix-E-2.6">
+          <p id="appendix-E-2.6.1">Destination moved from Address 3 to a field after the OI.<a href="#appendix-E-2.6.1" class="pilcrow">¶</a></p>
+</dd>
+        <dd class="break"></dd>
+<dt id="appendix-E-2.7">0.1.4 (2026-12-21, draft-00):</dt>
+        <dd style="margin-left: 1.5em" id="appendix-E-2.8">
+          <p id="appendix-E-2.8.1">Destination field removed; destination is Address 1.  All
+individually addressed frames use Address 1 = destination; group
+addressed frames use Address 3 = broadcast.  HA flag and
+link-assisted mode with deferred, aggregated T-ACK and early result.
+Wire version 4 (0x04) defined independently of the specification
+version; exact match required.  Driver
+details removed; requirements on the 802.11 implementation stated
+separately.  Motivation for not using IP and UDP added.  Reception
+checks, Network ID 0xFFFF limited to DATA without acknowledgement,
+duplicate record in pseudocode with a retransmission window rule,
+and BUSY_MAX added after review.  Security mechanisms declared out
+of scope, with an applicability statement.  Upper-layer behaviour
+with early result, and the restart quiet time, added.  First
+version in Internet-Draft format.<a href="#appendix-E-2.8.1" class="pilcrow">¶</a></p>
+</dd>
+      <dd class="break"></dd>
+</dl>
+</section>
+</div>
+<div id="acknowledgments">
+<section id="appendix-F">
+      <h2 id="name-acknowledgments">
+<a href="#name-acknowledgments" class="section-name selfRef">Acknowledgments</a>
+      </h2>
+<p id="appendix-F-1">ESP-NOW <span>[<a href="#ESPNOW" class="cite xref">ESPNOW</a>]</span> showed that a connectionless low-latency transport
+directly over 802.11 is valuable for musical instruments, and ta-link
+builds on that experience; the wish to offer such a transport under
+open terms, unlike licensed technologies such as Bluetooth, is the
+origin of this work.<a href="#appendix-F-1" class="pilcrow">¶</a></p>
+<p id="appendix-F-2">This protocol was designed and implemented with the help of an AI
+coding assistant.<a href="#appendix-F-2" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="authors-addresses">
+<section id="appendix-G">
+      <h2 id="name-authors-address">
+<a href="#name-authors-address" class="section-name selfRef">Author's Address</a>
+      </h2>
+<address class="vcard">
+        <div dir="auto" class="left"><span class="fn nameRole">Hideyuki Kodama</span></div>
+<div dir="auto" class="left"><span class="org">TripArts Music</span></div>
+<div class="email">
+<span>Email:</span>
+<a href="mailto:tadfmac@gmail.com" class="email">tadfmac@gmail.com</a>
+</div>
+</address>
+</section>
+</div>
+<script>const toc = document.getElementById("toc");
+toc.querySelector("h2").addEventListener("click", e => {
+  toc.classList.toggle("active");
+});
+toc.querySelector("nav").addEventListener("click", e => {
+  toc.classList.remove("active");
+});
+</script>
+</body>
+</html>
