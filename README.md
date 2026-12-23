@@ -8,7 +8,7 @@ ta-link is a thin transport that carries small datagrams (for example MIDI messa
 
 Authenticated encryption with Ascon-AEAD128 (NIST SP 800-232) is available as an option per peer (since 0.1.5); it is off by default to keep latency lowest.
 
-This repository contains the specification only. The reference implementation is not part of it.
+This repository contains the specification only. The reference implementation (C99 core, ESP32 and Linux; Apache License 2.0) is in [tadfmac/ta-link](https://github.com/tadfmac/ta-link).
 
 **Read online: [https://tadfmac.github.io/ta-link-spec-draft/](https://tadfmac.github.io/ta-link-spec-draft/)** (English, and the Japanese translation)
 
@@ -18,7 +18,7 @@ This is the **editor's copy** of an individual Internet-Draft, written in the IE
 
 | | |
 |---|---|
-| Specification version | 0.1.6 |
+| Specification version | 0.1.7 |
 | Wire version (Version field) | 4 (0x04) |
 | Intended status | Experimental |
 
@@ -72,7 +72,7 @@ ta-link は、近くの機器どうしが、小さなデータ（MIDI のメッ�
 
 Ascon-AEAD128（NIST SP 800-232）による認証つき暗号化を、相手ごとの選択として使えます（0.1.5 から）。遅延を最も短くするため、既定では使いません。
 
-このリポジトリは仕様だけを置きます。リファレンス実装は含みません。
+このリポジトリは仕様だけを置きます。リファレンス実装（C99 のコア、ESP32 と Linux。Apache License 2.0）は [tadfmac/ta-link](https://github.com/tadfmac/ta-link) にあります。
 
 **ブラウザーで読む：[https://tadfmac.github.io/ta-link-spec-draft/](https://tadfmac.github.io/ta-link-spec-draft/)**（英語と日本語訳）
 
@@ -80,7 +80,7 @@ Ascon-AEAD128（NIST SP 800-232）による認証つき暗号化を、相手ご�
 
 これは個人の Internet-Draft の**編集中の版**で、IETF の形で書いています。**まだ IETF には提出しておらず**、頻繁に変わります。清書の中の定型の文（「This Internet-Draft is submitted ...」や datatracker へのリンク）は、提出した後の文書としての書き方です。
 
-- 仕様の版：0.1.6
+- 仕様の版：0.1.7
 - ワイヤーの版（版の欄）：4（0x04）
 - 想定する位置付け：Experimental（実験的）
 

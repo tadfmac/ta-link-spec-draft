@@ -1235,7 +1235,7 @@ li > p:last-of-type:only-child {
 </tr></thead>
 <tfoot><tr>
 <td class="left">Kodama</td>
-<td class="center">Expires 26 June 2027</td>
+<td class="center">Expires 27 June 2027</td>
 <td class="right">[Page]</td>
 </tr></tfoot>
 </table>
@@ -1248,12 +1248,12 @@ li > p:last-of-type:only-child {
 <dd class="internet-draft">draft-kodama-talink-00</dd>
 <dt class="label-published">Published:</dt>
 <dd class="published">
-<time datetime="2026-12-23" class="published">23 December 2026</time>
+<time datetime="2026-12-24" class="published">24 December 2026</time>
     </dd>
 <dt class="label-intended-status">Intended Status:</dt>
 <dd class="intended-status">Experimental</dd>
 <dt class="label-expires">Expires:</dt>
-<dd class="expires"><time datetime="2027-06-26">26 June 2027</time></dd>
+<dd class="expires"><time datetime="2027-06-27">27 June 2027</time></dd>
 <dt class="label-authors">Author:</dt>
 <dd class="authors">
 <div class="author">
@@ -1310,7 +1310,7 @@ lower layer is stated as a set of requirements.<a href="#section-abstract-1" cla
         time. It is inappropriate to use Internet-Drafts as reference
         material or to cite them other than as "work in progress."<a href="#section-boilerplate.1-3" class="pilcrow">¶</a></p>
 <p id="section-boilerplate.1-4">
-        This Internet-Draft will expire on 26 June 2027.<a href="#section-boilerplate.1-4" class="pilcrow">¶</a></p>
+        This Internet-Draft will expire on 27 June 2027.<a href="#section-boilerplate.1-4" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="copyright">
@@ -1830,7 +1830,7 @@ sessions are derived.  It is never used directly to protect frames.<a href="#sec
           <dt id="section-1.4-2.1">Specification version:</dt>
           <dd style="margin-left: 1.5em" id="section-1.4-2.2">
             <p id="section-1.4-2.2.1">The version of this specification as a document.  This document is
-specification version 0.1.6.  Earlier private drafts called "v0.1"
+specification version 0.1.7.  Earlier private drafts called "v0.1"
 to "v0.3" are 0.1.1 to 0.1.3.<a href="#section-1.4-2.2.1" class="pilcrow">¶</a></p>
 </dd>
           <dd class="break"></dd>
@@ -3606,7 +3606,11 @@ described in <span>[<a href="#RFC7942" class="cite xref">RFC7942</a>]</span>.<a 
 <span class="break"></span><dl class="dlParallel" id="section-14-3">
         <dt id="section-14-3.1">Reference implementation:</dt>
         <dd style="margin-left: 1.5em" id="section-14-3.2">
-          <p id="section-14-3.2.1">A C99 core with no operating system dependency, with two hardware
+          <p id="section-14-3.2.1">Available at
+<span>&lt;<a href="https://github.com/tadfmac/ta-link">https://github.com/tadfmac/ta-link</a>&gt;</span>
+under the Apache License 2.0.  Release 0.1.0 implements specification version 0.1.6;
+version 0.1.7 changes only the text and needs no change in
+implementations.  It consists of a C99 core with no operating system dependency, with two hardware
 abstraction layers.  The ESP32 layer supports ESP32-C6 and ESP32-S3
 (ESP-IDF 5.5.4; Arduino esp32 core 3.3.8); it uses non-public Wi-Fi
 driver functions for reception and is therefore pinned to that
@@ -4467,6 +4471,13 @@ address is defined.  The motivation no longer states a latency
 bound, and IEEE 802.15.4 is described as a possible lower layer.
 Open issue 4 updated and 13 added.  Frames and
 procedures are unchanged; the wire version is unchanged.<a href="#appendix-E-2.12.1" class="pilcrow">¶</a></p>
+</dd>
+        <dd class="break"></dd>
+<dt id="appendix-E-2.13">0.1.7 (2026-12-24):</dt>
+        <dd style="margin-left: 1.5em" id="appendix-E-2.14">
+          <p id="appendix-E-2.14.1">Editorial: the location, release, and license of the reference
+implementation added to <a href="#impl-status" class="auto internal xref">Section 14</a>.  Frames and procedures are
+unchanged; the wire version is unchanged.<a href="#appendix-E-2.14.1" class="pilcrow">¶</a></p>
 </dd>
       <dd class="break"></dd>
 </dl>

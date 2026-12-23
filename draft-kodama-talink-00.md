@@ -6,7 +6,7 @@ docname: draft-kodama-talink-00
 submissiontype: IETF
 ipr: trust200902
 v: 3
-date: 2026-12-23
+date: 2026-12-24
 venue:
   github: "tadfmac/ta-link-spec-draft"
   latest: "https://tadfmac.github.io/ta-link-spec-draft/"
@@ -319,7 +319,7 @@ Three numbers are used, and they are independent of each other:
 
 Specification version:
 : The version of this specification as a document.  This document is
-  specification version 0.1.6.  Earlier private drafts called "v0.1"
+  specification version 0.1.7.  Earlier private drafts called "v0.1"
   to "v0.3" are 0.1.1 to 0.1.3.
 
 Wire version:
@@ -1422,7 +1422,11 @@ protocol defined by this specification at the time of posting, as
 described in {{RFC7942}}.
 
 Reference implementation:
-: A C99 core with no operating system dependency, with two hardware
+: Available at
+  <eref target="https://github.com/tadfmac/ta-link" brackets="angle"/>
+  under the Apache License 2.0.  Release 0.1.0 implements specification version 0.1.6;
+  version 0.1.7 changes only the text and needs no change in
+  implementations.  It consists of a C99 core with no operating system dependency, with two hardware
   abstraction layers.  The ESP32 layer supports ESP32-C6 and ESP32-S3
   (ESP-IDF 5.5.4; Arduino esp32 core 3.3.8); it uses non-public Wi-Fi
   driver functions for reception and is therefore pinned to that
@@ -1854,6 +1858,11 @@ that matches the known-answer tests of {{SP800-232}}.
   bound, and IEEE 802.15.4 is described as a possible lower layer.
   Open issue 4 updated and 13 added.  Frames and
   procedures are unchanged; the wire version is unchanged.
+
+0.1.7 (2026-12-24):
+: Editorial: the location, release, and license of the reference
+  implementation added to {{impl-status}}.  Frames and procedures are
+  unchanged; the wire version is unchanged.
 
 # Acknowledgments
 {:numbered="false"}
