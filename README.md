@@ -10,7 +10,7 @@ Authenticated encryption with Ascon-AEAD128 (NIST SP 800-232) is available as an
 
 This repository contains the specification only. The reference implementation is not part of it.
 
-**Read online: https://tadfmac.github.io/ta-link-spec-draft/** (English, and the Japanese translation)
+**Read online: [https://tadfmac.github.io/ta-link-spec-draft/](https://tadfmac.github.io/ta-link-spec-draft/)** (English, and the Japanese translation)
 
 ## Status
 
@@ -74,7 +74,7 @@ Ascon-AEAD128（NIST SP 800-232）による認証つき暗号化を、相手ご�
 
 このリポジトリは仕様だけを置きます。リファレンス実装は含みません。
 
-**ブラウザーで読む：https://tadfmac.github.io/ta-link-spec-draft/**（英語と日本語訳）
+**ブラウザーで読む：[https://tadfmac.github.io/ta-link-spec-draft/](https://tadfmac.github.io/ta-link-spec-draft/)**（英語と日本語訳）
 
 ### 状態
 
