@@ -13,8 +13,9 @@ using IEEE 802.11 Action frames of the Vendor Specific category,
 without association to an access point.  It defines the frame format,
 addressing, transport-level acknowledgement and retransmission with a
 per-send retry limit and lifetime, duplicate detection across sender
-restarts, channel move and receiver busy announcements, and an
-abstract service interface.  The protocol does not depend on any
+restarts, channel move and receiver busy announcements, optional
+authenticated encryption of individually addressed frames with
+Ascon-AEAD128, and an abstract service interface.  The protocol does not depend on any
 particular chip, driver, or operating system; what it needs from the
 802.11 implementation is stated as a set of requirements. 
     " name="description">
@@ -1232,7 +1233,7 @@ li > p:last-of-type:only-child {
 </tr></thead>
 <tfoot><tr>
 <td class="left">Kodama</td>
-<td class="center">Expires 24 June 2027</td>
+<td class="center">Expires 26 June 2027</td>
 <td class="right">[Page]</td>
 </tr></tfoot>
 </table>
@@ -1245,12 +1246,12 @@ li > p:last-of-type:only-child {
 <dd class="internet-draft">draft-kodama-talink-00</dd>
 <dt class="label-published">Published:</dt>
 <dd class="published">
-<time datetime="2026-12-21" class="published">21 December 2026</time>
+<time datetime="2026-12-23" class="published">23 December 2026</time>
     </dd>
 <dt class="label-intended-status">Intended Status:</dt>
 <dd class="intended-status">Experimental</dd>
 <dt class="label-expires">Expires:</dt>
-<dd class="expires"><time datetime="2027-06-24">24 June 2027</time></dd>
+<dd class="expires"><time datetime="2027-06-26">26 June 2027</time></dd>
 <dt class="label-authors">Author:</dt>
 <dd class="authors">
 <div class="author">
@@ -1269,8 +1270,9 @@ using IEEE 802.11 Action frames of the Vendor Specific category,
 without association to an access point.  It defines the frame format,
 addressing, transport-level acknowledgement and retransmission with a
 per-send retry limit and lifetime, duplicate detection across sender
-restarts, channel move and receiver busy announcements, and an
-abstract service interface.  The protocol does not depend on any
+restarts, channel move and receiver busy announcements, optional
+authenticated encryption of individually addressed frames with
+Ascon-AEAD128, and an abstract service interface.  The protocol does not depend on any
 particular chip, driver, or operating system; what it needs from the
 802.11 implementation is stated as a set of requirements.<a href="#section-abstract-1" class="pilcrow">¶</a></p>
 </section>
@@ -1304,7 +1306,7 @@ particular chip, driver, or operating system; what it needs from the
         time. It is inappropriate to use Internet-Drafts as reference
         material or to cite them other than as "work in progress."<a href="#section-boilerplate.1-3" class="pilcrow">¶</a></p>
 <p id="section-boilerplate.1-4">
-        This Internet-Draft will expire on 24 June 2027.<a href="#section-boilerplate.1-4" class="pilcrow">¶</a></p>
+        This Internet-Draft will expire on 26 June 2027.<a href="#section-boilerplate.1-4" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="copyright">
@@ -1480,57 +1482,86 @@ particular chip, driver, or operating system; what it needs from the
             </ul>
 </li>
           <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.10">
-            <p id="section-toc.1-1.10.1"><a href="#section-10" class="auto internal xref">10</a>. <a href="#name-abstract-service-interface" class="internal xref">Abstract Service Interface</a></p>
-</li>
-          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.11">
-            <p id="section-toc.1-1.11.1"><a href="#section-11" class="auto internal xref">11</a>. <a href="#name-management-information" class="internal xref">Management Information</a></p>
-</li>
-          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.12">
-            <p id="section-toc.1-1.12.1"><a href="#section-12" class="auto internal xref">12</a>. <a href="#name-protocol-constants" class="internal xref">Protocol Constants</a></p>
-</li>
-          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.13">
-            <p id="section-toc.1-1.13.1"><a href="#section-13" class="auto internal xref">13</a>. <a href="#name-implementation-status" class="internal xref">Implementation Status</a></p>
-</li>
-          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.14">
-            <p id="section-toc.1-1.14.1"><a href="#section-14" class="auto internal xref">14</a>. <a href="#name-security-considerations" class="internal xref">Security Considerations</a></p>
-</li>
-          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.15">
-            <p id="section-toc.1-1.15.1"><a href="#section-15" class="auto internal xref">15</a>. <a href="#name-regulatory-and-coexistence-" class="internal xref">Regulatory and Coexistence Considerations</a></p>
-</li>
-          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.16">
-            <p id="section-toc.1-1.16.1"><a href="#section-16" class="auto internal xref">16</a>. <a href="#name-iana-considerations" class="internal xref">IANA Considerations</a></p>
-</li>
-          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.17">
-            <p id="section-toc.1-1.17.1"><a href="#section-17" class="auto internal xref">17</a>. <a href="#name-references" class="internal xref">References</a></p>
+            <p id="section-toc.1-1.10.1"><a href="#section-10" class="auto internal xref">10</a>. <a href="#name-authenticated-encryption-se" class="internal xref">Authenticated Encryption (SEC)</a></p>
 <ul class="compact toc ulBare ulEmpty">
-<li class="compact toc ulBare ulEmpty" id="section-toc.1-1.17.2.1">
-                <p id="section-toc.1-1.17.2.1.1"><a href="#section-17.1" class="auto internal xref">17.1</a>.  <a href="#name-normative-references" class="internal xref">Normative References</a></p>
+<li class="compact toc ulBare ulEmpty" id="section-toc.1-1.10.2.1">
+                <p id="section-toc.1-1.10.2.1.1"><a href="#section-10.1" class="auto internal xref">10.1</a>.  <a href="#name-suites" class="internal xref">Suites</a></p>
 </li>
-              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.17.2.2">
-                <p id="section-toc.1-1.17.2.2.1"><a href="#section-17.2" class="auto internal xref">17.2</a>.  <a href="#name-informative-references" class="internal xref">Informative References</a></p>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.10.2.2">
+                <p id="section-toc.1-1.10.2.2.1"><a href="#section-10.2" class="auto internal xref">10.2</a>.  <a href="#name-long-term-keys" class="internal xref">Long-Term Keys</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.10.2.3">
+                <p id="section-toc.1-1.10.2.3.1"><a href="#section-10.3" class="auto internal xref">10.3</a>.  <a href="#name-policy" class="internal xref">Policy</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.10.2.4">
+                <p id="section-toc.1-1.10.2.4.1"><a href="#section-10.4" class="auto internal xref">10.4</a>.  <a href="#name-frame-format-2" class="internal xref">Frame Format</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.10.2.5">
+                <p id="section-toc.1-1.10.2.5.1"><a href="#section-10.5" class="auto internal xref">10.5</a>.  <a href="#name-receiving" class="internal xref">Receiving</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.10.2.6">
+                <p id="section-toc.1-1.10.2.6.1"><a href="#section-10.6" class="auto internal xref">10.6</a>.  <a href="#name-handshake" class="internal xref">Handshake</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.10.2.7">
+                <p id="section-toc.1-1.10.2.7.1"><a href="#section-10.7" class="auto internal xref">10.7</a>.  <a href="#name-implementation-notes" class="internal xref">Implementation Notes</a></p>
 </li>
             </ul>
 </li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.11">
+            <p id="section-toc.1-1.11.1"><a href="#section-11" class="auto internal xref">11</a>. <a href="#name-abstract-service-interface" class="internal xref">Abstract Service Interface</a></p>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.12">
+            <p id="section-toc.1-1.12.1"><a href="#section-12" class="auto internal xref">12</a>. <a href="#name-management-information" class="internal xref">Management Information</a></p>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.13">
+            <p id="section-toc.1-1.13.1"><a href="#section-13" class="auto internal xref">13</a>. <a href="#name-protocol-constants" class="internal xref">Protocol Constants</a></p>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.14">
+            <p id="section-toc.1-1.14.1"><a href="#section-14" class="auto internal xref">14</a>. <a href="#name-implementation-status" class="internal xref">Implementation Status</a></p>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.15">
+            <p id="section-toc.1-1.15.1"><a href="#section-15" class="auto internal xref">15</a>. <a href="#name-security-considerations" class="internal xref">Security Considerations</a></p>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.16">
+            <p id="section-toc.1-1.16.1"><a href="#section-16" class="auto internal xref">16</a>. <a href="#name-privacy-considerations" class="internal xref">Privacy Considerations</a></p>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.17">
+            <p id="section-toc.1-1.17.1"><a href="#section-17" class="auto internal xref">17</a>. <a href="#name-regulatory-and-coexistence-" class="internal xref">Regulatory and Coexistence Considerations</a></p>
+</li>
           <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.18">
-            <p id="section-toc.1-1.18.1"><a href="#appendix-A" class="auto internal xref">Appendix A</a>.  <a href="#name-example-frames" class="internal xref">Example Frames</a></p>
+            <p id="section-toc.1-1.18.1"><a href="#section-18" class="auto internal xref">18</a>. <a href="#name-iana-considerations" class="internal xref">IANA Considerations</a></p>
 </li>
           <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.19">
-            <p id="section-toc.1-1.19.1"><a href="#appendix-B" class="auto internal xref">Appendix B</a>.  <a href="#name-design-rationale-and-impact" class="internal xref">Design Rationale and Impact on the Upper Layer</a></p>
+            <p id="section-toc.1-1.19.1"><a href="#section-19" class="auto internal xref">19</a>. <a href="#name-references" class="internal xref">References</a></p>
+<ul class="compact toc ulBare ulEmpty">
+<li class="compact toc ulBare ulEmpty" id="section-toc.1-1.19.2.1">
+                <p id="section-toc.1-1.19.2.1.1"><a href="#section-19.1" class="auto internal xref">19.1</a>.  <a href="#name-normative-references" class="internal xref">Normative References</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.19.2.2">
+                <p id="section-toc.1-1.19.2.2.1"><a href="#section-19.2" class="auto internal xref">19.2</a>.  <a href="#name-informative-references" class="internal xref">Informative References</a></p>
+</li>
+            </ul>
 </li>
           <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.20">
-            <p id="section-toc.1-1.20.1"><a href="#appendix-C" class="auto internal xref">Appendix C</a>.  <a href="#name-alternatives-not-adopted" class="internal xref">Alternatives Not Adopted</a></p>
+            <p id="section-toc.1-1.20.1"><a href="#appendix-A" class="auto internal xref">Appendix A</a>.  <a href="#name-example-frames" class="internal xref">Example Frames</a></p>
 </li>
           <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.21">
-            <p id="section-toc.1-1.21.1"><a href="#appendix-D" class="auto internal xref">Appendix D</a>.  <a href="#name-open-issues" class="internal xref">Open Issues</a></p>
+            <p id="section-toc.1-1.21.1"><a href="#appendix-B" class="auto internal xref">Appendix B</a>.  <a href="#name-design-rationale-and-impact" class="internal xref">Design Rationale and Impact on the Upper Layer</a></p>
 </li>
           <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.22">
-            <p id="section-toc.1-1.22.1"><a href="#appendix-E" class="auto internal xref">Appendix E</a>.  <a href="#name-change-log" class="internal xref">Change Log</a></p>
+            <p id="section-toc.1-1.22.1"><a href="#appendix-C" class="auto internal xref">Appendix C</a>.  <a href="#name-alternatives-not-adopted" class="internal xref">Alternatives Not Adopted</a></p>
 </li>
           <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.23">
-            <p id="section-toc.1-1.23.1"><a href="#appendix-F" class="auto internal xref"></a><a href="#name-acknowledgments" class="internal xref">Acknowledgments</a></p>
+            <p id="section-toc.1-1.23.1"><a href="#appendix-D" class="auto internal xref">Appendix D</a>.  <a href="#name-open-issues" class="internal xref">Open Issues</a></p>
 </li>
           <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.24">
-            <p id="section-toc.1-1.24.1"><a href="#appendix-G" class="auto internal xref"></a><a href="#name-authors-address" class="internal xref">Author's Address</a></p>
+            <p id="section-toc.1-1.24.1"><a href="#appendix-E" class="auto internal xref">Appendix E</a>.  <a href="#name-change-log" class="internal xref">Change Log</a></p>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.25">
+            <p id="section-toc.1-1.25.1"><a href="#appendix-F" class="auto internal xref"></a><a href="#name-acknowledgments" class="internal xref">Acknowledgments</a></p>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.26">
+            <p id="section-toc.1-1.26.1"><a href="#appendix-G" class="auto internal xref"></a><a href="#name-authors-address" class="internal xref">Author's Address</a></p>
 </li>
         </ul>
 </nav>
@@ -1545,7 +1576,7 @@ particular chip, driver, or operating system; what it needs from the
 transport over 802.11, for example <span>[<a href="#ESPNOW" class="cite xref">ESPNOW</a>]</span>.  Such transports are
 used for wireless musical instruments and controllers; with them, an
 application-level round trip between two devices takes about 1.6 ms
-(<a href="#impl-status" class="auto internal xref">Section 13</a>).  Their frame format and behaviour are defined and
+(<a href="#impl-status" class="auto internal xref">Section 14</a>).  Their frame format and behaviour are defined and
 changed by one vendor, which publishes neither an interoperability
 specification nor terms under which others may implement them.<a href="#section-1-1" class="pilcrow">¶</a></p>
 <p id="section-1-2">ta-link aims to provide the same class of service with an open
@@ -1740,6 +1771,24 @@ same channel.<a href="#section-1.3-1.26.1" class="pilcrow">¶</a></p>
           <dd style="margin-left: 1.5em" id="section-1.3-1.28">
             <p id="section-1.3-1.28.1">The time after which an acknowledged send is not attempted again.<a href="#section-1.3-1.28.1" class="pilcrow">¶</a></p>
 </dd>
+          <dd class="break"></dd>
+<dt id="section-1.3-1.29">Protected frame:</dt>
+          <dd style="margin-left: 1.5em" id="section-1.3-1.30">
+            <p id="section-1.3-1.30.1">A frame with the SEC flag set, whose content is encrypted and
+authenticated (<a href="#sec" class="auto internal xref">Section 10</a>).<a href="#section-1.3-1.30.1" class="pilcrow">¶</a></p>
+</dd>
+          <dd class="break"></dd>
+<dt id="section-1.3-1.31">Session:</dt>
+          <dd style="margin-left: 1.5em" id="section-1.3-1.32">
+            <p id="section-1.3-1.32.1">The keys and state that two TLEs share for protected frames, set up
+by a handshake from a long-term key (<a href="#sec-handshake" class="auto internal xref">Section 10.6</a>).<a href="#section-1.3-1.32.1" class="pilcrow">¶</a></p>
+</dd>
+          <dd class="break"></dd>
+<dt id="section-1.3-1.33">Long-term key:</dt>
+          <dd style="margin-left: 1.5em" id="section-1.3-1.34">
+            <p id="section-1.3-1.34.1">A 128-bit secret given by the upper layer for one peer, from which
+sessions are derived.  It is never used directly to protect frames.<a href="#section-1.3-1.34.1" class="pilcrow">¶</a></p>
+</dd>
         <dd class="break"></dd>
 </dl>
 </section>
@@ -1754,7 +1803,7 @@ same channel.<a href="#section-1.3-1.26.1" class="pilcrow">¶</a></p>
           <dt id="section-1.4-2.1">Specification version:</dt>
           <dd style="margin-left: 1.5em" id="section-1.4-2.2">
             <p id="section-1.4-2.2.1">The version of this specification as a document.  This document is
-specification version 0.1.4.  Earlier private drafts called "v0.1"
+specification version 0.1.5.  Earlier private drafts called "v0.1"
 to "v0.3" are 0.1.1 to 0.1.3.<a href="#section-1.4-2.2.1" class="pilcrow">¶</a></p>
 </dd>
           <dd class="break"></dd>
@@ -1787,7 +1836,7 @@ other value.<a href="#section-1.4-4" class="pilcrow">¶</a></p>
 <p id="section-1.4-5">Because this protocol is experimental, a receiver accepts only its
 own wire version (<a href="#rx" class="auto internal xref">Section 5</a>), and a peer with another wire version
 appears unresponsive.  To make this case visible, receivers count
-such frames separately (<a href="#mib" class="auto internal xref">Section 11</a>).  Rules for accepting several wire
+such frames separately (<a href="#mib" class="auto internal xref">Section 12</a>).  Rules for accepting several wire
 versions may be defined in a later specification.<a href="#section-1.4-5" class="pilcrow">¶</a></p>
 </section>
 </div>
@@ -1838,20 +1887,23 @@ per-send retry limit and lifetime, and exactly one result per send;<a href="#sec
           <p id="section-2-4.6.1">receiver busy announcements;<a href="#section-2-4.6.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="section-2-4.7">
-          <p id="section-2-4.7.1">per-peer statistics and an event log.<a href="#section-2-4.7.1" class="pilcrow">¶</a></p>
+          <p id="section-2-4.7.1">optional authentication and encryption of individually addressed
+frames, per peer;<a href="#section-2-4.7.1" class="pilcrow">¶</a></p>
+</li>
+        <li class="normal" id="section-2-4.8">
+          <p id="section-2-4.8.1">per-peer statistics and an event log.<a href="#section-2-4.8.1" class="pilcrow">¶</a></p>
 </li>
       </ul>
 <p id="section-2-5">The upper layer decides: which peers to communicate with; which
 channel to use and when to move; which data requests acknowledgement;
-retry limits and lifetimes; the maximum number of peers; and what to
-do when a peer stops responding or the lower layer refuses
-transmission.<a href="#section-2-5" class="pilcrow">¶</a></p>
+retry limits and lifetimes; the maximum number of peers; which peers
+require protection; and what to do when a peer stops responding or
+the lower layer refuses transmission.<a href="#section-2-5" class="pilcrow">¶</a></p>
 <p id="section-2-6">ta-link does not guarantee in-order delivery.  A retransmitted DATA
 frame can arrive after a later one.  An upper layer that needs order
 uses the sequence number in the receive indication.<a href="#section-2-6" class="pilcrow">¶</a></p>
-<p id="section-2-7">Out of scope: peer discovery and pairing, and channel selection
-policy.  ta-link deliberately defines no security mechanism; see
-<a href="#security" class="auto internal xref">Section 14</a>.<a href="#section-2-7" class="pilcrow">¶</a></p>
+<p id="section-2-7">Out of scope: peer discovery and pairing, channel selection policy,
+and how long-term keys are agreed or distributed (<a href="#sec-keys" class="auto internal xref">Section 10.2</a>).<a href="#section-2-7" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="lower">
@@ -1891,6 +1943,10 @@ link-assisted acknowledgement mode (<a href="#modes" class="auto internal xref">
         <li id="section-3-2.7">
           <p id="section-3-2.7.1">Operation without association: send and receive without being
 associated to an access point.<a href="#section-3-2.7.1" class="pilcrow">¶</a></p>
+</li>
+        <li id="section-3-2.8">
+          <p id="section-3-2.8.1">Random numbers (only for <a href="#sec" class="auto internal xref">Section 10</a>): random values suitable for
+cryptographic use <span>[<a href="#RFC4086" class="cite xref">RFC4086</a>]</span>.<a href="#section-3-2.8.1" class="pilcrow">¶</a></p>
 </li>
       </ol>
 <p id="section-3-3">A report of L-ACK success does not prove that the receiving TLE got
@@ -2065,7 +2121,8 @@ own Network ID.  ACK and CTRL frames never cross networks
 each new DATA or CTRL frame, modulo 2^16, and uses the same value
 for retransmissions and for repetitions of the same CTRL
 announcement.  The initial value <span class="bcp14">MUST</span> be chosen at random at each
-start.  ACK frames carry 0.<a href="#section-4.5-2.12.1" class="pilcrow">¶</a></p>
+start.  ACK frames carry 0, except protected ACK frames, which
+carry their ACK counter (<a href="#sec-format" class="auto internal xref">Section 10.4</a>).<a href="#section-4.5-2.12.1" class="pilcrow">¶</a></p>
 </dd>
         <dd class="break"></dd>
 </dl>
@@ -2112,7 +2169,7 @@ start.  ACK frames carry 0.<a href="#section-4.5-2.12.1" class="pilcrow">¶</a><
             <tr>
               <td class="text-left" rowspan="1" colspan="1">0x10</td>
               <td class="text-left" rowspan="1" colspan="1">SEC</td>
-              <td class="text-left" rowspan="1" colspan="1">Reserved. <span class="bcp14">MUST</span> be 0; frames with SEC set <span class="bcp14">MUST</span> be discarded (<a href="#security" class="auto internal xref">Section 14</a>)</td>
+              <td class="text-left" rowspan="1" colspan="1">Protected frame (<a href="#sec" class="auto internal xref">Section 10</a>). Individually addressed only</td>
             </tr>
             <tr>
               <td class="text-left" rowspan="1" colspan="1">0x20</td>
@@ -2127,7 +2184,7 @@ start.  ACK frames carry 0.<a href="#section-4.5-2.12.1" class="pilcrow">¶</a><
             <tr>
               <td class="text-left" rowspan="1" colspan="1">0x80</td>
               <td class="text-left" rowspan="1" colspan="1">-</td>
-              <td class="text-left" rowspan="1" colspan="1">Reserved. <span class="bcp14">MUST</span> be 0 on send; ignored on receipt</td>
+              <td class="text-left" rowspan="1" colspan="1">Reserved. <span class="bcp14">MUST</span> be 0 on send; ignored on receipt (but covered by the authentication of protected frames)</td>
             </tr>
           </tbody>
         </table>
@@ -2174,9 +2231,11 @@ order:<a href="#section-4.7-1" class="pilcrow">¶</a></p>
             </tr>
           </tbody>
         </table>
-<p id="section-4.7-3">DATA and CTRL frames <span class="bcp14">MUST</span> carry the Epoch field.  ACK frames <span class="bcp14">MUST NOT</span>
+<p id="section-4.7-3">In a protected frame, the SEC field (<a href="#sec-format" class="auto internal xref">Section 10.4</a>) comes first,
+and the optional fields are encrypted together with the body.<a href="#section-4.7-3" class="pilcrow">¶</a></p>
+<p id="section-4.7-4">DATA and CTRL frames <span class="bcp14">MUST</span> carry the Epoch field.  ACK frames <span class="bcp14">MUST NOT</span>
 carry any optional field.  Receivers discard frames that violate
-either rule (<a href="#rx" class="auto internal xref">Section 5</a>).<a href="#section-4.7-3" class="pilcrow">¶</a></p>
+either rule (<a href="#rx" class="auto internal xref">Section 5</a>).<a href="#section-4.7-4" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="bodies">
@@ -2232,6 +2291,21 @@ acknowledged DATA frames.  Receivers <span class="bcp14">MUST</span> accept n up
                 <td class="text-left" rowspan="1" colspan="1">Busy</td>
                 <td class="text-left" rowspan="1" colspan="1">Time in ms during which the sender cannot return acknowledgements (2); 0 means available again</td>
               </tr>
+              <tr>
+                <td class="text-left" rowspan="1" colspan="1">0x03</td>
+                <td class="text-left" rowspan="1" colspan="1">SEC Init</td>
+                <td class="text-left" rowspan="1" colspan="1">Suite (1), Key ID (1), initiator random (16) (<a href="#sec-handshake" class="auto internal xref">Section 10.6</a>)</td>
+              </tr>
+              <tr>
+                <td class="text-left" rowspan="1" colspan="1">0x04</td>
+                <td class="text-left" rowspan="1" colspan="1">SEC Resp</td>
+                <td class="text-left" rowspan="1" colspan="1">Suite (1), Key ID (1), Session ID (1), responder random (16), confirmation (16)</td>
+              </tr>
+              <tr>
+                <td class="text-left" rowspan="1" colspan="1">0x05</td>
+                <td class="text-left" rowspan="1" colspan="1">SEC Fin</td>
+                <td class="text-left" rowspan="1" colspan="1">Empty; always sent as a protected frame</td>
+              </tr>
             </tbody>
           </table>
 <p id="section-4.8.3-3">Other subtypes are reserved and ignored on receipt.<a href="#section-4.8.3-3" class="pilcrow">¶</a></p>
@@ -2247,7 +2321,9 @@ acknowledged DATA frames.  Receivers <span class="bcp14">MUST</span> accept n up
 <p id="section-4.9-1">The maximum upper-layer data length is 1400 octets.  An implementation
 <span class="bcp14">MAY</span> support a smaller maximum and <span class="bcp14">MUST</span> report it through the service
 interface.  For compatibility with transports limited to 250 octets,
-upper layers <span class="bcp14">SHOULD</span> keep data at 250 octets or less.<a href="#section-4.9-1" class="pilcrow">¶</a></p>
+upper layers <span class="bcp14">SHOULD</span> keep data at 250 octets or less.  In a protected
+frame, the maximum is reduced by the SEC field and the tag (11 octets
+with suite 0x01, 19 with suite 0x02).<a href="#section-4.9-1" class="pilcrow">¶</a></p>
 </section>
 </div>
 </section>
@@ -2269,10 +2345,11 @@ checked in this order:<a href="#section-5-1" class="pilcrow">¶</a></p>
 </li>
         <li id="section-5-2.3">
           <p id="section-5-2.3.1">Version equals the receiver's wire version.  Frames discarded for
-this reason <span class="bcp14">SHOULD</span> be counted separately (<a href="#mib" class="auto internal xref">Section 11</a>).<a href="#section-5-2.3.1" class="pilcrow">¶</a></p>
+this reason <span class="bcp14">SHOULD</span> be counted separately (<a href="#mib" class="auto internal xref">Section 12</a>).<a href="#section-5-2.3.1" class="pilcrow">¶</a></p>
 </li>
         <li id="section-5-2.4">
-          <p id="section-5-2.4.1">SEC is clear, and Type is DATA, ACK, or CTRL.<a href="#section-5-2.4.1" class="pilcrow">¶</a></p>
+          <p id="section-5-2.4.1">Type is DATA, ACK, or CTRL.  If SEC is set, the receiver
+implements <a href="#sec" class="auto internal xref">Section 10</a>.<a href="#section-5-2.4.1" class="pilcrow">¶</a></p>
 </li>
         <li id="section-5-2.5">
           <p id="section-5-2.5.1">For DATA and CTRL, EP is set; for ACK, TS, PA, and EP are clear.<a href="#section-5-2.5.1" class="pilcrow">¶</a></p>
@@ -2282,11 +2359,22 @@ this reason <span class="bcp14">SHOULD</span> be counted separately (<a href="#m
 DATA.<a href="#section-5-2.6.1" class="pilcrow">¶</a></p>
 </li>
         <li id="section-5-2.7">
-          <p id="section-5-2.7.1">Address 1 is the receiver's address or the broadcast address.<a href="#section-5-2.7.1" class="pilcrow">¶</a></p>
+          <p id="section-5-2.7.1">Address 1 is the receiver's address or the broadcast address.  If
+SEC is set, Address 1 is the receiver's address.<a href="#section-5-2.7.1" class="pilcrow">¶</a></p>
 </li>
         <li id="section-5-2.8">
           <p id="section-5-2.8.1">The frame is long enough for the header, the optional fields
-indicated by the flags, and the minimum body of its type.<a href="#section-5-2.8.1" class="pilcrow">¶</a></p>
+indicated by the flags, and the minimum body of its type; if SEC is
+set, also for the SEC field and the tag.<a href="#section-5-2.8.1" class="pilcrow">¶</a></p>
+</li>
+        <li id="section-5-2.9">
+          <p id="section-5-2.9.1">If SEC is set: the frame passes verification and is decrypted as
+in <a href="#sec-rx" class="auto internal xref">Section 10.5</a>.  Check 8 is then applied to the decrypted content.<a href="#section-5-2.9.1" class="pilcrow">¶</a></p>
+</li>
+        <li id="section-5-2.10">
+          <p id="section-5-2.10.1">If SEC is clear and the sender is a peer that requires protection
+(<a href="#sec-policy" class="auto internal xref">Section 10.3</a>): the frame is a group addressed DATA frame, or a
+CTRL frame with subtype SEC Init or SEC Resp.<a href="#section-5-2.10.1" class="pilcrow">¶</a></p>
 </li>
       </ol>
 <p id="section-5-3">The following are not errors and are handled as stated:<a href="#section-5-3" class="pilcrow">¶</a></p>
@@ -2305,6 +2393,13 @@ ID 0xFFFF: no T-ACK is sent.<a href="#section-5-4.1.1" class="pilcrow">¶</a></p
           <p id="section-5-4.4.1">DATA from a sender that is not a configured peer: delivered without
 duplicate detection, and, if AR is set, acknowledged immediately
 (deferred acknowledgement needs per-peer state).<a href="#section-5-4.4.1" class="pilcrow">¶</a></p>
+</li>
+        <li class="normal" id="section-5-4.5">
+          <p id="section-5-4.5.1">A group addressed DATA frame without SEC from a peer that requires
+protection: delivered without duplicate detection (the duplicate
+record of that peer holds 32-bit counters, <a href="#dup" class="auto internal xref">Section 7</a>), and the
+indication says that it was not protected.  The upper layer decides
+whether to use it.<a href="#section-5-4.5.1" class="pilcrow">¶</a></p>
 </li>
       </ul>
 <p id="section-5-5">Then, by type:<a href="#section-5-5" class="pilcrow">¶</a></p>
@@ -2328,9 +2423,12 @@ for each sequence number.<a href="#section-5-6.4.1" class="pilcrow">¶</a></p>
         <dd class="break"></dd>
 <dt id="section-5-6.5">CTRL:</dt>
         <dd style="margin-left: 1.5em" id="section-5-6.6">
-          <p id="section-5-6.6.1">Process the Epoch field, then as in <a href="#busy" class="auto internal xref">Section 8.4</a> (Busy) or <a href="#chmove" class="auto internal xref">Section 9.1</a>
-(Channel move).  Repetitions with the same sequence number are
-processed once.<a href="#section-5-6.6.1" class="pilcrow">¶</a></p>
+          <p id="section-5-6.6.1">Process the Epoch field, then as in <a href="#busy" class="auto internal xref">Section 8.4</a> (Busy), <a href="#chmove" class="auto internal xref">Section 9.1</a>
+(Channel move), or <a href="#sec-handshake" class="auto internal xref">Section 10.6</a> (SEC Init, Resp, and Fin).
+Repetitions with the same sequence number are processed once.  For
+SEC Init and SEC Resp from a peer that requires protection, the
+Epoch field and duplicate detection are not processed
+(<a href="#sec-handshake" class="auto internal xref">Section 10.6</a>).<a href="#section-5-6.6.1" class="pilcrow">¶</a></p>
 </dd>
       <dd class="break"></dd>
 </dl>
@@ -2464,7 +2562,7 @@ reached, or the lifetime passes.<a href="#section-6.4.3-2.1.1" class="pilcrow">�
 ("early result"), to match the timing of transports that rely on
 the link layer alone.  If it does, it <span class="bcp14">MUST</span> still complete the send
 as above and <span class="bcp14">MUST</span> count a send whose T-ACK never arrives as a late
-loss (<a href="#mib" class="auto internal xref">Section 11</a>).<a href="#section-6.4.3-2.2.1" class="pilcrow">¶</a></p>
+loss (<a href="#mib" class="auto internal xref">Section 12</a>).<a href="#section-6.4.3-2.2.1" class="pilcrow">¶</a></p>
 </li>
             <li class="normal" id="section-6.4.3-2.3">
               <p id="section-6.4.3-2.3.1">Without early result, DELIVERED is reported when the T-ACK
@@ -2658,15 +2756,20 @@ the sender's latest, every retransmission falls inside the window.
 With the default T_ack, a retransmission is due within about 1 ms,
 so this limit matters only for senders that assign more than about
 30 numbers per millisecond.<a href="#section-7-3" class="pilcrow">¶</a></p>
-<p id="section-7-4">A TLE chooses its epoch at random at each start and <span class="bcp14">MUST NOT</span> store it
+<p id="section-7-4">For protected frames (<a href="#sec" class="auto internal xref">Section 10</a>), the record compares the 32-bit counter
+instead of the Sequence field (d is taken as a signed 32-bit value),
+and the last case discards the frame as a replay instead of accepting
+it: within a session the counter of a sender never goes back, and a
+new session resets the record.<a href="#section-7-4" class="pilcrow">¶</a></p>
+<p id="section-7-5">A TLE chooses its epoch at random at each start and <span class="bcp14">MUST NOT</span> store it
 in non-volatile memory.  When a receiver sees a different epoch from a
 known sender, it <span class="bcp14">MUST</span> set the duplicate record for that sender to not
-valid before processing the frame, and signal PEER_RESTARTED.<a href="#section-7-4" class="pilcrow">¶</a></p>
-<p id="section-7-5">Without the epoch, a restarted sender whose new sequence numbers fall
+valid before processing the frame, and signal PEER_RESTARTED.<a href="#section-7-5" class="pilcrow">¶</a></p>
+<p id="section-7-6">Without the epoch, a restarted sender whose new sequence numbers fall
 in the previous window (about 0.05% of restarts) would lose up to 32
 frames as duplicates.  With it, this happens only if the epoch also
-matches (1/256 of those cases).<a href="#section-7-5" class="pilcrow">¶</a></p>
-<p id="section-7-6">Frames from before a restart are not given an epoch check of their
+matches (1/256 of those cases).<a href="#section-7-6" class="pilcrow">¶</a></p>
+<p id="section-7-7">Frames from before a restart are not given an epoch check of their
 own; ACK frames carry no epoch, and nothing is added for this, so that
 no octets or processing are spent on it.  Instead, a TLE <span class="bcp14">MUST NOT</span> send
 its first frame after a start earlier than T_BACKSTOP after the last
@@ -2677,7 +2780,7 @@ T_BACKSTOP for transmit status.  An old-epoch frame therefore cannot
 arrive after a new-epoch frame, and a late ACK from before the restart
 cannot match a new send.  Restarting a device normally takes longer
 than T_BACKSTOP; an implementation that can stop and start the TLE
-without restarting the device has to wait.<a href="#section-7-6" class="pilcrow">¶</a></p>
+without restarting the device has to wait.<a href="#section-7-7" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="timing">
@@ -2744,7 +2847,9 @@ duration ends.  A receiver <span class="bcp14">MUST</span> treat a larger value 
 duration, it <span class="bcp14">MUST</span> defer attempts to that peer until the duration ends,
 a Busy with 0 arrives, or a DATA frame arrives from that peer.
 Deferred time is not counted as attempts; lifetimes still apply.  The
-announcement is signalled as PEER_BUSY.<a href="#section-8.4-2" class="pilcrow">¶</a></p>
+announcement is signalled as PEER_BUSY.  To a peer that requires
+protection (<a href="#sec-policy" class="auto internal xref">Section 10.3</a>), Busy is sent individually addressed and
+protected, one frame per such peer.<a href="#section-8.4-2" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="transmit-refusal">
@@ -2777,7 +2882,9 @@ channel and the delay, repeated a number of times chosen by the upper
 layer (default 3) with the same sequence number, and moves itself
 after the delay.  A receiving TLE signals CH_MOVE_ANNOUNCED.  Whether
 to move is decided by the upper layer; by default the receiver moves
-after the delay, and the upper layer can disable this.<a href="#section-9.1-1" class="pilcrow">¶</a></p>
+after the delay, and the upper layer can disable this.  To a peer
+that requires protection (<a href="#sec-policy" class="auto internal xref">Section 10.3</a>), Channel move is sent
+individually addressed and protected, one frame per such peer.<a href="#section-9.1-1" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="channel-survey">
@@ -2791,89 +2898,487 @@ time, the fraction of time occupied by received frames.<a href="#section-9.2-1" 
 </div>
 </section>
 </div>
-<div id="abstract-service-interface">
+<div id="sec">
 <section id="section-10">
-      <h2 id="name-abstract-service-interface">
-<a href="#section-10" class="section-number selfRef">10. </a><a href="#name-abstract-service-interface" class="section-name selfRef">Abstract Service Interface</a>
+      <h2 id="name-authenticated-encryption-se">
+<a href="#section-10" class="section-number selfRef">10. </a><a href="#name-authenticated-encryption-se" class="section-name selfRef">Authenticated Encryption (SEC)</a>
       </h2>
-<p id="section-10-1">The service is described by abstract primitives.  How they are
-realised (calls, callbacks, queues) is implementation-specific.<a href="#section-10-1" class="pilcrow">¶</a></p>
-<span class="break"></span><dl class="dlParallel" id="section-10-2">
-        <dt id="section-10-2.1">DATA.request:</dt>
-        <dd style="margin-left: 1.5em" id="section-10-2.2">
-          <p id="section-10-2.2.1">destination, data, acknowledgement (yes/no), retry limit, lifetime,
+<p id="section-10-1">SEC protects the individually addressed frames between two TLEs that
+share a long-term key.  It is optional: a TLE <span class="bcp14">MAY</span> implement it, and
+the upper layer chooses per peer whether to use it (<a href="#sec-policy" class="auto internal xref">Section 10.3</a>).
+A TLE that implements SEC <span class="bcp14">MUST</span> implement suite 0x01.  Frames to and
+from peers that do not use SEC are unchanged.<a href="#section-10-1" class="pilcrow">¶</a></p>
+<p id="section-10-2">Protection costs time on every frame: on the microcontrollers this
+protocol targets, it adds a little under 100 microseconds per protected
+frame, sender and receiver together (<a href="#sec-notes" class="auto internal xref">Section 10.7</a>).  This is
+why SEC is not used by default: the default favours latency, and an
+upper layer that needs protection enables it.<a href="#section-10-2" class="pilcrow">¶</a></p>
+<p id="section-10-3">For a protected frame, SEC provides:<a href="#section-10-3" class="pilcrow">¶</a></p>
+<ul class="normal">
+<li class="normal" id="section-10-4.1">
+          <p id="section-10-4.1.1">confidentiality of the optional fields and the body;<a href="#section-10-4.1.1" class="pilcrow">¶</a></p>
+</li>
+        <li class="normal" id="section-10-4.2">
+          <p id="section-10-4.2.1">integrity and authentication of the ta-link header (all of it but
+the RT flag), the SEC field, the optional fields, and the body;<a href="#section-10-4.2.1" class="pilcrow">¶</a></p>
+</li>
+        <li class="normal" id="section-10-4.3">
+          <p id="section-10-4.3.1">binding to the two TLEs: keys are derived per session and
+direction from both MAC addresses (<a href="#sec-handshake" class="auto internal xref">Section 10.6</a>);<a href="#section-10-4.3.1" class="pilcrow">¶</a></p>
+</li>
+        <li class="normal" id="section-10-4.4">
+          <p id="section-10-4.4.1">replay protection within a session, and between sessions, because
+each session has new keys.<a href="#section-10-4.4.1" class="pilcrow">¶</a></p>
+</li>
+      </ul>
+<p id="section-10-5">SEC does not protect the 802.11 MAC header (the addresses are
+visible), the size and timing of frames, group addressed frames, or
+the SEC Init and SEC Resp messages.<a href="#section-10-5" class="pilcrow">¶</a></p>
+<div id="sec-suites">
+<section id="section-10.1">
+        <h3 id="name-suites">
+<a href="#section-10.1" class="section-number selfRef">10.1. </a><a href="#name-suites" class="section-name selfRef">Suites</a>
+        </h3>
+<span id="name-sec-suites"></span><table class="center" id="table-5">
+          <caption>
+<a href="#table-5" class="selfRef">Table 5</a>:
+<a href="#name-sec-suites" class="selfRef">SEC Suites</a>
+          </caption>
+<thead>
+            <tr>
+              <th class="text-left" rowspan="1" colspan="1">Suite</th>
+              <th class="text-left" rowspan="1" colspan="1">Algorithm</th>
+              <th class="text-left" rowspan="1" colspan="1">Tag</th>
+              <th class="text-left" rowspan="1" colspan="1">Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="text-left" rowspan="1" colspan="1">0x01</td>
+              <td class="text-left" rowspan="1" colspan="1">Ascon-AEAD128 <span>[<a href="#SP800-232" class="cite xref">SP800-232</a>]</span>
+</td>
+              <td class="text-left" rowspan="1" colspan="1">64 bits (8 octets)</td>
+              <td class="text-left" rowspan="1" colspan="1">Mandatory to implement with SEC</td>
+            </tr>
+            <tr>
+              <td class="text-left" rowspan="1" colspan="1">0x02</td>
+              <td class="text-left" rowspan="1" colspan="1">Ascon-AEAD128 <span>[<a href="#SP800-232" class="cite xref">SP800-232</a>]</span>
+</td>
+              <td class="text-left" rowspan="1" colspan="1">128 bits (16 octets)</td>
+              <td class="text-left" rowspan="1" colspan="1">Optional</td>
+            </tr>
+          </tbody>
+        </table>
+<p id="section-10.1-2">Other values are reserved.  The tag is the leftmost octets of the
+128-bit Ascon-AEAD128 tag, as <span>[<a href="#SP800-232" class="cite xref">SP800-232</a>]</span> allows (Section 4.2.1),
+and its length is fixed for the life of a session, as Section 4.4
+of <span>[<a href="#SP800-232" class="cite xref">SP800-232</a>]</span> requires.  Both suites use Ascon-CXOF128 <span>[<a href="#SP800-232" class="cite xref">SP800-232</a>]</span> to derive
+session keys.<a href="#section-10.1-2" class="pilcrow">¶</a></p>
+<p id="section-10.1-3">Suite 0x01 is chosen as the default because <span>[<a href="#SP800-232" class="cite xref">SP800-232</a>]</span> allows
+64-bit tags without special risk analysis, and it is 8 octets (about
+11 microseconds at 6 Mbit/s) shorter than suite 0x02.  Shorter tags
+are not offered: below 64 bits, <span>[<a href="#SP800-232" class="cite xref">SP800-232</a>]</span> limits a key to a
+single verification failure, so one forged frame would end a session.<a href="#section-10.1-3" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="sec-keys">
+<section id="section-10.2">
+        <h3 id="name-long-term-keys">
+<a href="#section-10.2" class="section-number selfRef">10.2. </a><a href="#name-long-term-keys" class="section-name selfRef">Long-Term Keys</a>
+        </h3>
+<p id="section-10.2-1">For each peer that uses SEC, the upper layer gives the TLE a long-term
+key K (16 octets), a Key ID (1 octet), and a suite.  How the two TLEs
+come to share K is out of scope; for example, the upper layer may
+agree on it by a key exchange at pairing time, or a user may enter
+it.  K <span class="bcp14">MUST</span> be generated with at least 128 bits of entropy
+<span>[<a href="#RFC4086" class="cite xref">RFC4086</a>]</span>, or by a key agreement of at least that strength.<a href="#section-10.2-1" class="pilcrow">¶</a></p>
+<p id="section-10.2-2">K <span class="bcp14">SHOULD</span> be pairwise, that is, known only to the two TLEs.  If the
+same K is given to more than two devices, any of them can impersonate
+any other to the rest, because the MAC addresses that bind a session
+to two TLEs are not secret.<a href="#section-10.2-2" class="pilcrow">¶</a></p>
+<p id="section-10.2-3">The Key ID lets the upper layer replace K: the responder of a
+handshake selects K by the sender's address and the Key ID.  The TLE
+does not store K in non-volatile memory; keeping it is the upper
+layer's task.<a href="#section-10.2-3" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="sec-policy">
+<section id="section-10.3">
+        <h3 id="name-policy">
+<a href="#section-10.3" class="section-number selfRef">10.3. </a><a href="#name-policy" class="section-name selfRef">Policy</a>
+        </h3>
+<p id="section-10.3-1">For each peer, the upper layer sets protection to "off" (the default)
+or "required".  When it is required:<a href="#section-10.3-1" class="pilcrow">¶</a></p>
+<ul class="normal">
+<li class="normal" id="section-10.3-2.1">
+            <p id="section-10.3-2.1.1">the TLE sets up a session with the peer (<a href="#sec-handshake" class="auto internal xref">Section 10.6</a>), and
+protects every individually addressed DATA, ACK, and CTRL frame to
+the peer, except SEC Init and SEC Resp;<a href="#section-10.3-2.1.1" class="pilcrow">¶</a></p>
+</li>
+          <li class="normal" id="section-10.3-2.2">
+            <p id="section-10.3-2.2.1">a DATA.request for the peer is refused ("no session") while no
+session is in effect; SEC_ESTABLISHED tells the upper layer when it
+can send;<a href="#section-10.3-2.2.1" class="pilcrow">¶</a></p>
+</li>
+          <li class="normal" id="section-10.3-2.3">
+            <p id="section-10.3-2.3.1">frames from the peer without SEC are discarded, except group
+addressed DATA (delivered, marked as not protected) and SEC Init and
+SEC Resp (<a href="#rx" class="auto internal xref">Section 5</a>, check 10);<a href="#section-10.3-2.3.1" class="pilcrow">¶</a></p>
+</li>
+          <li class="normal" id="section-10.3-2.4">
+            <p id="section-10.3-2.4.1">Busy and Channel move are sent to the peer individually addressed
+and protected (<a href="#busy" class="auto internal xref">Section 8.4</a>, <a href="#chmove" class="auto internal xref">Section 9.1</a>).<a href="#section-10.3-2.4.1" class="pilcrow">¶</a></p>
+</li>
+        </ul>
+<p id="section-10.3-3">Both TLEs have to require protection with the same K, Key ID, and
+suite; otherwise the handshake fails and SEC_FAILED is signalled.<a href="#section-10.3-3" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="sec-format">
+<section id="section-10.4">
+        <h3 id="name-frame-format-2">
+<a href="#section-10.4" class="section-number selfRef">10.4. </a><a href="#name-frame-format-2" class="section-name selfRef">Frame Format</a>
+        </h3>
+<span id="name-protected-frame-layout-leng"></span><figure id="figure-5">
+          <div class="alignLeft art-ascii-art art-text artwork" id="section-10.4-1.1">
+<pre>
++--------+----+----+---------+-----+-----------------+------+-----+
+| MAC    |Cat.| OI | ta-link | SEC | optional, body  | tag  | FCS |
+| hdr 24 | 1  | 3  |  hdr 8  |  3  |   (encrypted)   | 8/16 |  4  |
++--------+----+----+---------+-----+-----------------+------+-----+
+</pre>
+</div>
+<figcaption><a href="#figure-5" class="selfRef">Figure 5</a>:
+<a href="#name-protected-frame-layout-leng" class="selfRef">Protected Frame Layout (lengths in octets)</a>
+          </figcaption></figure>
+<span class="break"></span><dl class="dlParallel" id="section-10.4-2">
+          <dt id="section-10.4-2.1">SEC field:</dt>
+          <dd style="margin-left: 1.5em" id="section-10.4-2.2">
+            <p id="section-10.4-2.2.1">Session ID (1 octet), then Counter High (2 octets, little-endian).<a href="#section-10.4-2.2.1" class="pilcrow">¶</a></p>
+</dd>
+          <dd class="break"></dd>
+<dt id="section-10.4-2.3">Session ID:</dt>
+          <dd style="margin-left: 1.5em" id="section-10.4-2.4">
+            <p id="section-10.4-2.4.1">Chosen by the responder of the handshake; never 0, and different
+from the Session ID of the session it replaces.<a href="#section-10.4-2.4.1" class="pilcrow">¶</a></p>
+</dd>
+          <dd class="break"></dd>
+<dt id="section-10.4-2.5">Counter:</dt>
+          <dd style="margin-left: 1.5em" id="section-10.4-2.6">
+            <p id="section-10.4-2.6.1">A 32-bit value whose low 16 bits are the Sequence field of the
+header and whose high 16 bits are Counter High.  For DATA and CTRL
+frames, it is the sender's sequence number extended to 32 bits: the
+sender keeps a 32-bit counter and puts its low 16 bits in the
+Sequence field, so the rules for Sequence in <a href="#header" class="auto internal xref">Section 4.5</a> still hold.
+For ACK frames, it is a separate ACK counter, kept per session,
+that starts at 0 when the session takes effect and increases by one
+for each ACK frame; protected ACK frames carry its low 16 bits in
+the Sequence field instead of 0.<a href="#section-10.4-2.6.1" class="pilcrow">¶</a></p>
+</dd>
+        <dd class="break"></dd>
+</dl>
+<p id="section-10.4-3">The frame is protected with Ascon-AEAD128 as follows:<a href="#section-10.4-3" class="pilcrow">¶</a></p>
+<ul class="normal">
+<li class="normal" id="section-10.4-4.1">
+            <p id="section-10.4-4.1.1">Key: the key of the sending direction (<a href="#sec-handshake" class="auto internal xref">Section 10.6</a>).<a href="#section-10.4-4.1.1" class="pilcrow">¶</a></p>
+</li>
+          <li class="normal" id="section-10.4-4.2">
+            <p id="section-10.4-4.2.1">Nonce (16 octets): the ta-link header and the SEC field as sent
+(11 octets), with the RT bit cleared, followed by 5 zero octets.<a href="#section-10.4-4.2.1" class="pilcrow">¶</a></p>
+</li>
+          <li class="normal" id="section-10.4-4.3">
+            <p id="section-10.4-4.3.1">Associated data: empty.<a href="#section-10.4-4.3.1" class="pilcrow">¶</a></p>
+</li>
+          <li class="normal" id="section-10.4-4.4">
+            <p id="section-10.4-4.4.1">Plaintext: the optional fields and the body.  The ciphertext, which
+has the same length, takes their place, and the tag follows it.<a href="#section-10.4-4.4.1" class="pilcrow">¶</a></p>
+</li>
+        </ul>
+<p id="section-10.4-5">Because the header is part of the nonce, it is authenticated without
+associated data, which saves one permutation call per frame.  RT is
+excluded so that a retransmission can be sent without protecting it
+again.<a href="#section-10.4-5" class="pilcrow">¶</a></p>
+<p id="section-10.4-6">Nonces never repeat under one key: each direction of a session has its
+own key; within a session, the DATA and CTRL counter and the ACK
+counter each never repeat; and the Type field, which is part of the
+nonce, separates the two counters.  A sender <span class="bcp14">MUST</span> start a new session
+before its counter would return to a value that it has already used in
+the current session.<a href="#section-10.4-6" class="pilcrow">¶</a></p>
+<p id="section-10.4-7">A retransmission of a DATA frame and a repetition of a CTRL frame use
+the same counter and <span class="bcp14">MUST</span> be identical to the first transmission
+except for RT.  A sender <span class="bcp14">MUST NOT</span> protect different content with the
+same key and counter.  Protecting the same content again gives the same
+octets, so an implementation may either keep the protected frame or
+protect it again.<a href="#section-10.4-7" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="sec-rx">
+<section id="section-10.5">
+        <h3 id="name-receiving">
+<a href="#section-10.5" class="section-number selfRef">10.5. </a><a href="#name-receiving" class="section-name selfRef">Receiving</a>
+        </h3>
+<p id="section-10.5-1">For a frame with SEC set, the receiver:<a href="#section-10.5-1" class="pilcrow">¶</a></p>
+<ol start="1" type="1" class="normal type-1" id="section-10.5-2">
+<li id="section-10.5-2.1">
+            <p id="section-10.5-2.1.1">Finds the session with the sender (Address 2) whose Session ID
+equals the frame's: the current session, a pending session
+(<a href="#sec-handshake" class="auto internal xref">Section 10.6</a>), or the previous session, which is kept for
+receiving for PREV_HOLD after a new session takes effect.  If there is none, it discards the frame and
+counts it; if the peer requires protection and no handshake with
+it is in progress, it starts one (this recovers from a restart of
+the receiver).<a href="#section-10.5-2.1.1" class="pilcrow">¶</a></p>
+</li>
+          <li id="section-10.5-2.2">
+            <p id="section-10.5-2.2.1">Rebuilds the nonce, verifies the tag, and decrypts with the key of
+the receiving direction.  If verification fails, it discards the
+frame, counts an authentication failure for that key, and does
+nothing else; in particular it sends no T-ACK.  The tag comparison
+<span class="bcp14">SHOULD</span> take constant time.<a href="#section-10.5-2.2.1" class="pilcrow">¶</a></p>
+</li>
+          <li id="section-10.5-2.3">
+            <p id="section-10.5-2.3.1">Checks for replay: DATA and CTRL frames go through the duplicate
+record with the 32-bit counter (<a href="#dup" class="auto internal xref">Section 7</a>).  An ACK frame is
+discarded unless its counter is greater than that of every ACK
+frame accepted in the same session.<a href="#section-10.5-2.3.1" class="pilcrow">¶</a></p>
+</li>
+          <li id="section-10.5-2.4">
+            <p id="section-10.5-2.4.1">If the session is pending, makes it the current session.<a href="#section-10.5-2.4.1" class="pilcrow">¶</a></p>
+</li>
+          <li id="section-10.5-2.5">
+            <p id="section-10.5-2.5.1">Continues as in <a href="#rx" class="auto internal xref">Section 5</a> with the decrypted content.  An immediate
+T-ACK is sent as soon as the frame is verified; it is itself
+protected.<a href="#section-10.5-2.5.1" class="pilcrow">¶</a></p>
+</li>
+        </ol>
+<p id="section-10.5-3">When the authentication failures for one receiving key reach the limit
+of <span>[<a href="#SP800-232" class="cite xref">SP800-232</a>]</span> (Section 4.4; 2^32 for suite 0x01), the TLE
+stops using the session and starts a new one.<a href="#section-10.5-3" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="sec-handshake">
+<section id="section-10.6">
+        <h3 id="name-handshake">
+<a href="#section-10.6" class="section-number selfRef">10.6. </a><a href="#name-handshake" class="section-name selfRef">Handshake</a>
+        </h3>
+<p id="section-10.6-1">A session is set up by three CTRL messages: SEC Init from the
+initiator, SEC Resp from the responder, and SEC Fin from the
+initiator.  Init and Resp are individually addressed and not
+protected; Fin is protected with the new session.  No public-key
+operations are used; the cost is one Ascon-CXOF128 computation on
+each side.<a href="#section-10.6-1" class="pilcrow">¶</a></p>
+<p id="section-10.6-2">Keys are derived as:<a href="#section-10.6-2" class="pilcrow">¶</a></p>
+<div class="alignLeft art-text artwork" id="section-10.6-3">
+<pre>
+K_IR || K_RI || C = Ascon-CXOF128(X, L = 384, Z = "ta-link session")
+X = K || Suite || Key ID || Session ID || Network ID (2, LE)
+      || MAC_I (6) || MAC_R (6) || R_I (16) || R_R (16)
+</pre><a href="#section-10.6-3" class="pilcrow">¶</a>
+</div>
+<p id="section-10.6-4">where Z is the customization string (15 ASCII octets), MAC_I and
+MAC_R are the MAC addresses of the initiator and the responder in
+transmission order, R_I and R_R are the random values of SEC Init and
+SEC Resp, K_IR (16 octets) protects frames from the initiator to the
+responder, K_RI (16 octets) protects frames in the other direction,
+and C (16 octets) is the confirmation sent in SEC Resp.<a href="#section-10.6-4" class="pilcrow">¶</a></p>
+<p id="section-10.6-5">Initiator:<a href="#section-10.6-5" class="pilcrow">¶</a></p>
+<ol start="1" type="1" class="normal type-1" id="section-10.6-6">
+<li id="section-10.6-6.1">
+            <p id="section-10.6-6.1.1">Chooses a new random R_I and sends SEC Init (suite, Key ID, R_I).
+If no valid SEC Resp arrives within HS_WAIT, it sends the same
+SEC Init again (same sequence number and R_I), up to HS_TRIES
+transmissions in total; then it signals SEC_FAILED and stops.<a href="#section-10.6-6.1.1" class="pilcrow">¶</a></p>
+</li>
+          <li id="section-10.6-6.2">
+            <p id="section-10.6-6.2.1">On a SEC Resp with the same suite and Key ID, derives the keys and
+compares C with the confirmation received.  If they differ, it
+ignores the SEC Resp and counts it.<a href="#section-10.6-6.2.1" class="pilcrow">¶</a></p>
+</li>
+          <li id="section-10.6-6.3">
+            <p id="section-10.6-6.3.1">If they match, the new session takes effect for sending.  The
+previous session, if any, is kept for receiving only, for
+PREV_HOLD, with its own duplicate record.  The TLE sets the
+duplicate record for the peer to not valid,
+sends SEC Fin FIN_REP times (same sequence number) unless a frame
+of the new session arrives from the responder first, and signals
+SEC_ESTABLISHED.<a href="#section-10.6-6.3.1" class="pilcrow">¶</a></p>
+</li>
+        </ol>
+<p id="section-10.6-7">Responder:<a href="#section-10.6-7" class="pilcrow">¶</a></p>
+<ol start="1" type="1" class="normal type-1" id="section-10.6-8">
+<li id="section-10.6-8.1">
+            <p id="section-10.6-8.1.1">On a SEC Init with an unsupported suite, or from a sender for which
+it has no long-term key with that Key ID, it sends nothing and
+counts the event.<a href="#section-10.6-8.1.1" class="pilcrow">¶</a></p>
+</li>
+          <li id="section-10.6-8.2">
+            <p id="section-10.6-8.2.1">On a SEC Init with the same R_I as its pending session, it sends
+the same SEC Resp again.<a href="#section-10.6-8.2.1" class="pilcrow">¶</a></p>
+</li>
+          <li id="section-10.6-8.3">
+            <p id="section-10.6-8.3.1">Otherwise it chooses a new random R_R and a Session ID (not zero,
+and different from those of its current and previous sessions), derives the
+keys, keeps them as the pending session (replacing any earlier
+pending session), and sends SEC Resp (suite, Key ID, Session ID,
+R_R, C).  Its current session, if any, stays in use.<a href="#section-10.6-8.3.1" class="pilcrow">¶</a></p>
+</li>
+          <li id="section-10.6-8.4">
+            <p id="section-10.6-8.4.1">When a frame protected with the pending session is verified (SEC
+Fin or any other frame), the pending session becomes the current
+session, the session that was current is kept for receiving only,
+for PREV_HOLD, with its own duplicate record, the duplicate record
+for the peer is set to not valid, and SEC_ESTABLISHED is signalled.  A
+pending session that has not taken effect within HS_PENDING is
+discarded.<a href="#section-10.6-8.4.1" class="pilcrow">¶</a></p>
+</li>
+        </ol>
+<p id="section-10.6-9">The previous session is kept because frames sent before the change
+are retransmitted unchanged (<a href="#sec-format" class="auto internal xref">Section 10.4</a>): without it, a
+retransmission that arrives after the change could not be verified,
+and the frame would be lost.<a href="#section-10.6-9" class="pilcrow">¶</a></p>
+<p id="section-10.6-10">Anyone can send a SEC Init, so a SEC Init <span class="bcp14">MUST NOT</span> change any state
+other than the pending session.  For SEC Init and SEC Resp from a peer
+that requires protection, the receiver does not process the Epoch
+field or duplicate detection; restarts are detected from protected
+frames.<a href="#section-10.6-10" class="pilcrow">¶</a></p>
+<p id="section-10.6-11">If a TLE that is waiting for a SEC Resp receives a SEC Init from the
+same peer, the TLE whose MAC address is lower (as a 48-bit number in
+transmission order) remains the initiator and ignores the other SEC
+Init; the other abandons its own SEC Init and responds.<a href="#section-10.6-11" class="pilcrow">¶</a></p>
+<p id="section-10.6-12">A TLE starts a handshake when protection is set to required for a
+peer and no session is in effect, when it receives a protected frame
+from that peer for which it has no session (<a href="#sec-rx" class="auto internal xref">Section 10.5</a>), before its
+counter is exhausted or the failure limit is reached, and when the
+upper layer requests it.  It does not start another handshake with
+the same peer within HS_WAIT of the previous one.<a href="#section-10.6-12" class="pilcrow">¶</a></p>
+<p id="section-10.6-13">Session state <span class="bcp14">MUST NOT</span> be stored in non-volatile memory.  After a
+start, a TLE has no session, and sessions are set up again.  Because
+every session has new keys, frames recorded in an earlier session are
+not accepted, and counters and nonces from before a restart cannot
+collide with new ones.<a href="#section-10.6-13" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="sec-notes">
+<section id="section-10.7">
+        <h3 id="name-implementation-notes">
+<a href="#section-10.7" class="section-number selfRef">10.7. </a><a href="#name-implementation-notes" class="section-name selfRef">Implementation Notes</a>
+        </h3>
+<p id="section-10.7-1">This section is not normative.<a href="#section-10.7-1" class="pilcrow">¶</a></p>
+<ul class="normal">
+<li class="normal" id="section-10.7-2.1">
+            <p id="section-10.7-2.1.1">The nonce of the next frame to a peer is usually known in advance
+(the next counter value, and usually the same header).  The
+initialization of Ascon-AEAD128, which depends only on the key and
+the nonce, can therefore be computed while the processor is idle,
+leaving only the processing of the data and the finalization at
+the time of sending or receiving.<a href="#section-10.7-2.1.1" class="pilcrow">¶</a></p>
+</li>
+          <li class="normal" id="section-10.7-2.2">
+            <p id="section-10.7-2.2.1">On processors that run code from external flash memory through a
+cache, placing the Ascon permutation and the frame processing in
+internal memory avoids cache misses, which were measured to cost
+more than the cryptography itself.<a href="#section-10.7-2.2.1" class="pilcrow">¶</a></p>
+</li>
+          <li class="normal" id="section-10.7-2.3">
+            <p id="section-10.7-2.3.1">With both measures, on an ESP32-C6 (160 MHz), protecting 15 octets
+took about 18 microseconds and verifying them about 19
+microseconds; the one-way latency of a 16-octet DATA frame increased
+from 314 to 403 microseconds.  Measurements with an upper layer are
+in <a href="#impl-status" class="auto internal xref">Section 14</a>.<a href="#section-10.7-2.3.1" class="pilcrow">¶</a></p>
+</li>
+        </ul>
+</section>
+</div>
+</section>
+</div>
+<div id="abstract-service-interface">
+<section id="section-11">
+      <h2 id="name-abstract-service-interface">
+<a href="#section-11" class="section-number selfRef">11. </a><a href="#name-abstract-service-interface" class="section-name selfRef">Abstract Service Interface</a>
+      </h2>
+<p id="section-11-1">The service is described by abstract primitives.  How they are
+realised (calls, callbacks, queues) is implementation-specific.<a href="#section-11-1" class="pilcrow">¶</a></p>
+<span class="break"></span><dl class="dlParallel" id="section-11-2">
+        <dt id="section-11-2.1">DATA.request:</dt>
+        <dd style="margin-left: 1.5em" id="section-11-2.2">
+          <p id="section-11-2.2.1">destination, data, acknowledgement (yes/no), retry limit, lifetime,
 tag, timestamp (yes/no).  Returns accepted, or refused (invalid
-argument, too long, full, lower layer refused).<a href="#section-10-2.2.1" class="pilcrow">¶</a></p>
+argument, too long, full, lower layer refused, no session).<a href="#section-11-2.2.1" class="pilcrow">¶</a></p>
 </dd>
         <dd class="break"></dd>
-<dt id="section-10-2.3">DATA.confirm:</dt>
-        <dd style="margin-left: 1.5em" id="section-10-2.4">
-          <p id="section-10-2.4.1">tag, result (<a href="#results" class="auto internal xref">Section 6.5</a>), attempts, request time, result time.
-Issued exactly once per accepted request.<a href="#section-10-2.4.1" class="pilcrow">¶</a></p>
+<dt id="section-11-2.3">DATA.confirm:</dt>
+        <dd style="margin-left: 1.5em" id="section-11-2.4">
+          <p id="section-11-2.4.1">tag, result (<a href="#results" class="auto internal xref">Section 6.5</a>), attempts, request time, result time.
+Issued exactly once per accepted request.<a href="#section-11-2.4.1" class="pilcrow">¶</a></p>
 </dd>
         <dd class="break"></dd>
-<dt id="section-10-2.5">DATA.indication:</dt>
-        <dd style="margin-left: 1.5em" id="section-10-2.6">
-          <p id="section-10-2.6.1">source, group addressed (yes/no), data, sequence number, RSSI,
-receive time, timestamp (if present).<a href="#section-10-2.6.1" class="pilcrow">¶</a></p>
+<dt id="section-11-2.5">DATA.indication:</dt>
+        <dd style="margin-left: 1.5em" id="section-11-2.6">
+          <p id="section-11-2.6.1">source, group addressed (yes/no), data, sequence number, RSSI,
+receive time, timestamp (if present), protected (yes/no).<a href="#section-11-2.6.1" class="pilcrow">¶</a></p>
 </dd>
         <dd class="break"></dd>
-<dt id="section-10-2.7">EVENT.indication:</dt>
-        <dd style="margin-left: 1.5em" id="section-10-2.8">
-          <p id="section-10-2.8.1">event, peer (if any), value.  Events: CH_MOVE_ANNOUNCED, CH_CHANGED,
+<dt id="section-11-2.7">EVENT.indication:</dt>
+        <dd style="margin-left: 1.5em" id="section-11-2.8">
+          <p id="section-11-2.8.1">event, peer (if any), value.  Events: CH_MOVE_ANNOUNCED, CH_CHANGED,
 STALL_SUSPECTED (the lower layer has not completed a transmission
 for a configured time), TX_REFUSED, CLOCK_BACK, PEER_UNRESPONSIVE,
-PEER_RESPONSIVE, PEER_RESTARTED, PEER_BUSY.<a href="#section-10-2.8.1" class="pilcrow">¶</a></p>
+PEER_RESPONSIVE, PEER_RESTARTED, PEER_BUSY, SEC_ESTABLISHED,
+SEC_FAILED.<a href="#section-11-2.8.1" class="pilcrow">¶</a></p>
 </dd>
         <dd class="break"></dd>
-<dt id="section-10-2.9">Control:</dt>
-        <dd style="margin-left: 1.5em" id="section-10-2.10">
-          <p id="section-10-2.10.1">START, STOP (releases the radio), PEER add/remove with per-peer
-options, CHANNEL set/move/survey, BUSY announce.<a href="#section-10-2.10.1" class="pilcrow">¶</a></p>
+<dt id="section-11-2.9">Control:</dt>
+        <dd style="margin-left: 1.5em" id="section-11-2.10">
+          <p id="section-11-2.10.1">START, STOP (releases the radio), PEER add/remove with per-peer
+options (including protection, suite, Key ID, and long-term key),
+CHANNEL set/move/survey, BUSY announce, SEC new session.<a href="#section-11-2.10.1" class="pilcrow">¶</a></p>
 </dd>
         <dd class="break"></dd>
-<dt id="section-10-2.11">Information:</dt>
-        <dd style="margin-left: 1.5em" id="section-10-2.12">
-          <p id="section-10-2.12.1">LIMITS (maximum data length, W, maximum peers), STATS (entity and
+<dt id="section-11-2.11">Information:</dt>
+        <dd style="margin-left: 1.5em" id="section-11-2.12">
+          <p id="section-11-2.12.1">LIMITS (maximum data length, with and without protection, W,
+maximum peers), STATS (entity and
 per-peer statistics, per-peer state, reset of "since connection"
-counters), EVENTLOG.<a href="#section-10-2.12.1" class="pilcrow">¶</a></p>
+counters), EVENTLOG.<a href="#section-11-2.12.1" class="pilcrow">¶</a></p>
 </dd>
       <dd class="break"></dd>
 </dl>
-<p id="section-10-3">Table sizes are fixed when the implementation is built; a TLE <span class="bcp14">SHOULD NOT</span> allocate memory dynamically during operation.<a href="#section-10-3" class="pilcrow">¶</a></p>
+<p id="section-11-3">Table sizes are fixed when the implementation is built; a TLE <span class="bcp14">SHOULD NOT</span> allocate memory dynamically during operation.<a href="#section-11-3" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="mib">
-<section id="section-11">
+<section id="section-12">
       <h2 id="name-management-information">
-<a href="#section-11" class="section-number selfRef">11. </a><a href="#name-management-information" class="section-name selfRef">Management Information</a>
+<a href="#section-12" class="section-number selfRef">12. </a><a href="#name-management-information" class="section-name selfRef">Management Information</a>
       </h2>
-<p id="section-11-1">A TLE <span class="bcp14">SHOULD</span> keep, per peer, counters "since start" and "since
+<p id="section-12-1">A TLE <span class="bcp14">SHOULD</span> keep, per peer, counters "since start" and "since
 connection" (reset when the peer is added again, restarts, or on
 request): acknowledged sends started, delivered on the first attempt,
 delivered, NO_ACK, EXPIRED, TX_FAIL; the distribution of the attempt
 on which the T-ACK arrived; in link-assisted mode, L-ACK successes not
 confirmed by a T-ACK and late losses; DATA frames received,
 duplicates, and RSSI minimum, mean, and maximum; the number and last
-time of PEER_UNRESPONSIVE; and the number of restarts detected.  It
+time of PEER_UNRESPONSIVE; the number of restarts detected; and, with
+SEC, handshakes started, completed, and failed, authentication
+failures, protected frames discarded for lack of a session, and frames
+discarded because they were not protected.  It
 <span class="bcp14">SHOULD</span> also keep, for the entity, the number of frames discarded
 because of a different wire version, and the number of sends ended by
 the window rule of <a href="#dup" class="auto internal xref">Section 7</a>.
 Retransmission hides degradation (the delivery ratio stays at 100%
-while the first-attempt ratio falls); these counters make it visible.<a href="#section-11-1" class="pilcrow">¶</a></p>
-<p id="section-11-2">A TLE <span class="bcp14">SHOULD</span> keep the most recent events (time, event, peer, value) in
+while the first-attempt ratio falls); these counters make it visible.<a href="#section-12-1" class="pilcrow">¶</a></p>
+<p id="section-12-2">A TLE <span class="bcp14">SHOULD</span> keep the most recent events (time, event, peer, value) in
 a fixed-size ring, so that the upper layer can read the state of
-devices without a wired console.<a href="#section-11-2" class="pilcrow">¶</a></p>
+devices without a wired console.<a href="#section-12-2" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="protocol-constants">
-<section id="section-12">
+<section id="section-13">
       <h2 id="name-protocol-constants">
-<a href="#section-12" class="section-number selfRef">12. </a><a href="#name-protocol-constants" class="section-name selfRef">Protocol Constants</a>
+<a href="#section-13" class="section-number selfRef">13. </a><a href="#name-protocol-constants" class="section-name selfRef">Protocol Constants</a>
       </h2>
-<span id="name-constants-and-defaults"></span><table class="center" id="table-5">
+<span id="name-constants-and-defaults"></span><table class="center" id="table-6">
         <caption>
-<a href="#table-5" class="selfRef">Table 5</a>:
+<a href="#table-6" class="selfRef">Table 6</a>:
 <a href="#name-constants-and-defaults" class="selfRef">Constants and Defaults</a>
         </caption>
 <thead>
@@ -2960,6 +3465,38 @@ devices without a wired console.<a href="#section-11-2" class="pilcrow">¶</a></
             <td class="text-left" rowspan="1" colspan="1">3</td>
           </tr>
           <tr>
+            <td class="text-left" rowspan="1" colspan="1">SEC suite, mandatory to implement</td>
+            <td class="text-left" rowspan="1" colspan="1">0x01 (Ascon-AEAD128, 8-octet tag)</td>
+          </tr>
+          <tr>
+            <td class="text-left" rowspan="1" colspan="1">SEC field</td>
+            <td class="text-left" rowspan="1" colspan="1">3 octets</td>
+          </tr>
+          <tr>
+            <td class="text-left" rowspan="1" colspan="1">HS_WAIT</td>
+            <td class="text-left" rowspan="1" colspan="1">10 ms</td>
+          </tr>
+          <tr>
+            <td class="text-left" rowspan="1" colspan="1">HS_TRIES</td>
+            <td class="text-left" rowspan="1" colspan="1">4</td>
+          </tr>
+          <tr>
+            <td class="text-left" rowspan="1" colspan="1">FIN_REP</td>
+            <td class="text-left" rowspan="1" colspan="1">2</td>
+          </tr>
+          <tr>
+            <td class="text-left" rowspan="1" colspan="1">HS_PENDING</td>
+            <td class="text-left" rowspan="1" colspan="1">1 s</td>
+          </tr>
+          <tr>
+            <td class="text-left" rowspan="1" colspan="1">PREV_HOLD</td>
+            <td class="text-left" rowspan="1" colspan="1">1 s</td>
+          </tr>
+          <tr>
+            <td class="text-left" rowspan="1" colspan="1">Key derivation customization string</td>
+            <td class="text-left" rowspan="1" colspan="1">"ta-link session"</td>
+          </tr>
+          <tr>
             <td class="text-left" rowspan="1" colspan="1">Transmit refusal time default</td>
             <td class="text-left" rowspan="1" colspan="1">1 s</td>
           </tr>
@@ -2968,27 +3505,75 @@ devices without a wired console.<a href="#section-11-2" class="pilcrow">¶</a></
 </section>
 </div>
 <div id="impl-status">
-<section id="section-13">
+<section id="section-14">
       <h2 id="name-implementation-status">
-<a href="#section-13" class="section-number selfRef">13. </a><a href="#name-implementation-status" class="section-name selfRef">Implementation Status</a>
+<a href="#section-14" class="section-number selfRef">14. </a><a href="#name-implementation-status" class="section-name selfRef">Implementation Status</a>
       </h2>
-<p id="section-13-1">This section is to be removed before publishing as an RFC.<a href="#section-13-1" class="pilcrow">¶</a></p>
-<p id="section-13-2">This section records the status of known implementations of the
+<p id="section-14-1">This section is to be removed before publishing as an RFC.<a href="#section-14-1" class="pilcrow">¶</a></p>
+<p id="section-14-2">This section records the status of known implementations of the
 protocol defined by this specification at the time of posting, as
-described in <span>[<a href="#RFC7942" class="cite xref">RFC7942</a>]</span>.<a href="#section-13-2" class="pilcrow">¶</a></p>
-<span class="break"></span><dl class="dlParallel" id="section-13-3">
-        <dt id="section-13-3.1">Reference implementation:</dt>
-        <dd style="margin-left: 1.5em" id="section-13-3.2">
-          <p id="section-13-3.2.1">A C99 core with no operating system dependency, and a hardware
-abstraction layer for ESP32-C6 and ESP32-S3 (ESP-IDF 5.5.4; Arduino
-esp32 core 3.3.8).  The ESP32 layer uses non-public Wi-Fi driver
-functions for reception and is therefore pinned to that ESP-IDF
-version and those chips; this does not affect the protocol.<a href="#section-13-3.2.1" class="pilcrow">¶</a></p>
+described in <span>[<a href="#RFC7942" class="cite xref">RFC7942</a>]</span>.<a href="#section-14-2" class="pilcrow">¶</a></p>
+<span class="break"></span><dl class="dlParallel" id="section-14-3">
+        <dt id="section-14-3.1">Reference implementation:</dt>
+        <dd style="margin-left: 1.5em" id="section-14-3.2">
+          <p id="section-14-3.2.1">A C99 core with no operating system dependency, with two hardware
+abstraction layers.  The ESP32 layer supports ESP32-C6 and ESP32-S3
+(ESP-IDF 5.5.4; Arduino esp32 core 3.3.8); it uses non-public Wi-Fi
+driver functions for reception and is therefore pinned to that
+ESP-IDF version and those chips; this does not affect the protocol.
+The Linux layer uses a USB Wi-Fi adapter in monitor mode with frame
+injection (mac80211).<a href="#section-14-3.2.1" class="pilcrow">¶</a></p>
 </dd>
         <dd class="break"></dd>
-<dt id="section-13-3.3">Upper layer:</dt>
-        <dd style="margin-left: 1.5em" id="section-13-3.4">
-          <p id="section-13-3.4.1">A MIDI link protocol <span>[<a href="#MIMUZ-LINK" class="cite xref">MIMUZ-LINK</a>]</span> runs on the reference
+<dt id="section-14-3.3">Linux:</dt>
+        <dd style="margin-left: 1.5em" id="section-14-3.4">
+          <p id="section-14-3.4.1">Tested on a Raspberry Pi 4 (Linux 6.12).  The link-layer
+acknowledgement required by <a href="#lower" class="auto internal xref">Section 3</a> was returned in plain monitor
+mode only by MediaTek MT7612U and MT7610U adapters; MT7921AU needed
+the interface in AP mode, and RTL8812AU (rtw88) in IBSS mode, before
+the hardware acknowledged frames to its address.  RTL8188CUS
+delayed reception by about 11 ms and missed group addressed frames,
+and the built-in BCM43455 could not inject frames; both are
+unusable.  The tested adapters do not report the transmit status,
+so only the immediate mode is used.  With MT7612U, a client of
+<span>[<a href="#MIMUZ-LINK" class="cite xref">MIMUZ-LINK</a>]</span> on Linux connected to an unchanged ESP32-S3 bridge
+with an application-level ping round trip of 0.98 ms (median),
+against 0.80 ms for an ESP32-C6 client, and a bridge on Linux
+served three ESP32-C6 clients.  Findings: the adapter answers more
+slowly than an ESP32, so T_ack was set to 2 ms; its own link-layer
+retries to a peer with a weak signal filled the driver queue and
+delayed every frame by about 1 s, so the Linux layer requests no
+link-layer acknowledgement for its own frames by default and relies
+on the transport's retransmissions; and changing the channel took
+0.9 to 1.8 s.<a href="#section-14-3.4.1" class="pilcrow">¶</a></p>
+</dd>
+        <dd class="break"></dd>
+<dt id="section-14-3.5">SEC:</dt>
+        <dd style="margin-left: 1.5em" id="section-14-3.6">
+          <p id="section-14-3.6.1">Implemented in the core (both suites, the handshake, rekeying, and
+replay protection).  Unit tests between two instances reproduce the
+protected frames of <a href="#examples" class="auto internal xref">Appendix A</a> octet for octet.  Between Linux
+(MT7612U) and an ESP32-C6 (2026-12-23, ch 13, 6 Mbit/s), in two
+alternating rounds of 1,000 echo exchanges per direction and
+configuration, every reply arrived and no authentication failure
+occurred; with SEC (suite 0x01), the median application round trip
+rose by 0.12 to 0.16 ms (1.30 to 1.42 ms from Linux, 1.31 to 1.33
+against 1.45 to 1.49 ms from the ESP32).  Suite 0x02, a wrong key
+(the handshake fails and nothing is sent), and three rekeyings
+during traffic were also tested.  The rekeying test showed that
+retransmissions of frames sent before a rekeying were lost; the
+previous session is now kept for PREV_HOLD (<a href="#sec-handshake" class="auto internal xref">Section 10.6</a>).  An
+earlier prototype with a fixed key and no handshake, inside the
+ESP32 adaptation of <span>[<a href="#MIMUZ-LINK" class="cite xref">MIMUZ-LINK</a>]</span>, raised the median radio round
+trip between an ESP32-S3 and an ESP32-C6 from 810 to 970
+microseconds (ESP-NOW with hardware CCMP: 810 to 830); protecting a
+frame took 19.5 microseconds and verifying it 20.0 microseconds on
+the ESP32-S3.<a href="#section-14-3.6.1" class="pilcrow">¶</a></p>
+</dd>
+        <dd class="break"></dd>
+<dt id="section-14-3.7">Upper layer:</dt>
+        <dd style="margin-left: 1.5em" id="section-14-3.8">
+          <p id="section-14-3.8.1">A MIDI link protocol <span>[<a href="#MIMUZ-LINK" class="cite xref">MIMUZ-LINK</a>]</span> runs on the reference
 implementation as an alternative to <span>[<a href="#ESPNOW" class="cite xref">ESPNOW</a>]</span>.  In four
 alternating runs within 15 minutes (one channel, one bridge and
 three nearby clients, application-level ping round trip;
@@ -2997,110 +3582,221 @@ windows), the mean of the window medians was 1.578 to 1.579 ms
 against 1.593 to 1.595 ms for ESP-NOW, and of the 95th percentiles
 2.06 to 2.12 ms against 2.19 to 2.30 ms, with no lost pings in
 either.  These are measurements of one setup, not a general
-comparison.<a href="#section-13-3.4.1" class="pilcrow">¶</a></p>
+comparison.<a href="#section-14-3.8.1" class="pilcrow">¶</a></p>
 </dd>
         <dd class="break"></dd>
-<dt id="section-13-3.5">Conformance:</dt>
-        <dd style="margin-left: 1.5em" id="section-13-3.6">
-          <p id="section-13-3.6.1">The reference implementation sends and accepts Version 0x04 only,
-discards frames with SEC set, applies the reception checks of
-<a href="#rx" class="auto internal xref">Section 5</a>, and always uses the 0.1.4 addressing (Address 1 =
-destination; Address 3 = sender or broadcast).<a href="#section-13-3.6.1" class="pilcrow">¶</a></p>
+<dt id="section-14-3.9">Conformance:</dt>
+        <dd style="margin-left: 1.5em" id="section-14-3.10">
+          <p id="section-14-3.10.1">The reference implementation sends and accepts Version 0x04 only,
+implements SEC with suites 0x01 and 0x02, applies the reception
+checks of <a href="#rx" class="auto internal xref">Section 5</a>, and always uses the 0.1.4 addressing (Address 1 =
+destination; Address 3 = sender or broadcast).<a href="#section-14-3.10.1" class="pilcrow">¶</a></p>
 </dd>
         <dd class="break"></dd>
-<dt id="section-13-3.7">Maturity:</dt>
-        <dd style="margin-left: 1.5em" id="section-13-3.8">
-          <p id="section-13-3.8.1">Experimental; one implementation; no interoperability testing yet.<a href="#section-13-3.8.1" class="pilcrow">¶</a></p>
+<dt id="section-14-3.11">Maturity:</dt>
+        <dd style="margin-left: 1.5em" id="section-14-3.12">
+          <p id="section-14-3.12.1">Experimental.  One implementation of the core on two platforms; the
+tests between them cover different chips, drivers, and processors,
+but not independently written code.<a href="#section-14-3.12.1" class="pilcrow">¶</a></p>
 </dd>
       <dd class="break"></dd>
 </dl>
 </section>
 </div>
 <div id="security">
-<section id="section-14">
+<section id="section-15">
       <h2 id="name-security-considerations">
-<a href="#section-14" class="section-number selfRef">14. </a><a href="#name-security-considerations" class="section-name selfRef">Security Considerations</a>
+<a href="#section-15" class="section-number selfRef">15. </a><a href="#name-security-considerations" class="section-name selfRef">Security Considerations</a>
       </h2>
-<p id="section-14-1">This version has no authentication, integrity protection, or
-confidentiality.  Any station in radio range can read all traffic and
-can transmit frames that receivers accept.  In particular:<a href="#section-14-1" class="pilcrow">¶</a></p>
+<p id="section-15-1">Frames without SEC have no authentication, integrity protection, or
+confidentiality.  Any station in radio range can read them and can
+transmit frames that receivers accept.  In particular:<a href="#section-15-1" class="pilcrow">¶</a></p>
 <ul class="normal">
-<li class="normal" id="section-14-2.1">
-          <p id="section-14-2.1.1">Injection: forged DATA frames are delivered to the upper layer.  For
-a MIDI application this means an attacker can play or stop notes.<a href="#section-14-2.1.1" class="pilcrow">¶</a></p>
+<li class="normal" id="section-15-2.1">
+          <p id="section-15-2.1.1">Injection: forged DATA frames are delivered to the upper layer.  For
+a MIDI application this means an attacker can play or stop notes.<a href="#section-15-2.1.1" class="pilcrow">¶</a></p>
 </li>
-        <li class="normal" id="section-14-2.2">
-          <p id="section-14-2.2.1">Forged T-ACKs: a forged ACK makes the sender report DELIVERED for
-data that was not received, hiding loss.<a href="#section-14-2.2.1" class="pilcrow">¶</a></p>
+        <li class="normal" id="section-15-2.2">
+          <p id="section-15-2.2.1">Forged T-ACKs: a forged ACK makes the sender report DELIVERED for
+data that was not received, hiding loss.<a href="#section-15-2.2.1" class="pilcrow">¶</a></p>
 </li>
-        <li class="normal" id="section-14-2.3">
-          <p id="section-14-2.3.1">Forged control: a forged Channel move can move receivers that follow
+        <li class="normal" id="section-15-2.3">
+          <p id="section-15-2.3.1">Forged control: a forged Channel move can move receivers that follow
 it automatically to another channel; a forged Busy can make senders
 defer traffic to a peer for up to 1 second per frame (BUSY_MAX).
 CTRL frames are not accepted across Network IDs.  Both are
 denial-of-service vectors.  Upper layers <span class="bcp14">SHOULD</span> disable automatic
-channel following where this matters.<a href="#section-14-2.3.1" class="pilcrow">¶</a></p>
+channel following where this matters.<a href="#section-15-2.3.1" class="pilcrow">¶</a></p>
 </li>
-        <li class="normal" id="section-14-2.4">
-          <p id="section-14-2.4.1">Forged epoch: a frame with a sender's address and a new epoch resets
-that sender's duplicate record.<a href="#section-14-2.4.1" class="pilcrow">¶</a></p>
+        <li class="normal" id="section-15-2.4">
+          <p id="section-15-2.4.1">Forged epoch: a frame with a sender's address and a new epoch resets
+that sender's duplicate record.<a href="#section-15-2.4.1" class="pilcrow">¶</a></p>
 </li>
-        <li class="normal" id="section-14-2.5">
-          <p id="section-14-2.5.1">Replay: recorded DATA frames are accepted again once they fall out of
-the duplicate window or after an epoch change.<a href="#section-14-2.5.1" class="pilcrow">¶</a></p>
-</li>
-        <li class="normal" id="section-14-2.6">
-          <p id="section-14-2.6.1">Jamming and congestion of the shared 2.4 GHz band cannot be
-prevented by any protocol at this layer.<a href="#section-14-2.6.1" class="pilcrow">¶</a></p>
+        <li class="normal" id="section-15-2.5">
+          <p id="section-15-2.5.1">Replay: recorded DATA frames are accepted again once they fall out of
+the duplicate window or after an epoch change.<a href="#section-15-2.5.1" class="pilcrow">¶</a></p>
 </li>
       </ul>
-<p id="section-14-3">ta-link deliberately defines no security mechanism, and none is
-planned.  Per-frame authentication would add octets and processing to
-every frame and key management to every device, which works against
-the purpose of a minimal low-latency transport.  The SEC flag remains
-reserved only so that a frame carrying an unknown extension is
-discarded.<a href="#section-14-3" class="pilcrow">¶</a></p>
-<p id="section-14-4">Applicability: ta-link is intended for uses where these risks are
-acceptable, for example musical performance data.  It <span class="bcp14">MUST NOT</span> be
-used where loss, disclosure, or forgery of the data can cause harm to
-people or property, for example safety-related control, access
-control, payment, or personal data.  An upper layer that needs
-protection has to provide it end to end itself, and accepts the
-resulting cost.<a href="#section-14-4" class="pilcrow">¶</a></p>
-<p id="section-14-5">Privacy: devices use their fixed MAC addresses, which allows tracking.
-Implementations <span class="bcp14">MAY</span> use locally administered addresses <span>[<a href="#IEEE802c" class="cite xref">IEEE802c</a>]</span>.<a href="#section-14-5" class="pilcrow">¶</a></p>
+<p id="section-15-3">SEC (<a href="#sec" class="auto internal xref">Section 10</a>) prevents these attacks for the individually addressed
+frames between two TLEs that require it: their data cannot be read,
+and forged, modified, or replayed frames, including T-ACKs, Busy,
+Channel move, and epoch changes, are discarded.  The following remain:<a href="#section-15-3" class="pilcrow">¶</a></p>
+<ul class="normal">
+<li class="normal" id="section-15-4.1">
+          <p id="section-15-4.1.1">Unprotected frames: group addressed frames (including discovery with
+Network ID 0xFFFF), SEC Init, and SEC Resp are not protected.
+Group addressed DATA from a peer that requires protection is
+delivered marked as not protected, and the upper layer <span class="bcp14">MUST NOT</span>
+treat it as coming from that peer.<a href="#section-15-4.1.1" class="pilcrow">¶</a></p>
+</li>
+        <li class="normal" id="section-15-4.2">
+          <p id="section-15-4.2.1">Link-layer acknowledgements: the 802.11 Ack is not authenticated.
+With early result (<a href="#la-result" class="auto internal xref">Section 6.4.3</a>), a forged or misdirected L-ACK
+makes the sender report DELIVERED before the protected T-ACK; the
+send is still completed by the T-ACK or counted as a late loss.  An
+upper layer that needs authenticated delivery results disables
+early result.<a href="#section-15-4.2.1" class="pilcrow">¶</a></p>
+</li>
+        <li class="normal" id="section-15-4.3">
+          <p id="section-15-4.3.1">Denial of service: jamming and congestion of the shared 2.4 GHz band
+cannot be prevented by any protocol at this layer.  Forged protected
+frames cost the receiver one verification each and count towards
+the failure limit of the key.  Forged SEC Init messages cost the
+responder one key derivation each and can replace a pending
+session, delaying a handshake in progress, but they do not affect
+the current session.  Implementations <span class="bcp14">MAY</span> limit the rate at which
+they answer SEC Init.<a href="#section-15-4.3.1" class="pilcrow">¶</a></p>
+</li>
+        <li class="normal" id="section-15-4.4">
+          <p id="section-15-4.4.1">Traffic analysis: addresses, Network ID, frame sizes and timing, and
+the Key ID in SEC Init and SEC Resp remain visible.<a href="#section-15-4.4.1" class="pilcrow">¶</a></p>
+</li>
+        <li class="normal" id="section-15-4.5">
+          <p id="section-15-4.5.1">Long-term keys: the protection is no better than the handling of the
+long-term key by the upper layer.  A key shared by more than two
+devices lets any of them impersonate the others (<a href="#sec-keys" class="auto internal xref">Section 10.2</a>).
+Session keys are derived from the long-term key and values sent in
+the clear, so a disclosed long-term key exposes all recorded
+sessions (there is no forward secrecy).  An upper layer that needs
+forward secrecy replaces the long-term key by a new key agreement.<a href="#section-15-4.5.1" class="pilcrow">¶</a></p>
+</li>
+        <li class="normal" id="section-15-4.6">
+          <p id="section-15-4.6.1">Random numbers: nonces are unique because every session has new
+keys, which depend on the random values of both TLEs.  A TLE with a
+weak random number generator weakens this guarantee; requirement 8
+of <a href="#lower" class="auto internal xref">Section 3</a> applies.<a href="#section-15-4.6.1" class="pilcrow">¶</a></p>
+</li>
+        <li class="normal" id="section-15-4.7">
+          <p id="section-15-4.7.1">Tag length: with suite 0x01, a forged frame is accepted with
+probability 2^-64 per attempt, and a key is retired after 2^32
+authentication failures (<a href="#sec-rx" class="auto internal xref">Section 10.5</a>).<a href="#section-15-4.7.1" class="pilcrow">¶</a></p>
+</li>
+      </ul>
+<p id="section-15-5">Protection is optional, and off by default, so that ta-link can
+achieve the lowest latency on constrained devices such as
+microcontrollers.  On such hardware, encrypting and authenticating
+every frame in software adds octets and processing time to every
+frame, which directly increases the round-trip time.  An upper layer
+chooses per peer which matters more.<a href="#section-15-5" class="pilcrow">¶</a></p>
+<p id="section-15-6">Applicability: ta-link <span class="bcp14">MUST NOT</span> be used, with or without SEC, where
+loss or delay of data can cause harm to people or property, for
+example safety-related control, because no protocol at this layer can
+guarantee delivery on a shared band.  Without SEC, ta-link <span class="bcp14">MUST NOT</span>
+carry data whose disclosure or forgery can cause harm, for example
+access control, payment, or personal data; an upper layer that does
+not use SEC and needs protection has to provide it end to end itself.<a href="#section-15-6" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="privacy">
+<section id="section-16">
+      <h2 id="name-privacy-considerations">
+<a href="#section-16" class="section-number selfRef">16. </a><a href="#name-privacy-considerations" class="section-name selfRef">Privacy Considerations</a>
+      </h2>
+<p id="section-16-1">This section follows the guidance of <span>[<a href="#RFC6973" class="cite xref">RFC6973</a>]</span>.  ta-link is not
+designed to resist fingerprinting.  What an observer in radio range
+learns:<a href="#section-16-1" class="pilcrow">¶</a></p>
+<ul class="normal">
+<li class="normal" id="section-16-2.1">
+          <p id="section-16-2.1.1">The MAC addresses of the sender and the receiver.  Any 802.11 frame
+exposes them, with or without SEC; how they are chosen does not
+prevent an observer present during use from seeing them.<a href="#section-16-2.1.1" class="pilcrow">¶</a></p>
+</li>
+        <li class="normal" id="section-16-2.2">
+          <p id="section-16-2.2.1">The Network ID and the wire version, which reveal that ta-link, and
+possibly which upper layer, is in use.<a href="#section-16-2.2.1" class="pilcrow">¶</a></p>
+</li>
+        <li class="normal" id="section-16-2.3">
+          <p id="section-16-2.3.1">The timing, size, and volume of traffic, which can reveal when a
+device is in use (for example, when an instrument is being played).<a href="#section-16-2.3.1" class="pilcrow">¶</a></p>
+</li>
+        <li class="normal" id="section-16-2.4">
+          <p id="section-16-2.4.1">With SEC, the Key ID in SEC Init and SEC Resp, which links sessions
+of the same pair of devices.<a href="#section-16-2.4.1" class="pilcrow">¶</a></p>
+</li>
+      </ul>
+<p id="section-16-3">Upper layers may send identifiers that mean something to people, such
+as a device name, a model name, or a label chosen by the user.  These
+identify a device, and possibly its owner, far more directly than a
+MAC address, and allow it to be recognized across sessions and places.
+For example, <span>[<a href="#MIMUZ-LINK" class="cite xref">MIMUZ-LINK</a>]</span> sends a user-assigned label, a device
+name, and a model name after each connection.  Without SEC, such
+identifiers are visible to anyone nearby.  With SEC they are hidden
+when they are sent in protected frames, but not when they are sent in
+group addressed frames, for example for discovery.<a href="#section-16-3" class="pilcrow">¶</a></p>
+<p id="section-16-4">Beyond SEC, ta-link does not attempt to prevent recognition by
+technical means.  It is intended for use under the following
+operating assumptions, which upper-layer specifications and products
+<span class="bcp14">SHOULD</span> state to users:<a href="#section-16-4" class="pilcrow">¶</a></p>
+<ul class="normal">
+<li class="normal" id="section-16-5.1">
+          <p id="section-16-5.1.1">Devices, including the device that others connect to (for example
+a bridge), are powered on only while they are in use.  A device
+that is powered on keeps transmitting (acknowledgements, keep-alive
+messages, and replies) even when no application data flows, so
+leaving it on allows an observer to detect and track it outside its
+period of use.<a href="#section-16-5.1.1" class="pilcrow">¶</a></p>
+</li>
+        <li class="normal" id="section-16-5.2">
+          <p id="section-16-5.2.1">Only trusted devices are paired or registered.<a href="#section-16-5.2.1" class="pilcrow">¶</a></p>
+</li>
+        <li class="normal" id="section-16-5.3">
+          <p id="section-16-5.3.1">Names and labels sent without protection do not contain personal
+information, unless the user accepts that anyone nearby can read
+them.<a href="#section-16-5.3.1" class="pilcrow">¶</a></p>
+</li>
+      </ul>
 </section>
 </div>
 <div id="regulatory-and-coexistence-considerations">
-<section id="section-15">
+<section id="section-17">
       <h2 id="name-regulatory-and-coexistence-">
-<a href="#section-15" class="section-number selfRef">15. </a><a href="#name-regulatory-and-coexistence-" class="section-name selfRef">Regulatory and Coexistence Considerations</a>
+<a href="#section-17" class="section-number selfRef">17. </a><a href="#name-regulatory-and-coexistence-" class="section-name selfRef">Regulatory and Coexistence Considerations</a>
       </h2>
-<p id="section-15-1">ta-link transmits in unlicensed bands shared with Wi-Fi and other
+<p id="section-17-1">ta-link transmits in unlicensed bands shared with Wi-Fi and other
 users.  Implementations <span class="bcp14">MUST</span> follow local regulations (permitted
 channels and power), and upper layers <span class="bcp14">SHOULD</span> limit their offered load:
 immediate mode with many senders and high rates can collapse under its
-own retransmissions.<a href="#section-15-1" class="pilcrow">¶</a></p>
+own retransmissions.<a href="#section-17-1" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="iana-considerations">
-<section id="section-16">
+<section id="section-18">
       <h2 id="name-iana-considerations">
-<a href="#section-16" class="section-number selfRef">16. </a><a href="#name-iana-considerations" class="section-name selfRef">IANA Considerations</a>
+<a href="#section-18" class="section-number selfRef">18. </a><a href="#name-iana-considerations" class="section-name selfRef">IANA Considerations</a>
       </h2>
-<p id="section-16-1">This document has no IANA actions.  The Organization Identifier is a
-locally administered IEEE value (<a href="#oi" class="auto internal xref">Section 4.4</a>) and is not managed by IANA.<a href="#section-16-1" class="pilcrow">¶</a></p>
+<p id="section-18-1">This document has no IANA actions.  The Organization Identifier is a
+locally administered IEEE value (<a href="#oi" class="auto internal xref">Section 4.4</a>) and is not managed by IANA.<a href="#section-18-1" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="sec-combined-references">
-<section id="section-17">
+<section id="section-19">
       <h2 id="name-references">
-<a href="#section-17" class="section-number selfRef">17. </a><a href="#name-references" class="section-name selfRef">References</a>
+<a href="#section-19" class="section-number selfRef">19. </a><a href="#name-references" class="section-name selfRef">References</a>
       </h2>
 <div id="sec-normative-references">
-<section id="section-17.1">
+<section id="section-19.1">
         <h3 id="name-normative-references">
-<a href="#section-17.1" class="section-number selfRef">17.1. </a><a href="#name-normative-references" class="section-name selfRef">Normative References</a>
+<a href="#section-19.1" class="section-number selfRef">19.1. </a><a href="#name-normative-references" class="section-name selfRef">Normative References</a>
         </h3>
 <dl class="references">
 <dt id="IEEE802.11">[IEEE802.11]</dt>
@@ -3116,16 +3812,20 @@ locally administered IEEE value (<a href="#oi" class="auto internal xref">Sectio
 <span class="refAuthor">Bradner, S.</span>, <span class="refTitle">"Key words for use in RFCs to Indicate Requirement Levels"</span>, <span class="seriesInfo">BCP 14</span>, <span class="seriesInfo">RFC 2119</span>, <span class="seriesInfo">DOI 10.17487/RFC2119</span>, <time datetime="1997-03" class="refDate">March 1997</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc2119">https://www.rfc-editor.org/rfc/rfc2119</a>&gt;</span>. </dd>
 <dd class="break"></dd>
 <dt id="RFC8174">[RFC8174]</dt>
-      <dd>
+        <dd>
 <span class="refAuthor">Leiba, B.</span>, <span class="refTitle">"Ambiguity of Uppercase vs Lowercase in RFC 2119 Key Words"</span>, <span class="seriesInfo">BCP 14</span>, <span class="seriesInfo">RFC 8174</span>, <span class="seriesInfo">DOI 10.17487/RFC8174</span>, <time datetime="2017-05" class="refDate">May 2017</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc8174">https://www.rfc-editor.org/rfc/rfc8174</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="SP800-232">[SP800-232]</dt>
+      <dd>
+<span class="refAuthor">National Institute of Standards and Technology</span>, <span class="refTitle">"Ascon-Based Lightweight Cryptography Standards for Constrained Devices"</span>, <span class="seriesInfo">NIST Special Publication 800-232</span>, <time datetime="2025-08" class="refDate">August 2025</time>, <span>&lt;<a href="https://doi.org/10.6028/NIST.SP.800-232">https://doi.org/10.6028/NIST.SP.800-232</a>&gt;</span>. </dd>
 <dd class="break"></dd>
 </dl>
 </section>
 </div>
 <div id="sec-informative-references">
-<section id="section-17.2">
+<section id="section-19.2">
         <h3 id="name-informative-references">
-<a href="#section-17.2" class="section-number selfRef">17.2. </a><a href="#name-informative-references" class="section-name selfRef">Informative References</a>
+<a href="#section-19.2" class="section-number selfRef">19.2. </a><a href="#name-informative-references" class="section-name selfRef">Informative References</a>
         </h3>
 <dl class="references">
 <dt id="BLE-MIDI">[BLE-MIDI]</dt>
@@ -3172,6 +3872,10 @@ locally administered IEEE value (<a href="#oi" class="auto internal xref">Sectio
         <dd>
 <span class="refAuthor">Stewart, R.</span>, <span class="refAuthor">Ramalho, M.</span>, <span class="refAuthor">Xie, Q.</span>, <span class="refAuthor">Tuexen, M.</span>, and <span class="refAuthor">P. Conrad</span>, <span class="refTitle">"Stream Control Transmission Protocol (SCTP) Partial Reliability Extension"</span>, <span class="seriesInfo">RFC 3758</span>, <span class="seriesInfo">DOI 10.17487/RFC3758</span>, <time datetime="2004-05" class="refDate">May 2004</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc3758">https://www.rfc-editor.org/rfc/rfc3758</a>&gt;</span>. </dd>
 <dd class="break"></dd>
+<dt id="RFC4086">[RFC4086]</dt>
+        <dd>
+<span class="refAuthor">Eastlake 3rd, D.</span>, <span class="refAuthor">Schiller, J.</span>, and <span class="refAuthor">S. Crocker</span>, <span class="refTitle">"Randomness Requirements for Security"</span>, <span class="seriesInfo">BCP 106</span>, <span class="seriesInfo">RFC 4086</span>, <span class="seriesInfo">DOI 10.17487/RFC4086</span>, <time datetime="2005-06" class="refDate">June 2005</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc4086">https://www.rfc-editor.org/rfc/rfc4086</a>&gt;</span>. </dd>
+<dd class="break"></dd>
 <dt id="RFC6295">[RFC6295]</dt>
         <dd>
 <span class="refAuthor">Lazzaro, J.</span> and <span class="refAuthor">J. Wawrzynek</span>, <span class="refTitle">"RTP Payload Format for MIDI"</span>, <span class="seriesInfo">RFC 6295</span>, <span class="seriesInfo">DOI 10.17487/RFC6295</span>, <time datetime="2011-06" class="refDate">June 2011</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc6295">https://www.rfc-editor.org/rfc/rfc6295</a>&gt;</span>. </dd>
@@ -3179,6 +3883,10 @@ locally administered IEEE value (<a href="#oi" class="auto internal xref">Sectio
 <dt id="RFC6298">[RFC6298]</dt>
         <dd>
 <span class="refAuthor">Paxson, V.</span>, <span class="refAuthor">Allman, M.</span>, <span class="refAuthor">Chu, J.</span>, and <span class="refAuthor">M. Sargent</span>, <span class="refTitle">"Computing TCP's Retransmission Timer"</span>, <span class="seriesInfo">RFC 6298</span>, <span class="seriesInfo">DOI 10.17487/RFC6298</span>, <time datetime="2011-06" class="refDate">June 2011</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc6298">https://www.rfc-editor.org/rfc/rfc6298</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="RFC6973">[RFC6973]</dt>
+        <dd>
+<span class="refAuthor">Cooper, A.</span>, <span class="refAuthor">Tschofenig, H.</span>, <span class="refAuthor">Aboba, B.</span>, <span class="refAuthor">Peterson, J.</span>, <span class="refAuthor">Morris, J.</span>, <span class="refAuthor">Hansen, M.</span>, and <span class="refAuthor">R. Smith</span>, <span class="refTitle">"Privacy Considerations for Internet Protocols"</span>, <span class="seriesInfo">RFC 6973</span>, <span class="seriesInfo">DOI 10.17487/RFC6973</span>, <time datetime="2013-07" class="refDate">July 2013</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc6973">https://www.rfc-editor.org/rfc/rfc6973</a>&gt;</span>. </dd>
 <dd class="break"></dd>
 <dt id="RFC768">[RFC768]</dt>
         <dd>
@@ -3213,7 +3921,7 @@ locally administered IEEE value (<a href="#oi" class="auto internal xref">Sectio
 </div>
 </section>
 </div>
-<div id="example-frames">
+<div id="examples">
 <section id="appendix-A">
       <h2 id="name-example-frames">
 <a href="#appendix-A" class="section-number selfRef">Appendix A. </a><a href="#name-example-frames" class="section-name selfRef">Example Frames</a>
@@ -3251,6 +3959,34 @@ Address 2 = Address 3 = 02:00:00:00:00:02):<a href="#appendix-A-3" class="pilcro
 5A 02 0E 00              Epoch, Busy, 14 ms
 </pre><a href="#appendix-A-6" class="pilcrow">¶</a>
 </div>
+<p id="appendix-A-7">Protected DATA frame, the same as the first example but with SEC:
+suite 0x01, Session ID 0x01, Counter High 0x0001 (counter 0x00011234),
+and the key of the sending direction 00 01 02 ... 0F.  The nonce is
+7A 04 01 71 4C 4D 34 12 01 01 00 00 00 00 00 00, and the plaintext is
+the Epoch and the data (5A 90 3C 64):<a href="#appendix-A-7" class="pilcrow">¶</a></p>
+<div class="alignLeft art-text artwork" id="appendix-A-8">
+<pre>
+7F 32 22 E5
+7A 04 01 71 4C 4D 34 12  Magic, Version, DATA, AR|SEC|EP|HA, Net, Seq
+01 01 00                 Session ID, Counter High
+80 A7 53 BE              Epoch and data, encrypted
+E6 AD 66 BA 10 96 6A 4D  Tag (leftmost 8 octets)
+</pre><a href="#appendix-A-8" class="pilcrow">¶</a>
+</div>
+<p id="appendix-A-9">Protected immediate ACK of that frame in the other direction, with
+the key 10 11 12 ... 1F, ACK counter 0 (nonce
+7A 04 02 10 4C 4D 00 00 01 00 00 00 00 00 00 00):<a href="#appendix-A-9" class="pilcrow">¶</a></p>
+<div class="alignLeft art-text artwork" id="appendix-A-10">
+<pre>
+7F 32 22 E5
+7A 04 02 10 4C 4D 00 00  Magic, Version, ACK, SEC, Net, ACK counter
+01 00 00                 Session ID, Counter High
+41 9E 53                 Count 1, 0x1234, encrypted
+81 EB 97 CE E7 E5 BC AE  Tag
+</pre><a href="#appendix-A-10" class="pilcrow">¶</a>
+</div>
+<p id="appendix-A-11">These values were computed with an implementation of Ascon-AEAD128
+that matches the known-answer tests of <span>[<a href="#SP800-232" class="cite xref">SP800-232</a>]</span>.<a href="#appendix-A-11" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="design-rationale-and-impact-on-the-upper-layer">
@@ -3258,9 +3994,9 @@ Address 2 = Address 3 = 02:00:00:00:00:02):<a href="#appendix-A-3" class="pilcro
       <h2 id="name-design-rationale-and-impact">
 <a href="#appendix-B" class="section-number selfRef">Appendix B. </a><a href="#name-design-rationale-and-impact" class="section-name selfRef">Design Rationale and Impact on the Upper Layer</a>
       </h2>
-<span id="name-design-decisions"></span><table class="center" id="table-6">
+<span id="name-design-decisions"></span><table class="center" id="table-7">
         <caption>
-<a href="#table-6" class="selfRef">Table 6</a>:
+<a href="#table-7" class="selfRef">Table 7</a>:
 <a href="#name-design-decisions" class="selfRef">Design Decisions</a>
         </caption>
 <thead>
@@ -3317,9 +4053,40 @@ Address 2 = Address 3 = 02:00:00:00:00:02):<a href="#appendix-A-3" class="pilcro
             <td class="text-left" rowspan="1" colspan="1">Resending after NO_ACK may create a duplicate (discarded)</td>
           </tr>
           <tr>
-            <td class="text-left" rowspan="1" colspan="1">No security mechanism</td>
-            <td class="text-left" rowspan="1" colspan="1">Shortest frames and simplest implementations</td>
-            <td class="text-left" rowspan="1" colspan="1">Not for uses where forgery or disclosure causes harm; an upper layer that needs protection provides it</td>
+            <td class="text-left" rowspan="1" colspan="1">SEC optional, off by default, chosen per peer (new in 0.1.5)</td>
+            <td class="text-left" rowspan="1" colspan="1">Shortest frames and lowest latency when not needed; protection where needed without changing the upper layer's data</td>
+            <td class="text-left" rowspan="1" colspan="1">With SEC, about +160 microseconds per radio round trip measured on ESP32 (two protections and two verifications); 11 octets per frame</td>
+          </tr>
+          <tr>
+            <td class="text-left" rowspan="1" colspan="1">Ascon-AEAD128 in software (new in 0.1.5)</td>
+            <td class="text-left" rowspan="1" colspan="1">Works on any processor; designed for constrained devices; standardized in <span>[<a href="#SP800-232" class="cite xref">SP800-232</a>]</span>
+</td>
+            <td class="text-left" rowspan="1" colspan="1">Slower than hardware CCMP where a chip has it (+20 microseconds for ESP-NOW with CCMP)</td>
+          </tr>
+          <tr>
+            <td class="text-left" rowspan="1" colspan="1">64-bit tag (new in 0.1.5)</td>
+            <td class="text-left" rowspan="1" colspan="1">8 octets shorter than a full tag</td>
+            <td class="text-left" rowspan="1" colspan="1">Forgery probability 2^-64 per attempt; key retired after 2^32 failures</td>
+          </tr>
+          <tr>
+            <td class="text-left" rowspan="1" colspan="1">Header bound through the nonce, no associated data (new in 0.1.5)</td>
+            <td class="text-left" rowspan="1" colspan="1">One permutation call less per frame; initialization can be computed in advance</td>
+            <td class="text-left" rowspan="1" colspan="1">Retransmissions must be identical except RT</td>
+          </tr>
+          <tr>
+            <td class="text-left" rowspan="1" colspan="1">Session keys from a handshake (new in 0.1.5)</td>
+            <td class="text-left" rowspan="1" colspan="1">No non-volatile state; no nonce reuse after restarts; no replay across sessions; no public-key operations</td>
+            <td class="text-left" rowspan="1" colspan="1">One handshake (about 1 round trip) after each start before protected data can be sent</td>
+          </tr>
+          <tr>
+            <td class="text-left" rowspan="1" colspan="1">T-ACKs protected under SEC (new in 0.1.5)</td>
+            <td class="text-left" rowspan="1" colspan="1">Loss cannot be hidden by forged T-ACKs</td>
+            <td class="text-left" rowspan="1" colspan="1">In immediate mode the sender learns the result about 50 microseconds later (measured); in link-assisted mode with early result no change</td>
+          </tr>
+          <tr>
+            <td class="text-left" rowspan="1" colspan="1">Group addressed frames not protected</td>
+            <td class="text-left" rowspan="1" colspan="1">No group keys to manage</td>
+            <td class="text-left" rowspan="1" colspan="1">Busy and Channel move are sent per peer to peers using SEC</td>
           </tr>
           <tr>
             <td class="text-left" rowspan="1" colspan="1">No ordering</td>
@@ -3396,6 +4163,31 @@ up after 3 retries; kept as an option.<a href="#appendix-C-1.7.1" class="pilcrow
         <li class="normal" id="appendix-C-1.9">
           <p id="appendix-C-1.9.1">ACK_DELAY near 0: more ACK frames, collapse under load.<a href="#appendix-C-1.9.1" class="pilcrow">¶</a></p>
 </li>
+        <li class="normal" id="appendix-C-1.10">
+          <p id="appendix-C-1.10.1">AES-CCM (as in 802.11 CCMP) as the mandatory suite: fast only where
+the chip provides AES hardware that the transport can use per frame;
+in software on small processors, Ascon-AEAD128 needs fewer
+operations.  It can be added as another suite (Open Issues).<a href="#appendix-C-1.10.1" class="pilcrow">¶</a></p>
+</li>
+        <li class="normal" id="appendix-C-1.11">
+          <p id="appendix-C-1.11.1">Using the long-term key directly with a counter stored in
+non-volatile memory: wears the memory, and a lost update reuses
+nonces.<a href="#appendix-C-1.11.1" class="pilcrow">¶</a></p>
+</li>
+        <li class="normal" id="appendix-C-1.12">
+          <p id="appendix-C-1.12.1">A random value per start in every frame instead of a handshake:
+more octets per frame, and frames from an earlier session can be
+replayed.<a href="#appendix-C-1.12.1" class="pilcrow">¶</a></p>
+</li>
+        <li class="normal" id="appendix-C-1.13">
+          <p id="appendix-C-1.13.1">32-bit tags: <span>[<a href="#SP800-232" class="cite xref">SP800-232</a>]</span> then allows a single verification
+failure per key, so one forged frame would end a session.<a href="#appendix-C-1.13.1" class="pilcrow">¶</a></p>
+</li>
+        <li class="normal" id="appendix-C-1.14">
+          <p id="appendix-C-1.14.1">Protecting group addressed frames with a group key: key
+distribution for groups is policy, and most traffic in the target
+use is individually addressed.<a href="#appendix-C-1.14.1" class="pilcrow">¶</a></p>
+</li>
       </ul>
 </section>
 </div>
@@ -3452,7 +4244,11 @@ version (<a href="#oi" class="auto internal xref">Section 4.4</a>).<a href="#app
           <p id="appendix-D-1.11.1">Retransmission budget and back-off under congestion (<span>[<a href="#RFC8085" class="cite xref">RFC8085</a>]</span>).<a href="#appendix-D-1.11.1" class="pilcrow">¶</a></p>
 </li>
         <li id="appendix-D-1.12">
-          <p id="appendix-D-1.12.1">Venue: the IETF stream or the Independent Submission stream.<a href="#appendix-D-1.12.1" class="pilcrow">¶</a></p>
+          <p id="appendix-D-1.12.1">SEC: the keyed use of Ascon-CXOF128 for key derivation is not
+itself specified by <span>[<a href="#SP800-232" class="cite xref">SP800-232</a>]</span> and needs review.  Test vectors
+for the handshake.  An AES-CCM suite for chips with AES hardware.
+Protection of group addressed frames.  Interaction with link-layer
+retransmissions and the precomputation of nonces when flags vary.<a href="#appendix-D-1.12.1" class="pilcrow">¶</a></p>
 </li>
       </ol>
 </section>
@@ -3496,6 +4292,18 @@ and BUSY_MAX added after review.  Security mechanisms declared out
 of scope, with an applicability statement.  Upper-layer behaviour
 with early result, and the restart quiet time, added.  First
 version in Internet-Draft format.<a href="#appendix-E-2.8.1" class="pilcrow">¶</a></p>
+</dd>
+        <dd class="break"></dd>
+<dt id="appendix-E-2.9">0.1.5 (2026-12-23):</dt>
+        <dd style="margin-left: 1.5em" id="appendix-E-2.10">
+          <p id="appendix-E-2.10.1">Optional authenticated encryption (SEC) of individually addressed
+frames with Ascon-AEAD128: suites, frame format, nonce, session
+handshake and key derivation, reception rules, per-peer policy,
+protected T-ACKs, and replay protection with a 32-bit counter.  The
+SEC flag and CTRL subtypes 0x03 to 0x05 are defined; the wire
+version is unchanged, because receivers of 0.1.4 discard frames with
+SEC set and ignore unknown CTRL subtypes.  Security Considerations
+rewritten; Privacy Considerations added.<a href="#appendix-E-2.10.1" class="pilcrow">¶</a></p>
 </dd>
       <dd class="break"></dd>
 </dl>
