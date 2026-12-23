@@ -1,5 +1,5 @@
 ---
-title: "ta-link: A Low-Latency Connectionless Transport over IEEE 802.11 Vendor-Specific Action Frames"
+title: "ta-link: A Low-Latency Connectionless Transport for Short-Range Radio Links"
 abbrev: "ta-link"
 category: exp
 docname: draft-kodama-talink-00
@@ -119,16 +119,18 @@ informative:
 --- abstract
 
 This document specifies ta-link, a thin connectionless transport that
-carries small datagrams between nearby devices with low latency,
-using IEEE 802.11 Action frames of the Vendor Specific category,
-without association to an access point.  It defines the frame format,
+carries small datagrams between nearby devices over a short-range
+radio link with low latency.  This document defines its operation
+over IEEE 802.11, using Action frames of the Vendor Specific category
+without association to an access point; other lower layers may be
+defined later.  It defines the frame format,
 addressing, transport-level acknowledgement and retransmission with a
 per-send retry limit and lifetime, duplicate detection across sender
 restarts, channel move and receiver busy announcements, optional
 authenticated encryption of individually addressed frames with
 Ascon-AEAD128, and an abstract service interface.  The protocol does not depend on any
 particular chip, driver, or operating system; what it needs from the
-802.11 implementation is stated as a set of requirements.
+lower layer is stated as a set of requirements.
 
 --- middle
 
@@ -147,6 +149,12 @@ specification, so that independent implementations on different chips
 and operating systems can interoperate.  Its first user is a MIDI link
 protocol {{MIMUZ-LINK}}.
 
+ta-link is meant for short-range radio links in general, not only for
+802.11.  This document defines it over IEEE 802.11, the only lower
+layer defined so far, and identifies the parts that depend on 802.11
+({{scope}}), so that other lower layers can be defined later without
+changing the rest.
+
 Anyone may implement this specification without fee or membership.
 The author does not assert any patent rights against implementations
 of this specification, and the editor's copy of this document is also
@@ -163,7 +171,7 @@ favour latency over throughput.
 The main reason is that, as far as the author is aware, there is no
 open specification for this use case: connectionless exchange of small
 messages between nearby devices, without infrastructure, with
-round-trip times well below a few milliseconds, on widely available
+round-trip times as low as the radio allows, on widely available
 low-cost hardware, which anyone can implement and ship without
 membership in a closed organisation or per-product fees.  Each
 existing option misses at least one of these conditions:
@@ -171,11 +179,14 @@ existing option misses at least one of these conditions:
 * Open, but over IP: RTP-MIDI {{RFC6295}} and Network MIDI 2.0 (UDP)
   {{NMIDI2}}.  Both need an IP network (see below).  Network MIDI 2.0
   adds retransmission requests and forward error correction above UDP.
-* Open, but slower: the IEEE 802.15.4 MAC {{IEEE802.15.4}} is
-  connectionless and openly available, but at 250 kbit/s its airtime
-  and channel access alone are estimated to make a round trip take a
-  few milliseconds.
-* Fast enough, but closed or restricted: Bluetooth Low Energy (used by
+* Open, but a MAC only: the IEEE 802.15.4 MAC {{IEEE802.15.4}} is
+  connectionless and openly available, but it is a medium access
+  layer, not a transport: it has no per-message lifetime and no
+  duplicate detection across restarts, and it leaves key management
+  to upper layers.  The protocols commonly used above it for device
+  control, Thread and Zigbee, are licensed to their members.
+  ta-link could use it as a lower layer ({{scope}}).
+* Low latency, but closed or restricted: Bluetooth Low Energy (used by
   BLE-MIDI {{BLE-MIDI}}) supports connection intervals down to 375
   microseconds since {{BT-CORE}}, but a product must be qualified by
   the Bluetooth SIG, which requires membership (not available to
@@ -186,7 +197,7 @@ existing option misses at least one of these conditions:
   an ETSI standard under fair, reasonable, and non-discriminatory
   (not necessarily royalty-free) terms, in the 1.9 GHz band, with few
   available chips.
-* Fast enough, but proprietary: {{ESPNOW}} and similar vendor
+* Low latency, but proprietary: {{ESPNOW}} and similar vendor
   transports.  Implementations by others exist, but they reproduce an
   undocumented format without the vendor's terms and can stop working
   when the vendor changes it.
@@ -196,8 +207,9 @@ The closest openly published specification found over raw 802.11 is
 correction for long-range video; it has no acknowledgement or
 retransmission and does not address this use case.
 
-Using IP {{RFC791}} and UDP {{RFC768}} over 802.11 instead does not
-meet the latency goal, for the following reasons:
+Using IP {{RFC791}} and UDP {{RFC768}} over 802.11 instead adds
+latency and lacks needed transport semantics, for the following
+reasons:
 
 1. Network attachment: IP over 802.11 normally requires association
    to an access point.  In infrastructure mode, frames between two
@@ -222,7 +234,8 @@ meet the latency goal, for the following reasons:
    header, and Epoch), a saving of about 31 microseconds per frame,
    which is small compared with the preamble and channel access.
 
-ta-link therefore sits directly on the 802.11 MAC and provides only
+ta-link therefore sits directly on the link layer (in this document,
+the 802.11 MAC) and provides only
 what this use case needs.  Where devices are already on an IP
 network and the latency of that network is acceptable, IP-based
 protocols such as RTP-MIDI or Network MIDI 2.0 remain the better
@@ -241,22 +254,28 @@ Upper layer:
 : The user of the ta-link service.
 
 Lower layer:
-: The IEEE 802.11 MAC and PHY {{IEEE802.11}} that transmit and
-  receive the frames.
+: The link layer and physical layer that transmit and receive the
+  frames.  In this document, the IEEE 802.11 MAC and PHY
+  {{IEEE802.11}}.
+
+Link address:
+: A 48-bit address that identifies a station on the lower layer.  Over
+  802.11, it is the MAC address.
 
 Peer:
-: Another TLE, identified by its MAC address.
+: Another TLE, identified by its link address.
 
 Individually addressed frame:
-: A frame whose Address 1 is the MAC address of one peer.
+: A frame whose destination is the link address of one peer (over
+  802.11, Address 1).
 
 Group addressed frame:
-: A frame whose Address 1 is the broadcast address
+: A frame whose destination is the broadcast address
   FF:FF:FF:FF:FF:FF.
 
 Link-layer acknowledgement (L-ACK):
-: The 802.11 Ack frame returned by the receiving station's MAC for an
-  individually addressed frame.
+: An acknowledgement returned by the receiving station's link layer
+  for an individually addressed frame; over 802.11, the Ack frame.
 
 Transport acknowledgement (T-ACK):
 : A ta-link ACK frame ({{ack-body}}) or a piggybacked acknowledgement
@@ -300,7 +319,7 @@ Three numbers are used, and they are independent of each other:
 
 Specification version:
 : The version of this specification as a document.  This document is
-  specification version 0.1.5.  Earlier private drafts called "v0.1"
+  specification version 0.1.6.  Earlier private drafts called "v0.1"
   to "v0.3" are 0.1.1 to 0.1.3.
 
 Wire version:
@@ -332,7 +351,7 @@ appears unresponsive.  To make this case visible, receivers count
 such frames separately ({{mib}}).  Rules for accepting several wire
 versions may be defined in a later specification.
 
-# Architecture and Scope
+# Architecture and Scope {#scope}
 
 ~~~ ascii-art
 +-------------------------------+
@@ -341,10 +360,35 @@ versions may be defined in a later specification.
 | ta-link entity                |  frames, ACK/retry, duplicates,
 | (this document)               |  channel, events
 +-------------------------------+
-| lower layer: IEEE 802.11      |  requirements in Section 3
+| lower layer                   |  requirements in Section 3;
+| (this document: IEEE 802.11)  |  this document defines 802.11
 +-------------------------------+
 ~~~
 {: title="Layering"}
+
+Only the following parts of this document depend on 802.11: the
+requirements of {{lower-80211}}; the MAC header ({{machdr}}) and the
+Category and OI ({{oi}}); the form of reception checks 1 and 7
+({{rx}}); channel numbers; the defaults in {{constants}} that depend
+on the PHY rate (T_ack and the values derived from it) and the
+maximum data length; and the example frames ({{examples}}).  The
+ta-link header and everything that follows it in a frame, and the
+procedures for acknowledgement, retransmission, duplicate detection,
+timing, channel moves, busy announcements, and SEC, do not depend on
+802.11.
+
+A specification of ta-link over another lower layer would state: how
+ta-link frames are carried and distinguished from other traffic; how
+the 48-bit link addresses of the sender and the destination are
+carried; the maximum frame length; whether link-layer
+acknowledgements and transmit status are available; how channels are
+numbered; and the defaults that depend on the PHY rate.
+
+ta-link aims at the lowest latency that the lower layer allows.  The
+latency achieved depends on the lower layer: a slower one, such as
+IEEE 802.15.4 at 250 kbit/s, provides the same service with longer
+round trips.  This document sets no latency bound, because what is
+acceptable depends on the application.
 
 How a TLE is attached to a particular radio driver (its hardware
 abstraction layer) is an implementation matter and is out of scope.
@@ -375,27 +419,27 @@ uses the sequence number in the receive indication.
 Out of scope: peer discovery and pairing, channel selection policy,
 and how long-term keys are agreed or distributed ({{sec-keys}}).
 
-# Requirements on the Underlying 802.11 Implementation {#lower}
+# Requirements on the Lower Layer {#lower}
 
 A TLE needs the following from the lower layer.  How they are obtained
 is implementation-specific.
 
-1. Transmit: send an 802.11 Action frame with the Address 1, Address 2,
-   and Address 3 values given in {{machdr}}, on the current channel, at
-   a PHY rate chosen by the implementation.
-2. Link-layer acknowledgement: for individually addressed frames, run
-   the 802.11 acknowledgement procedure (the receiver returns an Ack;
-   the transmitter MAY retransmit at the link layer).
-3. Receive: deliver received Vendor Specific Action frames whose
-   Address 1 is the station's own address or the broadcast address,
-   with the received signal strength (RSSI, dBm) and the receive time.
+1. Transmit: send a ta-link frame to the link address of one peer or
+   to the broadcast address, on the current channel, at a PHY rate
+   chosen by the implementation.
+2. Error detection: discard frames in which the lower layer detects
+   errors (over 802.11, by the FCS), so that they are not delivered.
+3. Receive: deliver received ta-link frames whose destination is the
+   station's own link address or the broadcast address, with the
+   sender's link address, the received signal strength (RSSI, dBm),
+   and the receive time.
 4. Channel: set and report the operating channel.
 5. Clock: provide a time in microseconds ({{clock}}).
 6. Transmit status (OPTIONAL): report, for each individually addressed
    frame, whether an L-ACK was received.  This is needed for the
    link-assisted acknowledgement mode ({{modes}}).
-7. Operation without association: send and receive without being
-   associated to an access point.
+7. Operation without association: send and receive without
+   association or connection setup with any other station.
 8. Random numbers (only for {{sec}}): random values suitable for
    cryptographic use {{RFC4086}}.
 
@@ -407,6 +451,23 @@ to meet these requirements confine that dependency to their own
 hardware abstraction layer.  Such a dependency does not change the
 frame format or the procedures in this document.
 
+## IEEE 802.11 {#lower-80211}
+
+Over 802.11:
+
+* A ta-link frame is an 802.11 Action frame with the Address 1,
+  Address 2, and Address 3 values given in {{machdr}} and the
+  Category and OI of {{oi}}.  The sender is Address 2.
+* Received Vendor Specific Action frames with the OI of {{oi}} whose
+  Address 1 is the station's own address or the broadcast address are
+  delivered.
+* Individually addressed frames use the 802.11 acknowledgement
+  procedure (the receiver returns an Ack; the transmitter MAY
+  retransmit at the link layer).
+* Frames are sent and received without association to an access
+  point.
+* Channels are 802.11 channel numbers.
+
 # Frame Format
 
 ## Conventions
@@ -417,6 +478,10 @@ matches the byte order of the 802.11 MAC header.  Fields of the 802.11
 MAC header follow {{IEEE802.11}}.  Flags are given as bit masks.
 
 ## Overview
+
+This section gives the frame as carried over 802.11.  The ta-link
+header and the fields that follow it are the same over any lower
+layer.
 
 ~~~ ascii-art
 +------------+----------+----+---------+----------+------+-----+
@@ -580,8 +645,8 @@ with suite 0x01, 19 with suite 0x02).
 A receiving TLE MUST discard a frame unless all of the following hold,
 checked in this order:
 
-1. It is a Management Action frame with Category 127 and the OI of
-   {{oi}}.
+1. It is a ta-link frame of the lower layer: over 802.11, a
+   Management Action frame with Category 127 and the OI of {{oi}}.
 2. Magic is 0x7A.
 3. Version equals the receiver's wire version.  Frames discarded for
    this reason SHOULD be counted separately ({{mib}}).
@@ -590,8 +655,9 @@ checked in this order:
 5. For DATA and CTRL, EP is set; for ACK, TS, PA, and EP are clear.
 6. Network ID equals the receiver's, or it is 0xFFFF and the frame is
    DATA.
-7. Address 1 is the receiver's address or the broadcast address.  If
-   SEC is set, Address 1 is the receiver's address.
+7. The destination (over 802.11, Address 1) is the receiver's link
+   address or the broadcast address.  If SEC is set, the destination
+   is the receiver's link address.
 8. The frame is long enough for the header, the optional fields
    indicated by the flags, and the minimum body of its type; if SEC is
    set, also for the SEC field and the tag.
@@ -946,7 +1012,8 @@ restart the lower layer; when to use it is decided by the upper layer.
 # Channel Management
 
 A TLE MUST provide means to set the channel and to read the current
-channel.
+channel.  Channel numbers are those of the lower layer (over 802.11,
+802.11 channel numbers).
 
 ## Channel Move {#chmove}
 
@@ -984,12 +1051,12 @@ For a protected frame, SEC provides:
 * integrity and authentication of the ta-link header (all of it but
   the RT flag), the SEC field, the optional fields, and the body;
 * binding to the two TLEs: keys are derived per session and
-  direction from both MAC addresses ({{sec-handshake}});
+  direction from both link addresses ({{sec-handshake}});
 * replay protection within a session, and between sessions, because
   each session has new keys.
 
-SEC does not protect the 802.11 MAC header (the addresses are
-visible), the size and timing of frames, group addressed frames, or
+SEC does not protect the lower-layer header (over 802.11, the MAC
+header; the addresses are visible), the size and timing of frames, group addressed frames, or
 the SEC Init and SEC Resp messages.
 
 ## Suites {#sec-suites}
@@ -1023,7 +1090,7 @@ it.  K MUST be generated with at least 128 bits of entropy
 
 K SHOULD be pairwise, that is, known only to the two TLEs.  If the
 same K is given to more than two devices, any of them can impersonate
-any other to the rest, because the MAC addresses that bind a session
+any other to the rest, because the link addresses that bind a session
 to two TLEs are not secret.
 
 The Key ID lets the upper layer replace K: the responder of a
@@ -1154,7 +1221,7 @@ X = K || Suite || Key ID || Session ID || Network ID (2, LE)
 ~~~
 
 where Z is the customization string (15 ASCII octets), MAC_I and
-MAC_R are the MAC addresses of the initiator and the responder in
+MAC_R are the link addresses of the initiator and the responder in
 transmission order, R_I and R_R are the random values of SEC Init and
 SEC Resp, K_IR (16 octets) protects frames from the initiator to the
 responder, K_RI (16 octets) protects frames in the other direction,
@@ -1209,7 +1276,7 @@ field or duplicate detection; restarts are detected from protected
 frames.
 
 If a TLE that is waiting for a SEC Resp receives a SEC Init from the
-same peer, the TLE whose MAC address is lower (as a 48-bit number in
+same peer, the TLE whose link address is lower (as a 48-bit number in
 transmission order) remains the initiator and ignores the other SEC
 Init; the other abandons its own SEC Init and responds.
 
@@ -1308,7 +1375,7 @@ A TLE SHOULD keep the most recent events (time, event, peer, value) in
 a fixed-size ring, so that the upper layer can read the state of
 devices without a wired console.
 
-# Protocol Constants
+# Protocol Constants {#constants}
 
 | Name | Value |
 |---|---|
@@ -1342,6 +1409,11 @@ devices without a wired console.
 | Transmit refusal time default | 1 s |
 {: title="Constants and Defaults"}
 
+The OI applies to 802.11.  The defaults of T_ack, ACK_DELAY, E2E_WAIT,
+and T_BACKSTOP, and the maximum data length, are chosen for 802.11 at
+6 Mbit/s or faster; a specification for another lower layer may
+define other values.
+
 # Implementation Status {#impl-status}
 {:removeInRFC="true"}
 
@@ -1359,20 +1431,32 @@ Reference implementation:
   injection (mac80211).
 
 Linux:
-: Tested on a Raspberry Pi 4 (Linux 6.12).  The link-layer
-  acknowledgement required by {{lower}} was returned in plain monitor
-  mode only by MediaTek MT7612U and MT7610U adapters; MT7921AU needed
-  the interface in AP mode, and RTL8812AU (rtw88) in IBSS mode, before
-  the hardware acknowledged frames to its address.  RTL8188CUS
-  delayed reception by about 11 ms and missed group addressed frames,
-  and the built-in BCM43455 could not inject frames; both are
-  unusable.  The tested adapters do not report the transmit status,
-  so only the immediate mode is used.  With MT7612U, a client of
-  {{MIMUZ-LINK}} on Linux connected to an unchanged ESP32-S3 bridge
-  with an application-level ping round trip of 0.98 ms (median),
-  against 0.80 ms for an ESP32-C6 client, and a bridge on Linux
-  served three ESP32-C6 clients.  Findings: the adapter answers more
-  slowly than an ESP32, so T_ack was set to 2 ms; its own link-layer
+: Tested on a Raspberry Pi 4 (Linux 6.12) with the Wi-Fi adapters in
+  {{tab-linux}}.  These are the only adapters tried; others may also
+  be usable.  An adapter is usable if its hardware returns the
+  link-layer acknowledgement required by {{lower-80211}} to frames
+  addressed to it while ta-link frames are injected in monitor mode;
+  some adapters needed the interface in another mode for this.  None
+  of the tested adapters reports the transmit status, so only the
+  immediate mode is used.  With MT7612U, a client of {{MIMUZ-LINK}}
+  on Linux connected to an unchanged ESP32-S3 bridge with an
+  application-level ping round trip of 0.98 ms (median), against
+  0.80 ms for an ESP32-C6 client, and a bridge on Linux served three
+  ESP32-C6 clients.
+
+| Chip (driver) | Acknowledgement obtained with | Result |
+|---|---|---|
+| MT7612U, USB (mt76x2u) | monitor mode | usable; ping round trip 0.98 ms |
+| MT7610U, USB (mt76x0u) | monitor mode | usable; 1.35 to 1.40 ms |
+| MT7921AU, USB (mt7921u) | AP mode and a monitor interface | usable; 1.50 ms; the AP sends beacons |
+| RTL8812AU, USB (rtw88, built separately for Linux 6.12) | IBSS mode and a monitor interface | usable; 1.61 ms; the PHY rate could not be set |
+| RTL8188CUS, USB (rtl8192cu) | IBSS mode and a monitor interface | not usable: reception delayed by about 11 ms; group addressed frames not received |
+| BCM43455, built in (brcmfmac) | - | not usable: frames cannot be injected |
+{: #tab-linux title="Wi-Fi Adapters Tried on Linux (ping round trip: median, mimuz-link client to an ESP32-S3 bridge)"}
+
+Findings on Linux:
+: The MT7612U answers more slowly than an ESP32, so T_ack was set to
+  2 ms; its own link-layer
   retries to a peer with a weak signal filled the driver queue and
   delayed every frame by about 1 s, so the Linux layer requests no
   link-layer acknowledgement for its own frames by default and relies
@@ -1692,8 +1776,8 @@ that matches the known-answer tests of {{SP800-232}}.
    IANA OUI.  Until then the value is for experiments only.
 2. Power saving (wake windows) and retries to sleeping peers.
 3. Per-peer PHY rate.
-4. A second implementation on a general-purpose OS (monitor mode with
-   frame injection) and interoperability tests.
+4. An independently written implementation and interoperability
+   tests between independent implementations.
 5. Reliability of group addressed data.
 6. Rules for accepting more than one wire version.
 7. Minimum common statistics.
@@ -1715,6 +1799,11 @@ that matches the known-answer tests of {{SP800-232}}.
     for the handshake.  An AES-CCM suite for chips with AES hardware.
     Protection of group addressed frames.  Interaction with link-layer
     retransmissions and the precomputation of nonces when flags vary.
+13. Other lower layers: only 802.11 is defined.  Link addresses are
+    kept at 48 bits so that a device attached to two lower layers
+    could relay frames between them; a lower layer whose stations have
+    only 64-bit addresses needs a mapping.  Whether such relaying
+    belongs in ta-link or in the upper layer is open.
 
 # Change Log
 {:removeInRFC="true"}
@@ -1754,6 +1843,17 @@ that matches the known-answer tests of {{SP800-232}}.
   version is unchanged, because receivers of 0.1.4 discard frames with
   SEC set and ignore unknown CTRL subtypes.  Security Considerations
   rewritten; Privacy Considerations added.
+
+0.1.6 (2026-12-23):
+: Editorial: ta-link is described as a transport for short-range
+  radio links, defined in this document over IEEE 802.11.  The title
+  and abstract changed; the parts that depend on 802.11 are listed
+  ({{scope}}); the requirements on the lower layer are split into
+  general ones and those for 802.11 ({{lower-80211}}); the term link
+  address is defined.  The motivation no longer states a latency
+  bound, and IEEE 802.15.4 is described as a possible lower layer.
+  Open issue 4 updated and 13 added.  Frames and
+  procedures are unchanged; the wire version is unchanged.
 
 # Acknowledgments
 {:numbered="false"}

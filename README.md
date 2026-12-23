@@ -1,10 +1,10 @@
 # ta-link
 
-**A low-latency connectionless transport over IEEE 802.11 Vendor-Specific Action frames**
+**A low-latency connectionless transport for short-range radio links**
 
 [日本語は下にあります](#日本語)
 
-ta-link is a thin transport that carries small datagrams (for example MIDI messages) between nearby devices with round-trip times well below a few milliseconds, directly over 802.11, without an access point and without IP. It aims to be an open alternative to vendor-specific transports such as ESP-NOW: anyone may implement it without fee or membership.
+ta-link is a thin transport that carries small datagrams (for example MIDI messages) between nearby devices with low latency (round trips of about 1 ms over 802.11 in the author's measurements), directly over the link layer, without an access point and without IP. This specification defines it over IEEE 802.11 (Vendor-Specific Action frames); the parts that depend on 802.11 are identified, so that other lower layers can be added later. It aims to be an open alternative to vendor-specific transports such as ESP-NOW: anyone may implement it without fee or membership.
 
 Authenticated encryption with Ascon-AEAD128 (NIST SP 800-232) is available as an option per peer (since 0.1.5); it is off by default to keep latency lowest.
 
@@ -18,7 +18,7 @@ This is the **editor's copy** of an individual Internet-Draft, written in the IE
 
 | | |
 |---|---|
-| Specification version | 0.1.5 |
+| Specification version | 0.1.6 |
 | Wire version (Version field) | 4 (0x04) |
 | Intended status | Experimental |
 
@@ -68,7 +68,7 @@ ESP-NOW showed that a connectionless low-latency transport directly over 802.11 
 
 ## 日本語
 
-ta-link は、近くの機器どうしが、小さなデータ（MIDI のメッセージなど）を、数ミリ秒を十分に下回る往復の時間でやり取りするための、薄いトランスポートです。アクセスポイントも IP も使わず、802.11 の上に直接置きます。ESP-NOW のような会社独自のトランスポートに代わる、オープンなものを目指しています。誰でも、費用も会員の資格もなしに実装できます。
+ta-link は、近くの機器どうしが、小さなデータ（MIDI のメッセージなど）を、低い遅延（著者の計測で、802.11 の上で往復約 1 ms）でやり取りするための、薄いトランスポートです。アクセスポイントも IP も使わず、リンク層の上に直接置きます。この仕様は IEEE 802.11（ベンダー固有のアクションフレーム）の上で定めます。802.11 に依る部分を示してあるので、ほかの下位層を後から足せます。ESP-NOW のような会社独自のトランスポートに代わる、オープンなものを目指しています。誰でも、費用も会員の資格もなしに実装できます。
 
 Ascon-AEAD128（NIST SP 800-232）による認証つき暗号化を、相手ごとの選択として使えます（0.1.5 から）。遅延を最も短くするため、既定では使いません。
 
@@ -80,7 +80,7 @@ Ascon-AEAD128（NIST SP 800-232）による認証つき暗号化を、相手ご�
 
 これは個人の Internet-Draft の**編集中の版**で、IETF の形で書いています。**まだ IETF には提出しておらず**、頻繁に変わります。清書の中の定型の文（「This Internet-Draft is submitted ...」や datatracker へのリンク）は、提出した後の文書としての書き方です。
 
-- 仕様の版：0.1.5
+- 仕様の版：0.1.6
 - ワイヤーの版（版の欄）：4（0x04）
 - 想定する位置付け：Experimental（実験的）
 
