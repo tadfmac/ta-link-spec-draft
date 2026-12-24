@@ -230,8 +230,8 @@ reasons:
    resend a Note On that is already too late") without ordering.
 3. Overhead (a secondary factor): LLC/SNAP, IPv4, and UDP headers add
    36 octets to every frame, about 48 microseconds at 6 Mbit/s.  The
-   ta-link fields that replace them are 13 octets (Category, OI,
-   header, and Epoch), a saving of about 31 microseconds per frame,
+   ta-link fields that replace them are 12 octets (Category, OI,
+   header, and Epoch), a saving of about 32 microseconds per frame,
    which is small compared with the preamble and channel access.
 
 ta-link therefore sits directly on the link layer (in this document,
@@ -319,12 +319,12 @@ Three numbers are used, and they are independent of each other:
 
 Specification version:
 : The version of this specification as a document.  This document is
-  specification version 0.1.7.  Earlier private drafts called "v0.1"
+  specification version 0.1.8.  Earlier private drafts called "v0.1"
   to "v0.3" are 0.1.1 to 0.1.3.
 
 Wire version:
 : The value carried in the Version field of every frame ({{header}}).
-  **This specification defines wire version 4 (0x04).**  Each
+  **This specification defines wire version 1 (0x01).**  Each
   specification version states its wire version explicitly; the wire
   version is not derived from the specification version.
 
@@ -338,12 +338,10 @@ compatible extensions that use reserved flags or CTRL subtypes, which
 receivers already ignore) keep the wire version.  Several
 specification versions can therefore share one wire version.
 
-Wire version values are never reused.  Values 0x01 to 0x03 were used
-by earlier private drafts (0.1.1 to 0.1.3) and MUST NOT be assigned
-again.  Value 0x00 is reserved.  Value 0xFF is reserved so that a
-later specification can use it to indicate an extended version field;
-a receiver that implements this specification discards it like any
-other value.
+Specification versions 0.1.7 and earlier used another frame format, with
+other values in their version field; the differences are listed in the
+Change Log.  They do not interoperate with this version, and their
+frames are discarded by the reception checks ({{rx}}).
 
 Because this protocol is experimental, a receiver accepts only its
 own wire version ({{rx}}), and a peer with another wire version
@@ -368,7 +366,7 @@ versions may be defined in a later specification.
 
 Only the following parts of this document depend on 802.11: the
 requirements of {{lower-80211}}; the MAC header ({{machdr}}) and the
-Category and OI ({{oi}}); the form of reception checks 1 and 7
+Category and OI ({{oi}}); the form of reception checks 1 and 6
 ({{rx}}); channel numbers; the defaults in {{constants}} that depend
 on the PHY rate (T_ack and the values derived from it) and the
 maximum data length; and the example frames ({{examples}}).  The
@@ -432,7 +430,10 @@ is implementation-specific.
 3. Receive: deliver received ta-link frames whose destination is the
    station's own link address or the broadcast address, with the
    sender's link address, the received signal strength (RSSI, dBm),
-   and the receive time.
+   the receive time, and the exact length of the frame, without any
+   padding.  The length of the data, the number of sequence numbers in
+   an ACK frame, and the position of the tag of a protected frame are
+   derived from it.
 4. Channel: set and report the operating channel.
 5. Clock: provide a time in microseconds ({{clock}}).
 6. Transmit status (OPTIONAL): report, for each individually addressed
@@ -486,7 +487,7 @@ layer.
 ~~~ ascii-art
 +------------+----------+----+---------+----------+------+-----+
 | MAC header | Category | OI | ta-link | optional | body | FCS |
-|     24     |    1     | 3  | hdr 8   |  0..7    |      |  4  |
+|     24     |    1     | 3  | hdr 7   |  0..7    |      |  4  |
 +------------+----------+----+---------+----------+------+-----+
 ~~~
 {: title="Frame Layout (lengths in octets)"}
@@ -518,7 +519,8 @@ is 32:22:E5 (provisional).  It is a value from the Administratively
 Assigned Identifier (AAI) quadrant of the local address space of
 {{IEEE802c}} (the low four bits of the first octet are 0x2); the other
 bits were chosen at random.  It is not registered, so uniqueness is
-not guaranteed, and receivers also check the Magic and Version fields.
+not guaranteed; frames of another protocol that happens to use the same
+value are discarded only if they fail the checks of {{rx}}.
 If a Company ID is obtained from the IEEE Registration Authority, it
 will replace this value.  Until then, this value is for experiments
 only and MUST NOT be used in products.
@@ -534,18 +536,18 @@ stations are not reliably delivered (see Open Issues).
  0                   1                   2                   3
  0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8 9 0 1
 +-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
-|     Magic     |    Version    |     Type      |     Flags     |
+|    Version    |     Type      |     Flags     | Network ID    |
 +-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
-|      Network ID (LE)          |        Sequence (LE)          |
-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+| Net ID (cont.)|        Sequence (LE)          |
++-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 ~~~
 {: title="ta-link Header"}
 
-Magic:
-: 0x7A (provisional).
+The header is 7 octets long.  It has no field that identifies ta-link:
+the lower layer does that (over 802.11, the OI).
 
 Version:
-: The wire version ({{versions}}).  This specification: 0x04.  A
+: The wire version ({{versions}}).  This specification: 0x01.  A
   receiver MUST discard frames whose Version differs from its own.
 
 Type:
@@ -567,8 +569,9 @@ Sequence:
   each new DATA or CTRL frame, modulo 2^16, and uses the same value
   for retransmissions and for repetitions of the same CTRL
   announcement.  The initial value MUST be chosen at random at each
-  start.  ACK frames carry 0, except protected ACK frames, which
-  carry their ACK counter ({{sec-format}}).
+  start.  In an ACK frame, this field is the first acknowledged
+  sequence number ({{ack-body}}); in a protected ACK frame, it carries
+  the ACK counter ({{sec-format}}).
 
 ## Flags {#flags}
 
@@ -579,29 +582,32 @@ Sequence:
 | 0x04 | PA | Piggybacked ACK field present |
 | 0x08 | RT | DATA: this attempt is a retransmission. ACK: an acknowledged DATA carried RT |
 | 0x10 | SEC | Protected frame ({{sec}}). Individually addressed only |
-| 0x20 | EP | Epoch field present |
+| 0x20 | - | Reserved, as 0x80 |
 | 0x40 | HA | DATA with AR only: link-assisted mode ({{modes}}) |
 | 0x80 | - | Reserved. MUST be 0 on send; ignored on receipt (but covered by the authentication of protected frames) |
 {: title="Flags"}
 
+Because receivers ignore reserved flags, a flag that adds a field to the
+frame cannot be introduced without a new wire version.
+
 ## Optional Fields
 
-When their flags are set, optional fields follow the header in this
-order:
+DATA and CTRL frames carry the following fields after the header, in
+this order.  Timestamp and Piggybacked ACK are present when their flags
+are set; Epoch is always present:
 
 | Field | Flag | Octets | Content |
 |---|---|---|---|
 | Timestamp | TS | 4 | Sender clock when the send was requested, microseconds, modulo 2^32 |
 | Piggybacked ACK | PA | 2 | Sequence number of one DATA frame from the destination being acknowledged |
-| Epoch | EP | 1 | Sender epoch ({{dup}}) |
+| Epoch | - | 1 | Sender epoch ({{dup}}) |
 {: title="Optional Fields"}
 
 In a protected frame, the SEC field ({{sec-format}}) comes first,
 and the optional fields are encrypted together with the body.
 
-DATA and CTRL frames MUST carry the Epoch field.  ACK frames MUST NOT
-carry any optional field.  Receivers discard frames that violate
-either rule ({{rx}}).
+ACK frames MUST NOT carry any of these fields, and TS and PA MUST be 0
+in them.  Receivers discard ACK frames with TS or PA set ({{rx}}).
 
 ## Bodies
 
@@ -612,9 +618,20 @@ the frame length.
 
 ### ACK {#ack-body}
 
-A Count octet n (1 or more) followed by n sequence numbers of 2 octets
-each.  An ACK frame is individually addressed to the sender of the
-acknowledged DATA frames.  Receivers MUST accept n up to at least 8.
+An ACK frame acknowledges n DATA frames (n is 1 or more).  It is
+individually addressed to their sender.
+
+* Without SEC, the Sequence field of the header is the first
+  acknowledged sequence number, and the other n - 1 follow the header,
+  2 octets each.  An ACK frame for one DATA frame is therefore the
+  header alone.
+* In a protected ACK frame, the Sequence field carries the ACK counter
+  ({{sec-format}}), and all n sequence numbers are in the encrypted
+  body, 2 octets each.
+
+n follows from the frame length.  Receivers discard an ACK frame if the
+length of the list is not a multiple of 2 octets, or if a protected ACK
+frame has an empty list.  Receivers MUST accept n up to at least 8.
 
 ### CTRL
 
@@ -647,32 +664,32 @@ checked in this order:
 
 1. It is a ta-link frame of the lower layer: over 802.11, a
    Management Action frame with Category 127 and the OI of {{oi}}.
-2. Magic is 0x7A.
-3. Version equals the receiver's wire version.  Frames discarded for
+2. Version equals the receiver's wire version.  Frames discarded for
    this reason SHOULD be counted separately ({{mib}}).
-4. Type is DATA, ACK, or CTRL.  If SEC is set, the receiver
+3. Type is DATA, ACK, or CTRL.  If SEC is set, the receiver
    implements {{sec}}.
-5. For DATA and CTRL, EP is set; for ACK, TS, PA, and EP are clear.
-6. Network ID equals the receiver's, or it is 0xFFFF and the frame is
+4. For ACK, TS and PA are clear.
+5. Network ID equals the receiver's, or it is 0xFFFF and the frame is
    DATA.
-7. The destination (over 802.11, Address 1) is the receiver's link
+6. The destination (over 802.11, Address 1) is the receiver's link
    address or the broadcast address.  If SEC is set, the destination
    is the receiver's link address.
-8. The frame is long enough for the header, the optional fields
-   indicated by the flags, and the minimum body of its type; if SEC is
-   set, also for the SEC field and the tag.
-9. If SEC is set: the frame passes verification and is decrypted as
-   in {{sec-rx}}.  Check 8 is then applied to the decrypted content.
-10. If SEC is clear and the sender is a peer that requires protection
-    ({{sec-policy}}): the frame is a group addressed DATA frame, or a
-    CTRL frame with subtype SEC Init or SEC Resp.
+7. The frame is long enough for the header, the optional fields
+   indicated by the flags, the Epoch field of DATA and CTRL, and the
+   minimum body of its type; if SEC is set, also for the SEC field and
+   the tag.  For ACK, the list has a valid length ({{ack-body}}).
+8. If SEC is set: the frame passes verification and is decrypted as
+   in {{sec-rx}}.  Check 7 is then applied to the decrypted content.
+9. If SEC is clear and the sender is a peer that requires protection
+   ({{sec-policy}}): the frame is a group addressed DATA frame, or a
+   CTRL frame with subtype SEC Init or SEC Resp.
 
 The following are not errors and are handled as stated:
 
 * AR on a group addressed DATA frame, or on a DATA frame with Network
   ID 0xFFFF: no T-ACK is sent.
 * HA without AR: HA is ignored.
-* The reserved flag 0x80 and reserved CTRL subtypes: ignored.
+* The reserved flags 0x20 and 0x80 and reserved CTRL subtypes: ignored.
 * DATA from a sender that is not a configured peer: delivered without
   duplicate detection, and, if AR is set, acknowledged immediately
   (deferred acknowledgement needs per-peer state).
@@ -1111,7 +1128,7 @@ or "required".  When it is required:
   can send;
 * frames from the peer without SEC are discarded, except group
   addressed DATA (delivered, marked as not protected) and SEC Init and
-  SEC Resp ({{rx}}, check 10);
+  SEC Resp ({{rx}}, check 9);
 * Busy and Channel move are sent to the peer individually addressed
   and protected ({{busy}}, {{chmove}}).
 
@@ -1123,7 +1140,7 @@ suite; otherwise the handshake fails and SEC_FAILED is signalled.
 ~~~ ascii-art
 +--------+----+----+---------+-----+-----------------+------+-----+
 | MAC    |Cat.| OI | ta-link | SEC | optional, body  | tag  | FCS |
-| hdr 24 | 1  | 3  |  hdr 8  |  3  |   (encrypted)   | 8/16 |  4  |
+| hdr 24 | 1  | 3  |  hdr 7  |  3  |   (encrypted)   | 8/16 |  4  |
 +--------+----+----+---------+-----+-----------------+------+-----+
 ~~~
 {: title="Protected Frame Layout (lengths in octets)"}
@@ -1143,14 +1160,13 @@ Counter:
   Sequence field, so the rules for Sequence in {{header}} still hold.
   For ACK frames, it is a separate ACK counter, kept per session,
   that starts at 0 when the session takes effect and increases by one
-  for each ACK frame; protected ACK frames carry its low 16 bits in
-  the Sequence field instead of 0.
+  for each ACK frame.
 
 The frame is protected with Ascon-AEAD128 as follows:
 
 * Key: the key of the sending direction ({{sec-handshake}}).
 * Nonce (16 octets): the ta-link header and the SEC field as sent
-  (11 octets), with the RT bit cleared, followed by 5 zero octets.
+  (10 octets), with the RT bit cleared, followed by 6 zero octets.
 * Associated data: empty.
 * Plaintext: the optional fields and the body.  The ciphertext, which
   has the same length, takes their place, and the tag follows it.
@@ -1163,9 +1179,12 @@ again.
 Nonces never repeat under one key: each direction of a session has its
 own key; within a session, the DATA and CTRL counter and the ACK
 counter each never repeat; and the Type field, which is part of the
-nonce, separates the two counters.  A sender MUST start a new session
-before its counter would return to a value that it has already used in
-the current session.
+nonce, separates the two counters.  Counters are
+compared as signed 32-bit differences ({{dup}}), so a sender MUST start
+a new session before its DATA and CTRL counter has advanced by 2^31
+since the session took effect, or before its ACK counter reaches 2^31,
+and MUST NOT send with the session after that.  The DATA and CTRL
+counter also advances with frames sent to other destinations.
 
 A retransmission of a DATA frame and a repetition of a CTRL frame use
 the same counter and MUST be identical to the first transmission
@@ -1379,8 +1398,7 @@ devices without a wired console.
 
 | Name | Value |
 |---|---|
-| Magic | 0x7A |
-| Wire version (Version field) | 0x04 |
+| Wire version (Version field) | 0x01 |
 | OI | 32:22:E5 (provisional) |
 | Network ID "any" | 0xFFFF |
 | Maximum data length | 1400 octets (implementations may report less) |
@@ -1424,9 +1442,13 @@ described in {{RFC7942}}.
 Reference implementation:
 : Available at
   <eref target="https://github.com/tadfmac/ta-link" brackets="angle"/>
-  under the Apache License 2.0.  Release 0.1.0 implements specification version 0.1.6;
-  version 0.1.7 changes only the text and needs no change in
-  implementations.  It consists of a C99 core with no operating system dependency, with two hardware
+  under the Apache License 2.0.  Version 0.1.1 implements this
+  specification version; release 0.1.0 implements 0.1.6, whose frame
+  format is different.  The measurements in this section were made with
+  the earlier frame format, unless stated otherwise.  With the frame
+  format of this version, frames were exchanged between two ESP32-C6
+  and between an ESP32-C6 and Linux (MT7612U), in both directions, with
+  and without SEC (2026-12-24).  The implementation consists of a C99 core with no operating system dependency, with two hardware
   abstraction layers.  The ESP32 layer supports ESP32-C6 and ESP32-S3
   (ESP-IDF 5.5.4; Arduino esp32 core 3.3.8); it uses non-public Wi-Fi
   driver functions for reception and is therefore pinned to that
@@ -1501,7 +1523,7 @@ Upper layer:
   comparison.
 
 Conformance:
-: The reference implementation sends and accepts Version 0x04 only,
+: The reference implementation sends and accepts Version 0x01 only,
   implements SEC with suites 0x01 and 0x02, applies the reception
   checks of {{rx}}, and always uses the 0.1.4 addressing (Address 1 =
   destination; Address 3 = sender or broadcast).
@@ -1658,7 +1680,7 @@ D0 00 00 00              Frame Control, Duration
 02 00 00 00 00 01        Address 3 = sender
 xx xx                    Sequence Control
 7F 32 22 E5              Category 127, OI
-7A 04 01 61 4C 4D 34 12  Magic, Version, DATA, AR|EP|HA, Net, Seq
+01 01 41 4C 4D 34 12     Version, DATA, AR|HA, Net, Seq
 5A                       Epoch
 90 3C 64                 Data
 ~~~
@@ -1668,42 +1690,42 @@ Address 2 = Address 3 = 02:00:00:00:00:02):
 
 ~~~
 7F 32 22 E5
-7A 04 02 00 4C 4D 00 00  Magic, Version, ACK, no flags, Net, Seq 0
-02 34 12 35 12           Count 2, 0x1234, 0x1235
+01 02 00 4C 4D 34 12     Version, ACK, no flags, Net, 0x1234
+35 12                    0x1235
 ~~~
 
 Group addressed Busy of 14 ms (Address 1 = Address 3 = broadcast):
 
 ~~~
 7F 32 22 E5
-7A 04 03 20 4C 4D 36 12  CTRL, EP, Seq 0x1236
+01 03 00 4C 4D 36 12     Version, CTRL, no flags, Net, Seq 0x1236
 5A 02 0E 00              Epoch, Busy, 14 ms
 ~~~
 
 Protected DATA frame, the same as the first example but with SEC:
 suite 0x01, Session ID 0x01, Counter High 0x0001 (counter 0x00011234),
 and the key of the sending direction 00 01 02 ... 0F.  The nonce is
-7A 04 01 71 4C 4D 34 12 01 01 00 00 00 00 00 00, and the plaintext is
+01 01 51 4C 4D 34 12 01 01 00 00 00 00 00 00 00, and the plaintext is
 the Epoch and the data (5A 90 3C 64):
 
 ~~~
 7F 32 22 E5
-7A 04 01 71 4C 4D 34 12  Magic, Version, DATA, AR|SEC|EP|HA, Net, Seq
+01 01 51 4C 4D 34 12     Version, DATA, AR|SEC|HA, Net, Seq
 01 01 00                 Session ID, Counter High
-80 A7 53 BE              Epoch and data, encrypted
-E6 AD 66 BA 10 96 6A 4D  Tag (leftmost 8 octets)
+5D CB D1 FB              Epoch and data, encrypted
+D5 CA D6 3B D0 9D 54 C3  Tag (leftmost 8 octets)
 ~~~
 
 Protected immediate ACK of that frame in the other direction, with
 the key 10 11 12 ... 1F, ACK counter 0 (nonce
-7A 04 02 10 4C 4D 00 00 01 00 00 00 00 00 00 00):
+01 02 10 4C 4D 00 00 01 00 00 00 00 00 00 00 00):
 
 ~~~
 7F 32 22 E5
-7A 04 02 10 4C 4D 00 00  Magic, Version, ACK, SEC, Net, ACK counter
+01 02 10 4C 4D 00 00     Version, ACK, SEC, Net, ACK counter
 01 00 00                 Session ID, Counter High
-41 9E 53                 Count 1, 0x1234, encrypted
-81 EB 97 CE E7 E5 BC AE  Tag
+06 FD                    0x1234, encrypted
+5F 1C 97 06 F6 90 52 57  Tag
 ~~~
 
 These values were computed with an implementation of Ascon-AEAD128
@@ -1731,6 +1753,7 @@ that matches the known-answer tests of {{SP800-232}}.
 | Group addressed frames not protected | No group keys to manage | Busy and Channel move are sent per peer to peers using SEC |
 | No ordering | A retry does not delay later data | The upper layer reorders if needed |
 | W per peer, R reserved slots | Fixed memory; unresponsive peers do not block others | "Full" refusals when many peers are slow |
+| 7-octet header, no Magic field (new in 0.1.8) | T-ACK for one DATA 4 octets shorter without SEC (84 to 76 microseconds at 6 Mbit/s); DATA 1 octet shorter | The lower layer has to identify ta-link frames and report exact lengths. Not interoperable with 0.1.7 and earlier |
 | Sender epoch | No loss after a peer restart; restarts are signalled | 1 octet per DATA and CTRL |
 | Busy announcement | Sends during a suspension are deferred, not wasted | Only peers that hear it benefit |
 | Clock treated as stopped when it goes back | Operation continues after a time-source fault | Internal time differs from the source |
@@ -1775,9 +1798,9 @@ that matches the known-answer tests of {{SP800-232}}.
 # Open Issues
 
 1. The Organization Identifier: a locally administered value is not
-   sanctioned by {{IEEE802c}} as an OI.  Options: a Company ID from
-   the IEEE Registration Authority, or an IANA-assigned value under an
-   IANA OUI.  Until then the value is for experiments only.
+   sanctioned by {{IEEE802c}} as an OI.  It is to be
+   replaced by a Company ID from the IEEE Registration Authority.
+   Until then the value is for experiments only.
 2. Power saving (wake windows) and retries to sleeping peers.
 3. Per-peer PHY rate.
 4. An independently written implementation and interoperability
@@ -1807,7 +1830,10 @@ that matches the known-answer tests of {{SP800-232}}.
     kept at 48 bits so that a device attached to two lower layers
     could relay frames between them; a lower layer whose stations have
     only 64-bit addresses needs a mapping.  Whether such relaying
-    belongs in ta-link or in the upper layer is open.
+    belongs in ta-link or in the upper layer is open.  A SEC Resp is
+    44 octets from the ta-link header on, so a lower layer with shorter
+    frames would need fragmentation for the handshake, or could not
+    use SEC.
 
 # Change Log
 {:removeInRFC="true"}
@@ -1863,6 +1889,23 @@ that matches the known-answer tests of {{SP800-232}}.
 : Editorial: the location, release, and license of the reference
   implementation added to {{impl-status}}.  Frames and procedures are
   unchanged; the wire version is unchanged.
+
+0.1.8 (2026-12-24):
+: New frame format, not interoperable with 0.1.7 and earlier.  The
+  ta-link header is 7 octets instead of 8: the Magic field (0x7A) is
+  removed, because the lower layer identifies ta-link frames.  The EP
+  flag (0x20) is removed and reserved; the Epoch field is always
+  present in DATA and CTRL frames, as before.  ACK frames no longer
+  have a Count octet, and an ACK frame without SEC carries the first
+  acknowledged sequence number in the Sequence field, which was 0.  The
+  SEC nonce changes with the header (10 octets and 6 zero octets).  The
+  wire version is numbered again from 1 (0x01); earlier versions of
+  this document used the values 0x01 to 0x04 with the previous formats
+  and reserved some values, and those reservations are removed.  The
+  lower layer is required to report the exact frame length.  A session
+  is replaced before its counter has advanced by 2^31 instead of 2^32,
+  because counters are compared as signed values.  The example frames
+  are updated.
 
 # Acknowledgments
 {:numbered="false"}

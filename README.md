@@ -18,11 +18,11 @@ This is the **editor's copy** of an individual Internet-Draft, written in the IE
 
 | | |
 |---|---|
-| Specification version | 0.1.7 |
-| Wire version (Version field) | 4 (0x04) |
+| Specification version | 0.1.8 |
+| Wire version (Version field) | 1 (0x01) |
 | Intended status | Experimental |
 
-Each specification version is tagged in this repository (for example `v0.1.5`). The wire version changes only when frames become incompatible (Section 1.4).
+Each specification version is tagged in this repository (for example `v0.1.5`). The wire version changes only when frames become incompatible (Section 1.4). In 0.1.8 the frame format changed and the wire version was numbered again from 1; 0.1.8 does not interoperate with 0.1.7 and earlier (see the Change Log).
 
 ## Files
 
@@ -80,11 +80,11 @@ Ascon-AEAD128（NIST SP 800-232）による認証つき暗号化を、相手ご�
 
 これは個人の Internet-Draft の**編集中の版**で、IETF の形で書いています。**まだ IETF には提出しておらず**、頻繁に変わります。清書の中の定型の文（「This Internet-Draft is submitted ...」や datatracker へのリンク）は、提出した後の文書としての書き方です。
 
-- 仕様の版：0.1.7
-- ワイヤーの版（版の欄）：4（0x04）
+- 仕様の版：0.1.8
+- ワイヤーの版（版の欄）：1（0x01）
 - 想定する位置付け：Experimental（実験的）
 
-仕様の版ごとに、このリポジトリにタグ（例：`v0.1.5`）を打ちます。ワイヤーの版は、フレームが通じなくなる変更のときだけ変わります（1.4 節）。
+仕様の版ごとに、このリポジトリにタグ（例：`v0.1.5`）を打ちます。ワイヤーの版は、フレームが通じなくなる変更のときだけ変わります（1.4 節）。0.1.8 でフレームの形を変え、ワイヤーの版を 1 から付け直しました。0.1.7 以前とは通じません（変更の履歴を参照）。
 
 ### ファイル
 

@@ -1685,8 +1685,8 @@ resend a Note On that is already too late") without ordering.<a href="#section-1
           <li id="section-1.1-5.3">
             <p id="section-1.1-5.3.1">Overhead (a secondary factor): LLC/SNAP, IPv4, and UDP headers add
 36 octets to every frame, about 48 microseconds at 6 Mbit/s.  The
-ta-link fields that replace them are 13 octets (Category, OI,
-header, and Epoch), a saving of about 31 microseconds per frame,
+ta-link fields that replace them are 12 octets (Category, OI,
+header, and Epoch), a saving of about 32 microseconds per frame,
 which is small compared with the preamble and channel access.<a href="#section-1.1-5.3.1" class="pilcrow">¶</a></p>
 </li>
         </ol>
@@ -1830,14 +1830,14 @@ sessions are derived.  It is never used directly to protect frames.<a href="#sec
           <dt id="section-1.4-2.1">Specification version:</dt>
           <dd style="margin-left: 1.5em" id="section-1.4-2.2">
             <p id="section-1.4-2.2.1">The version of this specification as a document.  This document is
-specification version 0.1.7.  Earlier private drafts called "v0.1"
+specification version 0.1.8.  Earlier private drafts called "v0.1"
 to "v0.3" are 0.1.1 to 0.1.3.<a href="#section-1.4-2.2.1" class="pilcrow">¶</a></p>
 </dd>
           <dd class="break"></dd>
 <dt id="section-1.4-2.3">Wire version:</dt>
           <dd style="margin-left: 1.5em" id="section-1.4-2.4">
             <p id="section-1.4-2.4.1">The value carried in the Version field of every frame (<a href="#header" class="auto internal xref">Section 4.5</a>).
-<strong>This specification defines wire version 4 (0x04).</strong>  Each
+<strong>This specification defines wire version 1 (0x01).</strong>  Each
 specification version states its wire version explicitly; the wire
 version is not derived from the specification version.<a href="#section-1.4-2.4.1" class="pilcrow">¶</a></p>
 </dd>
@@ -1854,12 +1854,10 @@ do not affect interoperation (editorial changes, clarifications, and
 compatible extensions that use reserved flags or CTRL subtypes, which
 receivers already ignore) keep the wire version.  Several
 specification versions can therefore share one wire version.<a href="#section-1.4-3" class="pilcrow">¶</a></p>
-<p id="section-1.4-4">Wire version values are never reused.  Values 0x01 to 0x03 were used
-by earlier private drafts (0.1.1 to 0.1.3) and <span class="bcp14">MUST NOT</span> be assigned
-again.  Value 0x00 is reserved.  Value 0xFF is reserved so that a
-later specification can use it to indicate an extended version field;
-a receiver that implements this specification discards it like any
-other value.<a href="#section-1.4-4" class="pilcrow">¶</a></p>
+<p id="section-1.4-4">Specification versions 0.1.7 and earlier used another frame format, with
+other values in their version field; the differences are listed in the
+Change Log.  They do not interoperate with this version, and their
+frames are discarded by the reception checks (<a href="#rx" class="auto internal xref">Section 5</a>).<a href="#section-1.4-4" class="pilcrow">¶</a></p>
 <p id="section-1.4-5">Because this protocol is experimental, a receiver accepts only its
 own wire version (<a href="#rx" class="auto internal xref">Section 5</a>), and a peer with another wire version
 appears unresponsive.  To make this case visible, receivers count
@@ -1893,7 +1891,7 @@ versions may be defined in a later specification.<a href="#section-1.4-5" class=
         </figcaption></figure>
 <p id="section-2-2">Only the following parts of this document depend on 802.11: the
 requirements of <a href="#lower-80211" class="auto internal xref">Section 3.1</a>; the MAC header (<a href="#machdr" class="auto internal xref">Section 4.3</a>) and the
-Category and OI (<a href="#oi" class="auto internal xref">Section 4.4</a>); the form of reception checks 1 and 7
+Category and OI (<a href="#oi" class="auto internal xref">Section 4.4</a>); the form of reception checks 1 and 6
 (<a href="#rx" class="auto internal xref">Section 5</a>); channel numbers; the defaults in <a href="#constants" class="auto internal xref">Section 13</a> that depend
 on the PHY rate (T_ack and the values derived from it) and the
 maximum data length; and the example frames (<a href="#examples" class="auto internal xref">Appendix A</a>).  The
@@ -1976,7 +1974,10 @@ errors (over 802.11, by the FCS), so that they are not delivered.<a href="#secti
           <p id="section-3-2.3.1">Receive: deliver received ta-link frames whose destination is the
 station's own link address or the broadcast address, with the
 sender's link address, the received signal strength (RSSI, dBm),
-and the receive time.<a href="#section-3-2.3.1" class="pilcrow">¶</a></p>
+the receive time, and the exact length of the frame, without any
+padding.  The length of the data, the number of sequence numbers in
+an ACK frame, and the position of the tag of a protected frame are
+derived from it.<a href="#section-3-2.3.1" class="pilcrow">¶</a></p>
 </li>
         <li id="section-3-2.4">
           <p id="section-3-2.4.1">Channel: set and report the operating channel.<a href="#section-3-2.4.1" class="pilcrow">¶</a></p>
@@ -2067,7 +2068,7 @@ layer.<a href="#section-4.2-1" class="pilcrow">¶</a></p>
 <pre>
 +------------+----------+----+---------+----------+------+-----+
 | MAC header | Category | OI | ta-link | optional | body | FCS |
-|     24     |    1     | 3  | hdr 8   |  0..7    |      |  4  |
+|     24     |    1     | 3  | hdr 7   |  0..7    |      |  4  |
 +------------+----------+----+---------+----------+------+-----+
 </pre>
 </div>
@@ -2137,7 +2138,8 @@ is 32:22:E5 (provisional).  It is a value from the Administratively
 Assigned Identifier (AAI) quadrant of the local address space of
 <span>[<a href="#IEEE802c" class="cite xref">IEEE802c</a>]</span> (the low four bits of the first octet are 0x2); the other
 bits were chosen at random.  It is not registered, so uniqueness is
-not guaranteed, and receivers also check the Magic and Version fields.
+not guaranteed; frames of another protocol that happens to use the same
+value are discarded only if they fail the checks of <a href="#rx" class="auto internal xref">Section 5</a>.
 If a Company ID is obtained from the IEEE Registration Authority, it
 will replace this value.  Until then, this value is for experiments
 only and <span class="bcp14">MUST NOT</span> be used in products.<a href="#section-4.4-1" class="pilcrow">¶</a></p>
@@ -2158,55 +2160,53 @@ stations are not reliably delivered (see Open Issues).<a href="#section-4.4-2" c
  0                   1                   2                   3
  0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8 9 0 1
 +-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
-|     Magic     |    Version    |     Type      |     Flags     |
+|    Version    |     Type      |     Flags     | Network ID    |
 +-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
-|      Network ID (LE)          |        Sequence (LE)          |
-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+| Net ID (cont.)|        Sequence (LE)          |
++-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 </pre>
 </div>
 <figcaption><a href="#figure-3" class="selfRef">Figure 3</a>:
 <a href="#name-ta-link-header-2" class="selfRef">ta-link Header</a>
           </figcaption></figure>
-<span class="break"></span><dl class="dlParallel" id="section-4.5-2">
-          <dt id="section-4.5-2.1">Magic:</dt>
-          <dd style="margin-left: 1.5em" id="section-4.5-2.2">
-            <p id="section-4.5-2.2.1">0x7A (provisional).<a href="#section-4.5-2.2.1" class="pilcrow">¶</a></p>
+<p id="section-4.5-2">The header is 7 octets long.  It has no field that identifies ta-link:
+the lower layer does that (over 802.11, the OI).<a href="#section-4.5-2" class="pilcrow">¶</a></p>
+<span class="break"></span><dl class="dlParallel" id="section-4.5-3">
+          <dt id="section-4.5-3.1">Version:</dt>
+          <dd style="margin-left: 1.5em" id="section-4.5-3.2">
+            <p id="section-4.5-3.2.1">The wire version (<a href="#versions" class="auto internal xref">Section 1.4</a>).  This specification: 0x01.  A
+receiver <span class="bcp14">MUST</span> discard frames whose Version differs from its own.<a href="#section-4.5-3.2.1" class="pilcrow">¶</a></p>
 </dd>
           <dd class="break"></dd>
-<dt id="section-4.5-2.3">Version:</dt>
-          <dd style="margin-left: 1.5em" id="section-4.5-2.4">
-            <p id="section-4.5-2.4.1">The wire version (<a href="#versions" class="auto internal xref">Section 1.4</a>).  This specification: 0x04.  A
-receiver <span class="bcp14">MUST</span> discard frames whose Version differs from its own.<a href="#section-4.5-2.4.1" class="pilcrow">¶</a></p>
+<dt id="section-4.5-3.3">Type:</dt>
+          <dd style="margin-left: 1.5em" id="section-4.5-3.4">
+            <p id="section-4.5-3.4.1">1 = DATA, 2 = ACK, 3 = CTRL.  Other values are reserved; receivers
+discard frames with them.<a href="#section-4.5-3.4.1" class="pilcrow">¶</a></p>
 </dd>
           <dd class="break"></dd>
-<dt id="section-4.5-2.5">Type:</dt>
-          <dd style="margin-left: 1.5em" id="section-4.5-2.6">
-            <p id="section-4.5-2.6.1">1 = DATA, 2 = ACK, 3 = CTRL.  Other values are reserved; receivers
-discard frames with them.<a href="#section-4.5-2.6.1" class="pilcrow">¶</a></p>
+<dt id="section-4.5-3.5">Flags:</dt>
+          <dd style="margin-left: 1.5em" id="section-4.5-3.6">
+            <p id="section-4.5-3.6.1">See <a href="#flags" class="auto internal xref">Section 4.6</a>.<a href="#section-4.5-3.6.1" class="pilcrow">¶</a></p>
 </dd>
           <dd class="break"></dd>
-<dt id="section-4.5-2.7">Flags:</dt>
-          <dd style="margin-left: 1.5em" id="section-4.5-2.8">
-            <p id="section-4.5-2.8.1">See <a href="#flags" class="auto internal xref">Section 4.6</a>.<a href="#section-4.5-2.8.1" class="pilcrow">¶</a></p>
-</dd>
-          <dd class="break"></dd>
-<dt id="section-4.5-2.9">Network ID:</dt>
-          <dd style="margin-left: 1.5em" id="section-4.5-2.10">
-            <p id="section-4.5-2.10.1">Chosen by the upper layer.  0xFFFF means "any network" and is used
+<dt id="section-4.5-3.7">Network ID:</dt>
+          <dd style="margin-left: 1.5em" id="section-4.5-3.8">
+            <p id="section-4.5-3.8.1">Chosen by the upper layer.  0xFFFF means "any network" and is used
 only for discovery: only DATA frames without acknowledgement <span class="bcp14">MAY</span>
 carry it, and every receiver accepts such frames regardless of its
 own Network ID.  ACK and CTRL frames never cross networks
-(<a href="#rx" class="auto internal xref">Section 5</a>).<a href="#section-4.5-2.10.1" class="pilcrow">¶</a></p>
+(<a href="#rx" class="auto internal xref">Section 5</a>).<a href="#section-4.5-3.8.1" class="pilcrow">¶</a></p>
 </dd>
           <dd class="break"></dd>
-<dt id="section-4.5-2.11">Sequence:</dt>
-          <dd style="margin-left: 1.5em" id="section-4.5-2.12">
-            <p id="section-4.5-2.12.1">Per-sender sequence number.  The sender increments it by one for
+<dt id="section-4.5-3.9">Sequence:</dt>
+          <dd style="margin-left: 1.5em" id="section-4.5-3.10">
+            <p id="section-4.5-3.10.1">Per-sender sequence number.  The sender increments it by one for
 each new DATA or CTRL frame, modulo 2^16, and uses the same value
 for retransmissions and for repetitions of the same CTRL
 announcement.  The initial value <span class="bcp14">MUST</span> be chosen at random at each
-start.  ACK frames carry 0, except protected ACK frames, which
-carry their ACK counter (<a href="#sec-format" class="auto internal xref">Section 10.4</a>).<a href="#section-4.5-2.12.1" class="pilcrow">¶</a></p>
+start.  In an ACK frame, this field is the first acknowledged
+sequence number (<a href="#ack-body" class="auto internal xref">Section 4.8.2</a>); in a protected ACK frame, it carries
+the ACK counter (<a href="#sec-format" class="auto internal xref">Section 10.4</a>).<a href="#section-4.5-3.10.1" class="pilcrow">¶</a></p>
 </dd>
         <dd class="break"></dd>
 </dl>
@@ -2257,8 +2257,8 @@ carry their ACK counter (<a href="#sec-format" class="auto internal xref">Sectio
             </tr>
             <tr>
               <td class="text-left" rowspan="1" colspan="1">0x20</td>
-              <td class="text-left" rowspan="1" colspan="1">EP</td>
-              <td class="text-left" rowspan="1" colspan="1">Epoch field present</td>
+              <td class="text-left" rowspan="1" colspan="1">-</td>
+              <td class="text-left" rowspan="1" colspan="1">Reserved, as 0x80</td>
             </tr>
             <tr>
               <td class="text-left" rowspan="1" colspan="1">0x40</td>
@@ -2272,6 +2272,8 @@ carry their ACK counter (<a href="#sec-format" class="auto internal xref">Sectio
             </tr>
           </tbody>
         </table>
+<p id="section-4.6-2">Because receivers ignore reserved flags, a flag that adds a field to the
+frame cannot be introduced without a new wire version.<a href="#section-4.6-2" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="optional-fields">
@@ -2279,8 +2281,9 @@ carry their ACK counter (<a href="#sec-format" class="auto internal xref">Sectio
         <h3 id="name-optional-fields">
 <a href="#section-4.7" class="section-number selfRef">4.7. </a><a href="#name-optional-fields" class="section-name selfRef">Optional Fields</a>
         </h3>
-<p id="section-4.7-1">When their flags are set, optional fields follow the header in this
-order:<a href="#section-4.7-1" class="pilcrow">¶</a></p>
+<p id="section-4.7-1">DATA and CTRL frames carry the following fields after the header, in
+this order.  Timestamp and Piggybacked ACK are present when their flags
+are set; Epoch is always present:<a href="#section-4.7-1" class="pilcrow">¶</a></p>
 <span id="name-optional-fields-2"></span><table class="center" id="table-3">
           <caption>
 <a href="#table-3" class="selfRef">Table 3</a>:
@@ -2309,7 +2312,7 @@ order:<a href="#section-4.7-1" class="pilcrow">¶</a></p>
             </tr>
             <tr>
               <td class="text-left" rowspan="1" colspan="1">Epoch</td>
-              <td class="text-left" rowspan="1" colspan="1">EP</td>
+              <td class="text-left" rowspan="1" colspan="1">-</td>
               <td class="text-left" rowspan="1" colspan="1">1</td>
               <td class="text-left" rowspan="1" colspan="1">Sender epoch (<a href="#dup" class="auto internal xref">Section 7</a>)</td>
             </tr>
@@ -2317,9 +2320,8 @@ order:<a href="#section-4.7-1" class="pilcrow">¶</a></p>
         </table>
 <p id="section-4.7-3">In a protected frame, the SEC field (<a href="#sec-format" class="auto internal xref">Section 10.4</a>) comes first,
 and the optional fields are encrypted together with the body.<a href="#section-4.7-3" class="pilcrow">¶</a></p>
-<p id="section-4.7-4">DATA and CTRL frames <span class="bcp14">MUST</span> carry the Epoch field.  ACK frames <span class="bcp14">MUST NOT</span>
-carry any optional field.  Receivers discard frames that violate
-either rule (<a href="#rx" class="auto internal xref">Section 5</a>).<a href="#section-4.7-4" class="pilcrow">¶</a></p>
+<p id="section-4.7-4">ACK frames <span class="bcp14">MUST NOT</span> carry any of these fields, and TS and PA <span class="bcp14">MUST</span> be 0
+in them.  Receivers discard ACK frames with TS or PA set (<a href="#rx" class="auto internal xref">Section 5</a>).<a href="#section-4.7-4" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="bodies">
@@ -2341,9 +2343,24 @@ the frame length.<a href="#section-4.8.1-1" class="pilcrow">¶</a></p>
           <h4 id="name-ack">
 <a href="#section-4.8.2" class="section-number selfRef">4.8.2. </a><a href="#name-ack" class="section-name selfRef">ACK</a>
           </h4>
-<p id="section-4.8.2-1">A Count octet n (1 or more) followed by n sequence numbers of 2 octets
-each.  An ACK frame is individually addressed to the sender of the
-acknowledged DATA frames.  Receivers <span class="bcp14">MUST</span> accept n up to at least 8.<a href="#section-4.8.2-1" class="pilcrow">¶</a></p>
+<p id="section-4.8.2-1">An ACK frame acknowledges n DATA frames (n is 1 or more).  It is
+individually addressed to their sender.<a href="#section-4.8.2-1" class="pilcrow">¶</a></p>
+<ul class="normal">
+<li class="normal" id="section-4.8.2-2.1">
+              <p id="section-4.8.2-2.1.1">Without SEC, the Sequence field of the header is the first
+acknowledged sequence number, and the other n - 1 follow the header,
+2 octets each.  An ACK frame for one DATA frame is therefore the
+header alone.<a href="#section-4.8.2-2.1.1" class="pilcrow">¶</a></p>
+</li>
+            <li class="normal" id="section-4.8.2-2.2">
+              <p id="section-4.8.2-2.2.1">In a protected ACK frame, the Sequence field carries the ACK counter
+(<a href="#sec-format" class="auto internal xref">Section 10.4</a>), and all n sequence numbers are in the encrypted
+body, 2 octets each.<a href="#section-4.8.2-2.2.1" class="pilcrow">¶</a></p>
+</li>
+          </ul>
+<p id="section-4.8.2-3">n follows from the frame length.  Receivers discard an ACK frame if the
+length of the list is not a multiple of 2 octets, or if a protected ACK
+frame has an empty list.  Receivers <span class="bcp14">MUST</span> accept n up to at least 8.<a href="#section-4.8.2-3" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="ctrl">
@@ -2425,41 +2442,39 @@ checked in this order:<a href="#section-5-1" class="pilcrow">¶</a></p>
 Management Action frame with Category 127 and the OI of <a href="#oi" class="auto internal xref">Section 4.4</a>.<a href="#section-5-2.1.1" class="pilcrow">¶</a></p>
 </li>
         <li id="section-5-2.2">
-          <p id="section-5-2.2.1">Magic is 0x7A.<a href="#section-5-2.2.1" class="pilcrow">¶</a></p>
+          <p id="section-5-2.2.1">Version equals the receiver's wire version.  Frames discarded for
+this reason <span class="bcp14">SHOULD</span> be counted separately (<a href="#mib" class="auto internal xref">Section 12</a>).<a href="#section-5-2.2.1" class="pilcrow">¶</a></p>
 </li>
         <li id="section-5-2.3">
-          <p id="section-5-2.3.1">Version equals the receiver's wire version.  Frames discarded for
-this reason <span class="bcp14">SHOULD</span> be counted separately (<a href="#mib" class="auto internal xref">Section 12</a>).<a href="#section-5-2.3.1" class="pilcrow">¶</a></p>
+          <p id="section-5-2.3.1">Type is DATA, ACK, or CTRL.  If SEC is set, the receiver
+implements <a href="#sec" class="auto internal xref">Section 10</a>.<a href="#section-5-2.3.1" class="pilcrow">¶</a></p>
 </li>
         <li id="section-5-2.4">
-          <p id="section-5-2.4.1">Type is DATA, ACK, or CTRL.  If SEC is set, the receiver
-implements <a href="#sec" class="auto internal xref">Section 10</a>.<a href="#section-5-2.4.1" class="pilcrow">¶</a></p>
+          <p id="section-5-2.4.1">For ACK, TS and PA are clear.<a href="#section-5-2.4.1" class="pilcrow">¶</a></p>
 </li>
         <li id="section-5-2.5">
-          <p id="section-5-2.5.1">For DATA and CTRL, EP is set; for ACK, TS, PA, and EP are clear.<a href="#section-5-2.5.1" class="pilcrow">¶</a></p>
+          <p id="section-5-2.5.1">Network ID equals the receiver's, or it is 0xFFFF and the frame is
+DATA.<a href="#section-5-2.5.1" class="pilcrow">¶</a></p>
 </li>
         <li id="section-5-2.6">
-          <p id="section-5-2.6.1">Network ID equals the receiver's, or it is 0xFFFF and the frame is
-DATA.<a href="#section-5-2.6.1" class="pilcrow">¶</a></p>
+          <p id="section-5-2.6.1">The destination (over 802.11, Address 1) is the receiver's link
+address or the broadcast address.  If SEC is set, the destination
+is the receiver's link address.<a href="#section-5-2.6.1" class="pilcrow">¶</a></p>
 </li>
         <li id="section-5-2.7">
-          <p id="section-5-2.7.1">The destination (over 802.11, Address 1) is the receiver's link
-address or the broadcast address.  If SEC is set, the destination
-is the receiver's link address.<a href="#section-5-2.7.1" class="pilcrow">¶</a></p>
+          <p id="section-5-2.7.1">The frame is long enough for the header, the optional fields
+indicated by the flags, the Epoch field of DATA and CTRL, and the
+minimum body of its type; if SEC is set, also for the SEC field and
+the tag.  For ACK, the list has a valid length (<a href="#ack-body" class="auto internal xref">Section 4.8.2</a>).<a href="#section-5-2.7.1" class="pilcrow">¶</a></p>
 </li>
         <li id="section-5-2.8">
-          <p id="section-5-2.8.1">The frame is long enough for the header, the optional fields
-indicated by the flags, and the minimum body of its type; if SEC is
-set, also for the SEC field and the tag.<a href="#section-5-2.8.1" class="pilcrow">¶</a></p>
+          <p id="section-5-2.8.1">If SEC is set: the frame passes verification and is decrypted as
+in <a href="#sec-rx" class="auto internal xref">Section 10.5</a>.  Check 7 is then applied to the decrypted content.<a href="#section-5-2.8.1" class="pilcrow">¶</a></p>
 </li>
         <li id="section-5-2.9">
-          <p id="section-5-2.9.1">If SEC is set: the frame passes verification and is decrypted as
-in <a href="#sec-rx" class="auto internal xref">Section 10.5</a>.  Check 8 is then applied to the decrypted content.<a href="#section-5-2.9.1" class="pilcrow">¶</a></p>
-</li>
-        <li id="section-5-2.10">
-          <p id="section-5-2.10.1">If SEC is clear and the sender is a peer that requires protection
+          <p id="section-5-2.9.1">If SEC is clear and the sender is a peer that requires protection
 (<a href="#sec-policy" class="auto internal xref">Section 10.3</a>): the frame is a group addressed DATA frame, or a
-CTRL frame with subtype SEC Init or SEC Resp.<a href="#section-5-2.10.1" class="pilcrow">¶</a></p>
+CTRL frame with subtype SEC Init or SEC Resp.<a href="#section-5-2.9.1" class="pilcrow">¶</a></p>
 </li>
       </ol>
 <p id="section-5-3">The following are not errors and are handled as stated:<a href="#section-5-3" class="pilcrow">¶</a></p>
@@ -2472,7 +2487,7 @@ ID 0xFFFF: no T-ACK is sent.<a href="#section-5-4.1.1" class="pilcrow">¶</a></p
           <p id="section-5-4.2.1">HA without AR: HA is ignored.<a href="#section-5-4.2.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="section-5-4.3">
-          <p id="section-5-4.3.1">The reserved flag 0x80 and reserved CTRL subtypes: ignored.<a href="#section-5-4.3.1" class="pilcrow">¶</a></p>
+          <p id="section-5-4.3.1">The reserved flags 0x20 and 0x80 and reserved CTRL subtypes: ignored.<a href="#section-5-4.3.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="section-5-4.4">
           <p id="section-5-4.4.1">DATA from a sender that is not a configured peer: delivered without
@@ -3109,7 +3124,7 @@ can send;<a href="#section-10.3-2.2.1" class="pilcrow">¶</a></p>
           <li class="normal" id="section-10.3-2.3">
             <p id="section-10.3-2.3.1">frames from the peer without SEC are discarded, except group
 addressed DATA (delivered, marked as not protected) and SEC Init and
-SEC Resp (<a href="#rx" class="auto internal xref">Section 5</a>, check 10);<a href="#section-10.3-2.3.1" class="pilcrow">¶</a></p>
+SEC Resp (<a href="#rx" class="auto internal xref">Section 5</a>, check 9);<a href="#section-10.3-2.3.1" class="pilcrow">¶</a></p>
 </li>
           <li class="normal" id="section-10.3-2.4">
             <p id="section-10.3-2.4.1">Busy and Channel move are sent to the peer individually addressed
@@ -3130,7 +3145,7 @@ suite; otherwise the handshake fails and SEC_FAILED is signalled.<a href="#secti
 <pre>
 +--------+----+----+---------+-----+-----------------+------+-----+
 | MAC    |Cat.| OI | ta-link | SEC | optional, body  | tag  | FCS |
-| hdr 24 | 1  | 3  |  hdr 8  |  3  |   (encrypted)   | 8/16 |  4  |
+| hdr 24 | 1  | 3  |  hdr 7  |  3  |   (encrypted)   | 8/16 |  4  |
 +--------+----+----+---------+-----+-----------------+------+-----+
 </pre>
 </div>
@@ -3158,8 +3173,7 @@ sender keeps a 32-bit counter and puts its low 16 bits in the
 Sequence field, so the rules for Sequence in <a href="#header" class="auto internal xref">Section 4.5</a> still hold.
 For ACK frames, it is a separate ACK counter, kept per session,
 that starts at 0 when the session takes effect and increases by one
-for each ACK frame; protected ACK frames carry its low 16 bits in
-the Sequence field instead of 0.<a href="#section-10.4-2.6.1" class="pilcrow">¶</a></p>
+for each ACK frame.<a href="#section-10.4-2.6.1" class="pilcrow">¶</a></p>
 </dd>
         <dd class="break"></dd>
 </dl>
@@ -3170,7 +3184,7 @@ the Sequence field instead of 0.<a href="#section-10.4-2.6.1" class="pilcrow">¶
 </li>
           <li class="normal" id="section-10.4-4.2">
             <p id="section-10.4-4.2.1">Nonce (16 octets): the ta-link header and the SEC field as sent
-(11 octets), with the RT bit cleared, followed by 5 zero octets.<a href="#section-10.4-4.2.1" class="pilcrow">¶</a></p>
+(10 octets), with the RT bit cleared, followed by 6 zero octets.<a href="#section-10.4-4.2.1" class="pilcrow">¶</a></p>
 </li>
           <li class="normal" id="section-10.4-4.3">
             <p id="section-10.4-4.3.1">Associated data: empty.<a href="#section-10.4-4.3.1" class="pilcrow">¶</a></p>
@@ -3187,9 +3201,12 @@ again.<a href="#section-10.4-5" class="pilcrow">¶</a></p>
 <p id="section-10.4-6">Nonces never repeat under one key: each direction of a session has its
 own key; within a session, the DATA and CTRL counter and the ACK
 counter each never repeat; and the Type field, which is part of the
-nonce, separates the two counters.  A sender <span class="bcp14">MUST</span> start a new session
-before its counter would return to a value that it has already used in
-the current session.<a href="#section-10.4-6" class="pilcrow">¶</a></p>
+nonce, separates the two counters.  Counters are
+compared as signed 32-bit differences (<a href="#dup" class="auto internal xref">Section 7</a>), so a sender <span class="bcp14">MUST</span> start
+a new session before its DATA and CTRL counter has advanced by 2^31
+since the session took effect, or before its ACK counter reaches 2^31,
+and <span class="bcp14">MUST NOT</span> send with the session after that.  The DATA and CTRL
+counter also advances with frames sent to other destinations.<a href="#section-10.4-6" class="pilcrow">¶</a></p>
 <p id="section-10.4-7">A retransmission of a DATA frame and a repetition of a CTRL frame use
 the same counter and <span class="bcp14">MUST</span> be identical to the first transmission
 except for RT.  A sender <span class="bcp14">MUST NOT</span> protect different content with the
@@ -3475,12 +3492,8 @@ devices without a wired console.<a href="#section-12-2" class="pilcrow">¶</a></
         </thead>
         <tbody>
           <tr>
-            <td class="text-left" rowspan="1" colspan="1">Magic</td>
-            <td class="text-left" rowspan="1" colspan="1">0x7A</td>
-          </tr>
-          <tr>
             <td class="text-left" rowspan="1" colspan="1">Wire version (Version field)</td>
-            <td class="text-left" rowspan="1" colspan="1">0x04</td>
+            <td class="text-left" rowspan="1" colspan="1">0x01</td>
           </tr>
           <tr>
             <td class="text-left" rowspan="1" colspan="1">OI</td>
@@ -3608,9 +3621,13 @@ described in <span>[<a href="#RFC7942" class="cite xref">RFC7942</a>]</span>.<a 
         <dd style="margin-left: 1.5em" id="section-14-3.2">
           <p id="section-14-3.2.1">Available at
 <span>&lt;<a href="https://github.com/tadfmac/ta-link">https://github.com/tadfmac/ta-link</a>&gt;</span>
-under the Apache License 2.0.  Release 0.1.0 implements specification version 0.1.6;
-version 0.1.7 changes only the text and needs no change in
-implementations.  It consists of a C99 core with no operating system dependency, with two hardware
+under the Apache License 2.0.  Version 0.1.1 implements this
+specification version; release 0.1.0 implements 0.1.6, whose frame
+format is different.  The measurements in this section were made with
+the earlier frame format, unless stated otherwise.  With the frame
+format of this version, frames were exchanged between two ESP32-C6
+and between an ESP32-C6 and Linux (MT7612U), in both directions, with
+and without SEC (2026-12-24).  The implementation consists of a C99 core with no operating system dependency, with two hardware
 abstraction layers.  The ESP32 layer supports ESP32-C6 and ESP32-S3
 (ESP-IDF 5.5.4; Arduino esp32 core 3.3.8); it uses non-public Wi-Fi
 driver functions for reception and is therefore pinned to that
@@ -3734,7 +3751,7 @@ comparison.<a href="#section-14-5.6.1" class="pilcrow">¶</a></p>
         <dd class="break"></dd>
 <dt id="section-14-5.7">Conformance:</dt>
         <dd style="margin-left: 1.5em" id="section-14-5.8">
-          <p id="section-14-5.8.1">The reference implementation sends and accepts Version 0x04 only,
+          <p id="section-14-5.8.1">The reference implementation sends and accepts Version 0x01 only,
 implements SEC with suites 0x01 and 0x02, applies the reception
 checks of <a href="#rx" class="auto internal xref">Section 5</a>, and always uses the 0.1.4 addressing (Address 1 =
 destination; Address 3 = sender or broadcast).<a href="#section-14-5.8.1" class="pilcrow">¶</a></p>
@@ -4084,7 +4101,7 @@ D0 00 00 00              Frame Control, Duration
 02 00 00 00 00 01        Address 3 = sender
 xx xx                    Sequence Control
 7F 32 22 E5              Category 127, OI
-7A 04 01 61 4C 4D 34 12  Magic, Version, DATA, AR|EP|HA, Net, Seq
+01 01 41 4C 4D 34 12     Version, DATA, AR|HA, Net, Seq
 5A                       Epoch
 90 3C 64                 Data
 </pre><a href="#appendix-A-2" class="pilcrow">¶</a>
@@ -4094,42 +4111,42 @@ Address 2 = Address 3 = 02:00:00:00:00:02):<a href="#appendix-A-3" class="pilcro
 <div class="alignLeft art-text artwork" id="appendix-A-4">
 <pre>
 7F 32 22 E5
-7A 04 02 00 4C 4D 00 00  Magic, Version, ACK, no flags, Net, Seq 0
-02 34 12 35 12           Count 2, 0x1234, 0x1235
+01 02 00 4C 4D 34 12     Version, ACK, no flags, Net, 0x1234
+35 12                    0x1235
 </pre><a href="#appendix-A-4" class="pilcrow">¶</a>
 </div>
 <p id="appendix-A-5">Group addressed Busy of 14 ms (Address 1 = Address 3 = broadcast):<a href="#appendix-A-5" class="pilcrow">¶</a></p>
 <div class="alignLeft art-text artwork" id="appendix-A-6">
 <pre>
 7F 32 22 E5
-7A 04 03 20 4C 4D 36 12  CTRL, EP, Seq 0x1236
+01 03 00 4C 4D 36 12     Version, CTRL, no flags, Net, Seq 0x1236
 5A 02 0E 00              Epoch, Busy, 14 ms
 </pre><a href="#appendix-A-6" class="pilcrow">¶</a>
 </div>
 <p id="appendix-A-7">Protected DATA frame, the same as the first example but with SEC:
 suite 0x01, Session ID 0x01, Counter High 0x0001 (counter 0x00011234),
 and the key of the sending direction 00 01 02 ... 0F.  The nonce is
-7A 04 01 71 4C 4D 34 12 01 01 00 00 00 00 00 00, and the plaintext is
+01 01 51 4C 4D 34 12 01 01 00 00 00 00 00 00 00, and the plaintext is
 the Epoch and the data (5A 90 3C 64):<a href="#appendix-A-7" class="pilcrow">¶</a></p>
 <div class="alignLeft art-text artwork" id="appendix-A-8">
 <pre>
 7F 32 22 E5
-7A 04 01 71 4C 4D 34 12  Magic, Version, DATA, AR|SEC|EP|HA, Net, Seq
+01 01 51 4C 4D 34 12     Version, DATA, AR|SEC|HA, Net, Seq
 01 01 00                 Session ID, Counter High
-80 A7 53 BE              Epoch and data, encrypted
-E6 AD 66 BA 10 96 6A 4D  Tag (leftmost 8 octets)
+5D CB D1 FB              Epoch and data, encrypted
+D5 CA D6 3B D0 9D 54 C3  Tag (leftmost 8 octets)
 </pre><a href="#appendix-A-8" class="pilcrow">¶</a>
 </div>
 <p id="appendix-A-9">Protected immediate ACK of that frame in the other direction, with
 the key 10 11 12 ... 1F, ACK counter 0 (nonce
-7A 04 02 10 4C 4D 00 00 01 00 00 00 00 00 00 00):<a href="#appendix-A-9" class="pilcrow">¶</a></p>
+01 02 10 4C 4D 00 00 01 00 00 00 00 00 00 00 00):<a href="#appendix-A-9" class="pilcrow">¶</a></p>
 <div class="alignLeft art-text artwork" id="appendix-A-10">
 <pre>
 7F 32 22 E5
-7A 04 02 10 4C 4D 00 00  Magic, Version, ACK, SEC, Net, ACK counter
+01 02 10 4C 4D 00 00     Version, ACK, SEC, Net, ACK counter
 01 00 00                 Session ID, Counter High
-41 9E 53                 Count 1, 0x1234, encrypted
-81 EB 97 CE E7 E5 BC AE  Tag
+06 FD                    0x1234, encrypted
+5F 1C 97 06 F6 90 52 57  Tag
 </pre><a href="#appendix-A-10" class="pilcrow">¶</a>
 </div>
 <p id="appendix-A-11">These values were computed with an implementation of Ascon-AEAD128
@@ -4246,6 +4263,11 @@ that matches the known-answer tests of <span>[<a href="#SP800-232" class="cite x
             <td class="text-left" rowspan="1" colspan="1">"Full" refusals when many peers are slow</td>
           </tr>
           <tr>
+            <td class="text-left" rowspan="1" colspan="1">7-octet header, no Magic field (new in 0.1.8)</td>
+            <td class="text-left" rowspan="1" colspan="1">T-ACK for one DATA 4 octets shorter without SEC (84 to 76 microseconds at 6 Mbit/s); DATA 1 octet shorter</td>
+            <td class="text-left" rowspan="1" colspan="1">The lower layer has to identify ta-link frames and report exact lengths. Not interoperable with 0.1.7 and earlier</td>
+          </tr>
+          <tr>
             <td class="text-left" rowspan="1" colspan="1">Sender epoch</td>
             <td class="text-left" rowspan="1" colspan="1">No loss after a peer restart; restarts are signalled</td>
             <td class="text-left" rowspan="1" colspan="1">1 octet per DATA and CTRL</td>
@@ -4346,9 +4368,9 @@ use is individually addressed.<a href="#appendix-C-1.14.1" class="pilcrow">¶</a
 <ol start="1" type="1" class="normal type-1" id="appendix-D-1">
 <li id="appendix-D-1.1">
           <p id="appendix-D-1.1.1">The Organization Identifier: a locally administered value is not
-sanctioned by <span>[<a href="#IEEE802c" class="cite xref">IEEE802c</a>]</span> as an OI.  Options: a Company ID from
-the IEEE Registration Authority, or an IANA-assigned value under an
-IANA OUI.  Until then the value is for experiments only.<a href="#appendix-D-1.1.1" class="pilcrow">¶</a></p>
+sanctioned by <span>[<a href="#IEEE802c" class="cite xref">IEEE802c</a>]</span> as an OI.  It is to be
+replaced by a Company ID from the IEEE Registration Authority.
+Until then the value is for experiments only.<a href="#appendix-D-1.1.1" class="pilcrow">¶</a></p>
 </li>
         <li id="appendix-D-1.2">
           <p id="appendix-D-1.2.1">Power saving (wake windows) and retries to sleeping peers.<a href="#appendix-D-1.2.1" class="pilcrow">¶</a></p>
@@ -4402,7 +4424,10 @@ retransmissions and the precomputation of nonces when flags vary.<a href="#appen
 kept at 48 bits so that a device attached to two lower layers
 could relay frames between them; a lower layer whose stations have
 only 64-bit addresses needs a mapping.  Whether such relaying
-belongs in ta-link or in the upper layer is open.<a href="#appendix-D-1.13.1" class="pilcrow">¶</a></p>
+belongs in ta-link or in the upper layer is open.  A SEC Resp is
+44 octets from the ta-link header on, so a lower layer with shorter
+frames would need fragmentation for the handshake, or could not
+use SEC.<a href="#appendix-D-1.13.1" class="pilcrow">¶</a></p>
 </li>
       </ol>
 </section>
@@ -4478,6 +4503,25 @@ procedures are unchanged; the wire version is unchanged.<a href="#appendix-E-2.1
           <p id="appendix-E-2.14.1">Editorial: the location, release, and license of the reference
 implementation added to <a href="#impl-status" class="auto internal xref">Section 14</a>.  Frames and procedures are
 unchanged; the wire version is unchanged.<a href="#appendix-E-2.14.1" class="pilcrow">¶</a></p>
+</dd>
+        <dd class="break"></dd>
+<dt id="appendix-E-2.15">0.1.8 (2026-12-24):</dt>
+        <dd style="margin-left: 1.5em" id="appendix-E-2.16">
+          <p id="appendix-E-2.16.1">New frame format, not interoperable with 0.1.7 and earlier.  The
+ta-link header is 7 octets instead of 8: the Magic field (0x7A) is
+removed, because the lower layer identifies ta-link frames.  The EP
+flag (0x20) is removed and reserved; the Epoch field is always
+present in DATA and CTRL frames, as before.  ACK frames no longer
+have a Count octet, and an ACK frame without SEC carries the first
+acknowledged sequence number in the Sequence field, which was 0.  The
+SEC nonce changes with the header (10 octets and 6 zero octets).  The
+wire version is numbered again from 1 (0x01); earlier versions of
+this document used the values 0x01 to 0x04 with the previous formats
+and reserved some values, and those reservations are removed.  The
+lower layer is required to report the exact frame length.  A session
+is replaced before its counter has advanced by 2^31 instead of 2^32,
+because counters are compared as signed values.  The example frames
+are updated.<a href="#appendix-E-2.16.1" class="pilcrow">¶</a></p>
 </dd>
       <dd class="break"></dd>
 </dl>
