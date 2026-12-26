@@ -6,7 +6,7 @@
 
 ta-link is a thin transport that carries small datagrams (for example MIDI messages) between nearby devices with low latency (round trips of about 1 ms over 802.11 in the author's measurements), directly over the link layer, without an access point and without IP. This specification defines it over IEEE 802.11 (Vendor-Specific Action frames); the parts that depend on 802.11 are identified, so that other lower layers can be added later. It aims to be an open alternative to vendor-specific transports such as ESP-NOW: anyone may implement it without fee or membership.
 
-Authenticated encryption with Ascon-AEAD128 (NIST SP 800-232) is available as an option per peer (since 0.1.5); it is off by default to keep latency lowest.
+ta-link does not encrypt or authenticate frames; an upper layer that needs protection has to provide it. The optional encryption of versions 0.1.5 to 0.1.9 was removed in 0.1.10.
 
 This repository contains the specification only. The reference implementation (C99 core, ESP32 and Linux; Apache License 2.0) is in [tadfmac/ta-link](https://github.com/tadfmac/ta-link).
 
@@ -18,11 +18,11 @@ This is the **editor's copy** of an individual Internet-Draft, written in the IE
 
 | | |
 |---|---|
-| Specification version | 0.1.8 |
+| Specification version | 0.1.10 |
 | Wire version (Version field) | 1 (0x01) |
 | Intended status | Experimental |
 
-Each specification version is tagged in this repository (for example `v0.1.5`). The wire version changes only when frames become incompatible (Section 1.4). In 0.1.8 the frame format changed and the wire version was numbered again from 1; 0.1.8 does not interoperate with 0.1.7 and earlier (see the Change Log).
+Each specification version is tagged in this repository (for example `v0.1.5`). The wire version changes only when frames become incompatible (Section 1.4). In 0.1.8 the frame format changed and the wire version was numbered again from 1. In 0.1.9 (not published here) a Protocol Number was added to each frame, so 0.1.10 does not interoperate with 0.1.8 and earlier, although the wire version is still 1 (see the Change Log).
 
 ## Files
 
@@ -70,7 +70,7 @@ ESP-NOW showed that a connectionless low-latency transport directly over 802.11 
 
 ta-link は、近くの機器どうしが、小さなデータ（MIDI のメッセージなど）を、低い遅延（著者の計測で、802.11 の上で往復約 1 ms）でやり取りするための、薄いトランスポートです。アクセスポイントも IP も使わず、リンク層の上に直接置きます。この仕様は IEEE 802.11（ベンダー固有のアクションフレーム）の上で定めます。802.11 に依る部分を示してあるので、ほかの下位層を後から足せます。ESP-NOW のような会社独自のトランスポートに代わる、オープンなものを目指しています。誰でも、費用も会員の資格もなしに実装できます。
 
-Ascon-AEAD128（NIST SP 800-232）による認証つき暗号化を、相手ごとの選択として使えます（0.1.5 から）。遅延を最も短くするため、既定では使いません。
+ta-link はフレームの暗号化も認証もしません。守りが要る上位層は、自分で用意します。0.1.5〜0.1.9 にあった任意の暗号化は、0.1.10 で外しました。
 
 このリポジトリは仕様だけを置きます。リファレンス実装（C99 のコア、ESP32 と Linux。Apache License 2.0）は [tadfmac/ta-link](https://github.com/tadfmac/ta-link) にあります。
 
@@ -80,11 +80,11 @@ Ascon-AEAD128（NIST SP 800-232）による認証つき暗号化を、相手ご�
 
 これは個人の Internet-Draft の**編集中の版**で、IETF の形で書いています。**まだ IETF には提出しておらず**、頻繁に変わります。清書の中の定型の文（「This Internet-Draft is submitted ...」や datatracker へのリンク）は、提出した後の文書としての書き方です。
 
-- 仕様の版：0.1.8
+- 仕様の版：0.1.10
 - ワイヤーの版（版の欄）：1（0x01）
 - 想定する位置付け：Experimental（実験的）
 
-仕様の版ごとに、このリポジトリにタグ（例：`v0.1.5`）を打ちます。ワイヤーの版は、フレームが通じなくなる変更のときだけ変わります（1.4 節）。0.1.8 でフレームの形を変え、ワイヤーの版を 1 から付け直しました。0.1.7 以前とは通じません（変更の履歴を参照）。
+仕様の版ごとに、このリポジトリにタグ（例：`v0.1.5`）を打ちます。ワイヤーの版は、フレームが通じなくなる変更のときだけ変わります（1.4 節）。0.1.8 でフレームの形を変え、ワイヤーの版を 1 から付け直しました。0.1.9（ここでは公開していません）でフレームにプロトコル番号を足したので、ワイヤーの版は 1 のままですが、0.1.10 は 0.1.8 以前とは通じません（変更の履歴を参照）。
 
 ### ファイル
 

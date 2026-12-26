@@ -23,7 +23,7 @@
       </address>
     </author>
 
-    <date year="2026" month="December" day="24"/>
+    <date year="2026" month="December" day="27"/>
 
     
     
@@ -32,7 +32,7 @@
     <abstract>
 
 
-<?line 119?>
+<?line 110?>
 
 <t>This document specifies ta-link, a thin connectionless transport that
 carries small datagrams between nearby devices over a short-range
@@ -42,10 +42,9 @@ without association to an access point; other lower layers may be
 defined later.  It defines the frame format,
 addressing, transport-level acknowledgement and retransmission with a
 per-send retry limit and lifetime, duplicate detection across sender
-restarts, channel move and receiver busy announcements, optional
-authenticated encryption of individually addressed frames with
-Ascon-AEAD128, and an abstract service interface.  The protocol does not depend on any
-particular chip, driver, or operating system; what it needs from the
+restarts, channel move and receiver busy announcements, and an
+abstract service interface.  It defines no encryption or
+authentication.  The protocol does not depend on any particular chip, driver, or operating system; what it needs from the
 lower layer is stated as a set of requirements.</t>
 
 
@@ -67,7 +66,7 @@ lower layer is stated as a set of requirements.</t>
   <middle>
 
 
-<?line 135?>
+<?line 125?>
 
 <section anchor="introduction"><name>Introduction</name>
 
@@ -168,8 +167,9 @@ control data needs retransmission bounded per message ("do not
 resend a Note On that is already too late") without ordering.</t>
   <t>Overhead (a secondary factor): LLC/SNAP, IPv4, and UDP headers add
 36 octets to every frame, about 48 microseconds at 6 Mbit/s.  The
-ta-link fields that replace them are 12 octets (Category, OI,
-header, and Epoch), a saving of about 32 microseconds per frame,
+ta-link fields that replace them are 13 octets (Category, OI,
+Protocol Number, header, and Epoch), a saving of about 31
+microseconds per frame,
 which is small compared with the preamble and channel access.</t>
 </list></t>
 
@@ -264,21 +264,6 @@ same channel.</t>
   <dd>
     <t>The time after which an acknowledged send is not attempted again.</t>
   </dd>
-  <dt>Protected frame:</dt>
-  <dd>
-    <t>A frame with the SEC flag set, whose content is encrypted and
-authenticated (<xref target="sec"/>).</t>
-  </dd>
-  <dt>Session:</dt>
-  <dd>
-    <t>The keys and state that two TLEs share for protected frames, set up
-by a handshake from a long-term key (<xref target="sec-handshake"/>).</t>
-  </dd>
-  <dt>Long-term key:</dt>
-  <dd>
-    <t>A 128-bit secret given by the upper layer for one peer, from which
-sessions are derived.  It is never used directly to protect frames.</t>
-  </dd>
 </dl>
 
 </section>
@@ -290,7 +275,7 @@ sessions are derived.  It is never used directly to protect frames.</t>
   <dt>Specification version:</dt>
   <dd>
     <t>The version of this specification as a document.  This document is
-specification version 0.1.8.  Earlier private drafts called "v0.1"
+specification version 0.1.10.  Earlier private drafts called "v0.1"
 to "v0.3" are 0.1.1 to 0.1.3.</t>
   </dd>
   <dt>Wire version:</dt>
@@ -298,7 +283,9 @@ to "v0.3" are 0.1.1 to 0.1.3.</t>
     <t>The value carried in the Version field of every frame (<xref target="header"/>).
 <strong>This specification defines wire version 1 (0x01).</strong>  Each
 specification version states its wire version explicitly; the wire
-version is not derived from the specification version.</t>
+version is not derived from the specification version.  It belongs to
+ta-link alone: another protocol that uses the same Organization
+Identifier has its own Protocol Number (<xref target="oi"/>) and its own versions.</t>
   </dd>
   <dt>Internet-Draft revision:</dt>
   <dd>
@@ -313,10 +300,11 @@ compatible extensions that use reserved flags or CTRL subtypes, which
 receivers already ignore) keep the wire version.  Several
 specification versions can therefore share one wire version.</t>
 
-<t>Specification versions 0.1.7 and earlier used another frame format, with
-other values in their version field; the differences are listed in the
-Change Log.  They do not interoperate with this version, and their
-frames are discarded by the reception checks (<xref target="rx"/>).</t>
+<t>Specification versions 0.1.8 and earlier used other frame formats,
+without the Protocol Number; the differences are listed in the Change
+Log.  They do not interoperate with this version, and <bcp14>MUST NOT</bcp14> be used
+on the same channel with the same OI, because the reception checks
+(<xref target="rx"/>) do not reliably tell their frames apart.</t>
 
 <t>Because this protocol is experimental, a receiver accepts only its
 own wire version (<xref target="rx"/>), and a peer with another wire version
@@ -342,17 +330,18 @@ versions may be defined in a later specification.</t>
 
 <t>Only the following parts of this document depend on 802.11: the
 requirements of <xref target="lower-80211"/>; the MAC header (<xref target="machdr"/>) and the
-Category and OI (<xref target="oi"/>); the form of reception checks 1 and 6
+Category, OI, and Protocol Number fields (<xref target="oi"/>); the form of reception checks 1 and 6
 (<xref target="rx"/>); channel numbers; the defaults in <xref target="constants"/> that depend
 on the PHY rate (T_ack and the values derived from it) and the
 maximum data length; and the example frames (<xref target="examples"/>).  The
 ta-link header and everything that follows it in a frame, and the
 procedures for acknowledgement, retransmission, duplicate detection,
-timing, channel moves, busy announcements, and SEC, do not depend on
+timing, channel moves, and busy announcements, do not depend on
 802.11.</t>
 
 <t>A specification of ta-link over another lower layer would state: how
-ta-link frames are carried and distinguished from other traffic; how
+ta-link frames are carried and distinguished from other traffic,
+including where the Protocol Number (<xref target="oi"/>) is placed; how
 the 48-bit link addresses of the sender and the destination are
 carried; the maximum frame length; whether link-layer
 acknowledgements and transmit status are available; how channels are
@@ -377,15 +366,12 @@ per-send retry limit and lifetime, and exactly one result per send;</t>
   <t>channel setting and announced channel moves;</t>
   <t>an optional sender timestamp;</t>
   <t>receiver busy announcements;</t>
-  <t>optional authentication and encryption of individually addressed
-frames, per peer;</t>
   <t>per-peer statistics and an event log.</t>
 </list></t>
 
 <t>The upper layer decides: which peers to communicate with; which
 channel to use and when to move; which data requests acknowledgement;
-retry limits and lifetimes; the maximum number of peers; which peers
-require protection; and what to do when a peer stops responding or
+retry limits and lifetimes; the maximum number of peers; and what to do when a peer stops responding or
 the lower layer refuses transmission.</t>
 
 <t>ta-link does not guarantee in-order delivery.  A retransmitted DATA
@@ -393,7 +379,7 @@ frame can arrive after a later one.  An upper layer that needs order
 uses the sequence number in the receive indication.</t>
 
 <t>Out of scope: peer discovery and pairing, channel selection policy,
-and how long-term keys are agreed or distributed (<xref target="sec-keys"/>).</t>
+and encryption and authentication (<xref target="security"/>).</t>
 
 </section>
 <section anchor="lower"><name>Requirements on the Lower Layer</name>
@@ -411,9 +397,8 @@ errors (over 802.11, by the FCS), so that they are not delivered.</t>
 station's own link address or the broadcast address, with the
 sender's link address, the received signal strength (RSSI, dBm),
 the receive time, and the exact length of the frame, without any
-padding.  The length of the data, the number of sequence numbers in
-an ACK frame, and the position of the tag of a protected frame are
-derived from it.</t>
+padding.  The length of the data and the number of sequence
+numbers in an ACK frame are derived from it.</t>
   <t>Channel: set and report the operating channel.</t>
   <t>Clock: provide a time in microseconds (<xref target="clock"/>).</t>
   <t>Transmit status (<bcp14>OPTIONAL</bcp14>): report, for each individually addressed
@@ -421,8 +406,6 @@ frame, whether an L-ACK was received.  This is needed for the
 link-assisted acknowledgement mode (<xref target="modes"/>).</t>
   <t>Operation without association: send and receive without
 association or connection setup with any other station.</t>
-  <t>Random numbers (only for <xref target="sec"/>): random values suitable for
-cryptographic use <xref target="RFC4086"/>.</t>
 </list></t>
 
 <t>A report of L-ACK success does not prove that the receiving TLE got
@@ -440,9 +423,10 @@ frame format or the procedures in this document.</t>
 <t><list style="symbols">
   <t>A ta-link frame is an 802.11 Action frame with the Address 1,
 Address 2, and Address 3 values given in <xref target="machdr"/> and the
-Category and OI of <xref target="oi"/>.  The sender is Address 2.</t>
-  <t>Received Vendor Specific Action frames with the OI of <xref target="oi"/> whose
-Address 1 is the station's own address or the broadcast address are
+Category, OI, and Protocol Number of <xref target="oi"/>.  The sender is
+Address 2.</t>
+  <t>Received Vendor Specific Action frames with the OI and Protocol
+Number of <xref target="oi"/> whose Address 1 is the station's own address or the broadcast address are
 delivered.</t>
   <t>Individually addressed frames use the 802.11 acknowledgement
 procedure (the receiver returns an Ack; the transmitter <bcp14>MAY</bcp14>
@@ -471,13 +455,13 @@ header and the fields that follow it are the same over any lower
 layer.</t>
 
 <figure title="Frame Layout (lengths in octets)"><artwork type="ascii-art"><![CDATA[
-+------------+----------+----+---------+----------+------+-----+
-| MAC header | Category | OI | ta-link | optional | body | FCS |
-|     24     |    1     | 3  | hdr 7   |  0..7    |      |  4  |
-+------------+----------+----+---------+----------+------+-----+
++--------+----------+----+--------+---------+----------+------+-----+
+| MAC    | Category | OI | Proto. | ta-link | optional | body | FCS |
+| hdr 24 |    1     | 3  | No. 1  | hdr 7   |  0..7    |      |  4  |
++--------+----------+----+--------+---------+----------+------+-----+
 ]]></artwork></figure>
 
-<t>The ta-link header immediately follows the OI.  There is no
+<t>The ta-link header immediately follows the Protocol Number.  There is no
 destination field in the body; the destination is Address 1.</t>
 
 </section>
@@ -506,7 +490,7 @@ destination from Address 1 and <bcp14>MUST NOT</bcp14> use Address 3 for any
 decision.</t>
 
 </section>
-<section anchor="oi"><name>Category and Organization Identifier</name>
+<section anchor="oi"><name>Category, Organization Identifier, and Protocol Number</name>
 
 <t>Category is 127 (Vendor Specific).  The Organization Identifier (OI)
 is 32:22:E5 (provisional).  It is a value from the Administratively
@@ -518,6 +502,23 @@ value are discarded only if they fail the checks of <xref target="rx"/>.
 If a Company ID is obtained from the IEEE Registration Authority, it
 will replace this value.  Until then, this value is for experiments
 only and <bcp14>MUST NOT</bcp14> be used in products.</t>
+
+<t>An OI identifies an organization, not a protocol.  The Protocol
+Number, the octet that follows the OI, identifies the protocol among
+those that use the same OI.  For ta-link it is 0x01.</t>
+
+<t><list style="symbols">
+  <t>The holder of the OI assigns Protocol Numbers.  A number <bcp14>MUST NOT</bcp14> be
+assigned to more than one protocol.</t>
+  <t>The Protocol Number of ta-link does not change with the wire
+version.  Versions are given only by the Version field of the ta-link
+header (<xref target="header"/>).</t>
+  <t>The format of the octets after the Protocol Number, including how
+versions are expressed, is defined by each protocol.</t>
+  <t>The Protocol Number of ta-link is the same over any lower layer.  The
+specification for a lower layer states where it is placed; over
+802.11, it follows the OI.</t>
+</list></t>
 
 <t>A later wire version may change the Category (for example to the
 Vendor Specific Public Action frame) if experience with other 802.11
@@ -538,7 +539,8 @@ stations are not reliably delivered (see Open Issues).</t>
 ]]></artwork></figure>
 
 <t>The header is 7 octets long.  It has no field that identifies ta-link:
-the lower layer does that (over 802.11, the OI).</t>
+the lower layer does that (over 802.11, the OI and the Protocol
+Number, <xref target="oi"/>).</t>
 
 <dl>
   <dt>Version:</dt>
@@ -570,8 +572,7 @@ each new DATA or CTRL frame, modulo 2^16, and uses the same value
 for retransmissions and for repetitions of the same CTRL
 announcement.  The initial value <bcp14>MUST</bcp14> be chosen at random at each
 start.  In an ACK frame, this field is the first acknowledged
-sequence number (<xref target="ack-body"/>); in a protected ACK frame, it carries
-the ACK counter (<xref target="sec-format"/>).</t>
+sequence number (<xref target="ack-body"/>).</t>
   </dd>
 </dl>
 
@@ -595,8 +596,8 @@ the ACK counter (<xref target="sec-format"/>).</t>
       <c>RT</c>
       <c>DATA: this attempt is a retransmission. ACK: an acknowledged DATA carried RT</c>
       <c>0x10</c>
-      <c>SEC</c>
-      <c>Protected frame (<xref target="sec"/>). Individually addressed only</c>
+      <c>-</c>
+      <c>Reserved. <bcp14>MUST</bcp14> be 0 on send; a frame in which it is set <bcp14>MUST</bcp14> be discarded (<xref target="rx"/>)</c>
       <c>0x20</c>
       <c>-</c>
       <c>Reserved, as 0x80</c>
@@ -605,11 +606,14 @@ the ACK counter (<xref target="sec-format"/>).</t>
       <c>DATA with AR only: link-assisted mode (<xref target="modes"/>)</c>
       <c>0x80</c>
       <c>-</c>
-      <c>Reserved. <bcp14>MUST</bcp14> be 0 on send; ignored on receipt (but covered by the authentication of protected frames)</c>
+      <c>Reserved. <bcp14>MUST</bcp14> be 0 on send; ignored on receipt</c>
 </texttable>
 
-<t>Because receivers ignore reserved flags, a flag that adds a field to the
-frame cannot be introduced without a new wire version.</t>
+<t>Because receivers ignore the reserved flags 0x20 and 0x80, a flag that
+adds a field to the frame cannot be introduced with them without a new
+wire version.  Flag 0x10 is kept for extensions that change what
+follows the header: receivers that do not know such an extension
+discard its frames.</t>
 
 </section>
 <section anchor="optional-fields"><name>Optional Fields</name>
@@ -637,9 +641,6 @@ are set; Epoch is always present:</t>
       <c>Sender epoch (<xref target="dup"/>)</c>
 </texttable>
 
-<t>In a protected frame, the SEC field (<xref target="sec-format"/>) comes first,
-and the optional fields are encrypted together with the body.</t>
-
 <t>ACK frames <bcp14>MUST NOT</bcp14> carry any of these fields, and TS and PA <bcp14>MUST</bcp14> be 0
 in them.  Receivers discard ACK frames with TS or PA set (<xref target="rx"/>).</t>
 
@@ -657,19 +658,13 @@ the frame length.</t>
 <t>An ACK frame acknowledges n DATA frames (n is 1 or more).  It is
 individually addressed to their sender.</t>
 
-<t><list style="symbols">
-  <t>Without SEC, the Sequence field of the header is the first
-acknowledged sequence number, and the other n - 1 follow the header,
-2 octets each.  An ACK frame for one DATA frame is therefore the
-header alone.</t>
-  <t>In a protected ACK frame, the Sequence field carries the ACK counter
-(<xref target="sec-format"/>), and all n sequence numbers are in the encrypted
-body, 2 octets each.</t>
-</list></t>
+<t>The Sequence field of the header is the first acknowledged sequence
+number, and the other n - 1 follow the header, 2 octets each.  An ACK
+frame for one DATA frame is therefore the header alone.</t>
 
 <t>n follows from the frame length.  Receivers discard an ACK frame if the
-length of the list is not a multiple of 2 octets, or if a protected ACK
-frame has an empty list.  Receivers <bcp14>MUST</bcp14> accept n up to at least 8.</t>
+length of the list is not a multiple of 2 octets.  Receivers <bcp14>MUST</bcp14>
+accept n up to at least 8.</t>
 
 </section>
 <section anchor="ctrl"><name>CTRL</name>
@@ -686,15 +681,6 @@ frame has an empty list.  Receivers <bcp14>MUST</bcp14> accept n up to at least 
       <c>0x02</c>
       <c>Busy</c>
       <c>Time in ms during which the sender cannot return acknowledgements (2); 0 means available again</c>
-      <c>0x03</c>
-      <c>SEC Init</c>
-      <c>Suite (1), Key ID (1), initiator random (16) (<xref target="sec-handshake"/>)</c>
-      <c>0x04</c>
-      <c>SEC Resp</c>
-      <c>Suite (1), Key ID (1), Session ID (1), responder random (16), confirmation (16)</c>
-      <c>0x05</c>
-      <c>SEC Fin</c>
-      <c>Empty; always sent as a protected frame</c>
 </texttable>
 
 <t>Other subtypes are reserved and ignored on receipt.</t>
@@ -706,9 +692,7 @@ frame has an empty list.  Receivers <bcp14>MUST</bcp14> accept n up to at least 
 <t>The maximum upper-layer data length is 1400 octets.  An implementation
 <bcp14>MAY</bcp14> support a smaller maximum and <bcp14>MUST</bcp14> report it through the service
 interface.  For compatibility with transports limited to 250 octets,
-upper layers <bcp14>SHOULD</bcp14> keep data at 250 octets or less.  In a protected
-frame, the maximum is reduced by the SEC field and the tag (11 octets
-with suite 0x01, 19 with suite 0x02).</t>
+upper layers <bcp14>SHOULD</bcp14> keep data at 250 octets or less.</t>
 
 </section>
 </section>
@@ -719,26 +703,19 @@ checked in this order:</t>
 
 <t><list style="numbers" type="1">
   <t>It is a ta-link frame of the lower layer: over 802.11, a
-Management Action frame with Category 127 and the OI of <xref target="oi"/>.</t>
+Management Action frame with Category 127 and the OI and Protocol
+Number of <xref target="oi"/>.</t>
   <t>Version equals the receiver's wire version.  Frames discarded for
 this reason <bcp14>SHOULD</bcp14> be counted separately (<xref target="mib"/>).</t>
-  <t>Type is DATA, ACK, or CTRL.  If SEC is set, the receiver
-implements <xref target="sec"/>.</t>
+  <t>Type is DATA, ACK, or CTRL, and the reserved flag 0x10 is clear.</t>
   <t>For ACK, TS and PA are clear.</t>
   <t>Network ID equals the receiver's, or it is 0xFFFF and the frame is
 DATA.</t>
   <t>The destination (over 802.11, Address 1) is the receiver's link
-address or the broadcast address.  If SEC is set, the destination
-is the receiver's link address.</t>
+address or the broadcast address.</t>
   <t>The frame is long enough for the header, the optional fields
 indicated by the flags, the Epoch field of DATA and CTRL, and the
-minimum body of its type; if SEC is set, also for the SEC field and
-the tag.  For ACK, the list has a valid length (<xref target="ack-body"/>).</t>
-  <t>If SEC is set: the frame passes verification and is decrypted as
-in <xref target="sec-rx"/>.  Check 7 is then applied to the decrypted content.</t>
-  <t>If SEC is clear and the sender is a peer that requires protection
-(<xref target="sec-policy"/>): the frame is a group addressed DATA frame, or a
-CTRL frame with subtype SEC Init or SEC Resp.</t>
+minimum body of its type.  For ACK, the list has a valid length (<xref target="ack-body"/>).</t>
 </list></t>
 
 <t>The following are not errors and are handled as stated:</t>
@@ -751,11 +728,6 @@ ID 0xFFFF: no T-ACK is sent.</t>
   <t>DATA from a sender that is not a configured peer: delivered without
 duplicate detection, and, if AR is set, acknowledged immediately
 (deferred acknowledgement needs per-peer state).</t>
-  <t>A group addressed DATA frame without SEC from a peer that requires
-protection: delivered without duplicate detection (the duplicate
-record of that peer holds 32-bit counters, <xref target="dup"/>), and the
-indication says that it was not protected.  The upper layer decides
-whether to use it.</t>
 </list></t>
 
 <t>Then, by type:</t>
@@ -778,12 +750,9 @@ for each sequence number.</t>
   </dd>
   <dt>CTRL:</dt>
   <dd>
-    <t>Process the Epoch field, then as in <xref target="busy"/> (Busy), <xref target="chmove"/>
-(Channel move), or <xref target="sec-handshake"/> (SEC Init, Resp, and Fin).
-Repetitions with the same sequence number are processed once.  For
-SEC Init and SEC Resp from a peer that requires protection, the
-Epoch field and duplicate detection are not processed
-(<xref target="sec-handshake"/>).</t>
+    <t>Process the Epoch field, then as in <xref target="busy"/> (Busy) or <xref target="chmove"/>
+(Channel move).  Repetitions with the same sequence number are
+processed once.</t>
   </dd>
 </dl>
 
@@ -1045,12 +1014,6 @@ With the default T_ack, a retransmission is due within about 1 ms,
 so this limit matters only for senders that assign more than about
 30 numbers per millisecond.</t>
 
-<t>For protected frames (<xref target="sec"/>), the record compares the 32-bit counter
-instead of the Sequence field (d is taken as a signed 32-bit value),
-and the last case discards the frame as a replay instead of accepting
-it: within a session the counter of a sender never goes back, and a
-new session resets the record.</t>
-
 <t>A TLE chooses its epoch at random at each start and <bcp14>MUST NOT</bcp14> store it
 in non-volatile memory.  When a receiver sees a different epoch from a
 known sender, it <bcp14>MUST</bcp14> set the duplicate record for that sender to not
@@ -1126,9 +1089,7 @@ duration ends.  A receiver <bcp14>MUST</bcp14> treat a larger value as BUSY_MAX.
 duration, it <bcp14>MUST</bcp14> defer attempts to that peer until the duration ends,
 a Busy with 0 arrives, or a DATA frame arrives from that peer.
 Deferred time is not counted as attempts; lifetimes still apply.  The
-announcement is signalled as PEER_BUSY.  To a peer that requires
-protection (<xref target="sec-policy"/>), Busy is sent individually addressed and
-protected, one frame per such peer.</t>
+announcement is signalled as PEER_BUSY.</t>
 
 </section>
 <section anchor="transmit-refusal"><name>Transmit Refusal</name>
@@ -1153,335 +1114,13 @@ channel and the delay, repeated a number of times chosen by the upper
 layer (default 3) with the same sequence number, and moves itself
 after the delay.  A receiving TLE signals CH_MOVE_ANNOUNCED.  Whether
 to move is decided by the upper layer; by default the receiver moves
-after the delay, and the upper layer can disable this.  To a peer
-that requires protection (<xref target="sec-policy"/>), Channel move is sent
-individually addressed and protected, one frame per such peer.</t>
+after the delay, and the upper layer can disable this.</t>
 
 </section>
 <section anchor="channel-survey"><name>Channel Survey</name>
 
 <t>A TLE <bcp14>MAY</bcp14> offer a survey that reports, for a given channel and dwell
 time, the fraction of time occupied by received frames.</t>
-
-</section>
-</section>
-<section anchor="sec"><name>Authenticated Encryption (SEC)</name>
-
-<t>SEC protects the individually addressed frames between two TLEs that
-share a long-term key.  It is optional: a TLE <bcp14>MAY</bcp14> implement it, and
-the upper layer chooses per peer whether to use it (<xref target="sec-policy"/>).
-A TLE that implements SEC <bcp14>MUST</bcp14> implement suite 0x01.  Frames to and
-from peers that do not use SEC are unchanged.</t>
-
-<t>Protection costs time on every frame: on the microcontrollers this
-protocol targets, it adds a little under 100 microseconds per protected
-frame, sender and receiver together (<xref target="sec-notes"/>).  This is
-why SEC is not used by default: the default favours latency, and an
-upper layer that needs protection enables it.</t>
-
-<t>For a protected frame, SEC provides:</t>
-
-<t><list style="symbols">
-  <t>confidentiality of the optional fields and the body;</t>
-  <t>integrity and authentication of the ta-link header (all of it but
-the RT flag), the SEC field, the optional fields, and the body;</t>
-  <t>binding to the two TLEs: keys are derived per session and
-direction from both link addresses (<xref target="sec-handshake"/>);</t>
-  <t>replay protection within a session, and between sessions, because
-each session has new keys.</t>
-</list></t>
-
-<t>SEC does not protect the lower-layer header (over 802.11, the MAC
-header; the addresses are visible), the size and timing of frames, group addressed frames, or
-the SEC Init and SEC Resp messages.</t>
-
-<section anchor="sec-suites"><name>Suites</name>
-
-<texttable title="SEC Suites">
-      <ttcol align='left'>Suite</ttcol>
-      <ttcol align='left'>Algorithm</ttcol>
-      <ttcol align='left'>Tag</ttcol>
-      <ttcol align='left'>Status</ttcol>
-      <c>0x01</c>
-      <c>Ascon-AEAD128 <xref target="SP800-232"/></c>
-      <c>64 bits (8 octets)</c>
-      <c>Mandatory to implement with SEC</c>
-      <c>0x02</c>
-      <c>Ascon-AEAD128 <xref target="SP800-232"/></c>
-      <c>128 bits (16 octets)</c>
-      <c>Optional</c>
-</texttable>
-
-<t>Other values are reserved.  The tag is the leftmost octets of the
-128-bit Ascon-AEAD128 tag, as <xref target="SP800-232"/> allows (Section 4.2.1),
-and its length is fixed for the life of a session, as Section 4.4
-of <xref target="SP800-232"/> requires.  Both suites use Ascon-CXOF128 <xref target="SP800-232"/> to derive
-session keys.</t>
-
-<t>Suite 0x01 is chosen as the default because <xref target="SP800-232"/> allows
-64-bit tags without special risk analysis, and it is 8 octets (about
-11 microseconds at 6 Mbit/s) shorter than suite 0x02.  Shorter tags
-are not offered: below 64 bits, <xref target="SP800-232"/> limits a key to a
-single verification failure, so one forged frame would end a session.</t>
-
-</section>
-<section anchor="sec-keys"><name>Long-Term Keys</name>
-
-<t>For each peer that uses SEC, the upper layer gives the TLE a long-term
-key K (16 octets), a Key ID (1 octet), and a suite.  How the two TLEs
-come to share K is out of scope; for example, the upper layer may
-agree on it by a key exchange at pairing time, or a user may enter
-it.  K <bcp14>MUST</bcp14> be generated with at least 128 bits of entropy
-<xref target="RFC4086"/>, or by a key agreement of at least that strength.</t>
-
-<t>K <bcp14>SHOULD</bcp14> be pairwise, that is, known only to the two TLEs.  If the
-same K is given to more than two devices, any of them can impersonate
-any other to the rest, because the link addresses that bind a session
-to two TLEs are not secret.</t>
-
-<t>The Key ID lets the upper layer replace K: the responder of a
-handshake selects K by the sender's address and the Key ID.  The TLE
-does not store K in non-volatile memory; keeping it is the upper
-layer's task.</t>
-
-</section>
-<section anchor="sec-policy"><name>Policy</name>
-
-<t>For each peer, the upper layer sets protection to "off" (the default)
-or "required".  When it is required:</t>
-
-<t><list style="symbols">
-  <t>the TLE sets up a session with the peer (<xref target="sec-handshake"/>), and
-protects every individually addressed DATA, ACK, and CTRL frame to
-the peer, except SEC Init and SEC Resp;</t>
-  <t>a DATA.request for the peer is refused ("no session") while no
-session is in effect; SEC_ESTABLISHED tells the upper layer when it
-can send;</t>
-  <t>frames from the peer without SEC are discarded, except group
-addressed DATA (delivered, marked as not protected) and SEC Init and
-SEC Resp (<xref target="rx"/>, check 9);</t>
-  <t>Busy and Channel move are sent to the peer individually addressed
-and protected (<xref target="busy"/>, <xref target="chmove"/>).</t>
-</list></t>
-
-<t>Both TLEs have to require protection with the same K, Key ID, and
-suite; otherwise the handshake fails and SEC_FAILED is signalled.</t>
-
-</section>
-<section anchor="sec-format"><name>Frame Format</name>
-
-<figure title="Protected Frame Layout (lengths in octets)"><artwork type="ascii-art"><![CDATA[
-+--------+----+----+---------+-----+-----------------+------+-----+
-| MAC    |Cat.| OI | ta-link | SEC | optional, body  | tag  | FCS |
-| hdr 24 | 1  | 3  |  hdr 7  |  3  |   (encrypted)   | 8/16 |  4  |
-+--------+----+----+---------+-----+-----------------+------+-----+
-]]></artwork></figure>
-
-<dl>
-  <dt>SEC field:</dt>
-  <dd>
-    <t>Session ID (1 octet), then Counter High (2 octets, little-endian).</t>
-  </dd>
-  <dt>Session ID:</dt>
-  <dd>
-    <t>Chosen by the responder of the handshake; never 0, and different
-from the Session ID of the session it replaces.</t>
-  </dd>
-  <dt>Counter:</dt>
-  <dd>
-    <t>A 32-bit value whose low 16 bits are the Sequence field of the
-header and whose high 16 bits are Counter High.  For DATA and CTRL
-frames, it is the sender's sequence number extended to 32 bits: the
-sender keeps a 32-bit counter and puts its low 16 bits in the
-Sequence field, so the rules for Sequence in <xref target="header"/> still hold.
-For ACK frames, it is a separate ACK counter, kept per session,
-that starts at 0 when the session takes effect and increases by one
-for each ACK frame.</t>
-  </dd>
-</dl>
-
-<t>The frame is protected with Ascon-AEAD128 as follows:</t>
-
-<t><list style="symbols">
-  <t>Key: the key of the sending direction (<xref target="sec-handshake"/>).</t>
-  <t>Nonce (16 octets): the ta-link header and the SEC field as sent
-(10 octets), with the RT bit cleared, followed by 6 zero octets.</t>
-  <t>Associated data: empty.</t>
-  <t>Plaintext: the optional fields and the body.  The ciphertext, which
-has the same length, takes their place, and the tag follows it.</t>
-</list></t>
-
-<t>Because the header is part of the nonce, it is authenticated without
-associated data, which saves one permutation call per frame.  RT is
-excluded so that a retransmission can be sent without protecting it
-again.</t>
-
-<t>Nonces never repeat under one key: each direction of a session has its
-own key; within a session, the DATA and CTRL counter and the ACK
-counter each never repeat; and the Type field, which is part of the
-nonce, separates the two counters.  Counters are
-compared as signed 32-bit differences (<xref target="dup"/>), so a sender <bcp14>MUST</bcp14> start
-a new session before its DATA and CTRL counter has advanced by 2^31
-since the session took effect, or before its ACK counter reaches 2^31,
-and <bcp14>MUST NOT</bcp14> send with the session after that.  The DATA and CTRL
-counter also advances with frames sent to other destinations.</t>
-
-<t>A retransmission of a DATA frame and a repetition of a CTRL frame use
-the same counter and <bcp14>MUST</bcp14> be identical to the first transmission
-except for RT.  A sender <bcp14>MUST NOT</bcp14> protect different content with the
-same key and counter.  Protecting the same content again gives the same
-octets, so an implementation may either keep the protected frame or
-protect it again.</t>
-
-</section>
-<section anchor="sec-rx"><name>Receiving</name>
-
-<t>For a frame with SEC set, the receiver:</t>
-
-<t><list style="numbers" type="1">
-  <t>Finds the session with the sender (Address 2) whose Session ID
-equals the frame's: the current session, a pending session
-(<xref target="sec-handshake"/>), or the previous session, which is kept for
-receiving for PREV_HOLD after a new session takes effect.  If there is none, it discards the frame and
-counts it; if the peer requires protection and no handshake with
-it is in progress, it starts one (this recovers from a restart of
-the receiver).</t>
-  <t>Rebuilds the nonce, verifies the tag, and decrypts with the key of
-the receiving direction.  If verification fails, it discards the
-frame, counts an authentication failure for that key, and does
-nothing else; in particular it sends no T-ACK.  The tag comparison
-<bcp14>SHOULD</bcp14> take constant time.</t>
-  <t>Checks for replay: DATA and CTRL frames go through the duplicate
-record with the 32-bit counter (<xref target="dup"/>).  An ACK frame is
-discarded unless its counter is greater than that of every ACK
-frame accepted in the same session.</t>
-  <t>If the session is pending, makes it the current session.</t>
-  <t>Continues as in <xref target="rx"/> with the decrypted content.  An immediate
-T-ACK is sent as soon as the frame is verified; it is itself
-protected.</t>
-</list></t>
-
-<t>When the authentication failures for one receiving key reach the limit
-of <xref target="SP800-232"/> (Section 4.4; 2^32 for suite 0x01), the TLE
-stops using the session and starts a new one.</t>
-
-</section>
-<section anchor="sec-handshake"><name>Handshake</name>
-
-<t>A session is set up by three CTRL messages: SEC Init from the
-initiator, SEC Resp from the responder, and SEC Fin from the
-initiator.  Init and Resp are individually addressed and not
-protected; Fin is protected with the new session.  No public-key
-operations are used; the cost is one Ascon-CXOF128 computation on
-each side.</t>
-
-<t>Keys are derived as:</t>
-
-<figure><artwork><![CDATA[
-K_IR || K_RI || C = Ascon-CXOF128(X, L = 384, Z = "ta-link session")
-X = K || Suite || Key ID || Session ID || Network ID (2, LE)
-      || MAC_I (6) || MAC_R (6) || R_I (16) || R_R (16)
-]]></artwork></figure>
-
-<t>where Z is the customization string (15 ASCII octets), MAC_I and
-MAC_R are the link addresses of the initiator and the responder in
-transmission order, R_I and R_R are the random values of SEC Init and
-SEC Resp, K_IR (16 octets) protects frames from the initiator to the
-responder, K_RI (16 octets) protects frames in the other direction,
-and C (16 octets) is the confirmation sent in SEC Resp.</t>
-
-<t>Initiator:</t>
-
-<t><list style="numbers" type="1">
-  <t>Chooses a new random R_I and sends SEC Init (suite, Key ID, R_I).
-If no valid SEC Resp arrives within HS_WAIT, it sends the same
-SEC Init again (same sequence number and R_I), up to HS_TRIES
-transmissions in total; then it signals SEC_FAILED and stops.</t>
-  <t>On a SEC Resp with the same suite and Key ID, derives the keys and
-compares C with the confirmation received.  If they differ, it
-ignores the SEC Resp and counts it.</t>
-  <t>If they match, the new session takes effect for sending.  The
-previous session, if any, is kept for receiving only, for
-PREV_HOLD, with its own duplicate record.  The TLE sets the
-duplicate record for the peer to not valid,
-sends SEC Fin FIN_REP times (same sequence number) unless a frame
-of the new session arrives from the responder first, and signals
-SEC_ESTABLISHED.</t>
-</list></t>
-
-<t>Responder:</t>
-
-<t><list style="numbers" type="1">
-  <t>On a SEC Init with an unsupported suite, or from a sender for which
-it has no long-term key with that Key ID, it sends nothing and
-counts the event.</t>
-  <t>On a SEC Init with the same R_I as its pending session, it sends
-the same SEC Resp again.</t>
-  <t>Otherwise it chooses a new random R_R and a Session ID (not zero,
-and different from those of its current and previous sessions), derives the
-keys, keeps them as the pending session (replacing any earlier
-pending session), and sends SEC Resp (suite, Key ID, Session ID,
-R_R, C).  Its current session, if any, stays in use.</t>
-  <t>When a frame protected with the pending session is verified (SEC
-Fin or any other frame), the pending session becomes the current
-session, the session that was current is kept for receiving only,
-for PREV_HOLD, with its own duplicate record, the duplicate record
-for the peer is set to not valid, and SEC_ESTABLISHED is signalled.  A
-pending session that has not taken effect within HS_PENDING is
-discarded.</t>
-</list></t>
-
-<t>The previous session is kept because frames sent before the change
-are retransmitted unchanged (<xref target="sec-format"/>): without it, a
-retransmission that arrives after the change could not be verified,
-and the frame would be lost.</t>
-
-<t>Anyone can send a SEC Init, so a SEC Init <bcp14>MUST NOT</bcp14> change any state
-other than the pending session.  For SEC Init and SEC Resp from a peer
-that requires protection, the receiver does not process the Epoch
-field or duplicate detection; restarts are detected from protected
-frames.</t>
-
-<t>If a TLE that is waiting for a SEC Resp receives a SEC Init from the
-same peer, the TLE whose link address is lower (as a 48-bit number in
-transmission order) remains the initiator and ignores the other SEC
-Init; the other abandons its own SEC Init and responds.</t>
-
-<t>A TLE starts a handshake when protection is set to required for a
-peer and no session is in effect, when it receives a protected frame
-from that peer for which it has no session (<xref target="sec-rx"/>), before its
-counter is exhausted or the failure limit is reached, and when the
-upper layer requests it.  It does not start another handshake with
-the same peer within HS_WAIT of the previous one.</t>
-
-<t>Session state <bcp14>MUST NOT</bcp14> be stored in non-volatile memory.  After a
-start, a TLE has no session, and sessions are set up again.  Because
-every session has new keys, frames recorded in an earlier session are
-not accepted, and counters and nonces from before a restart cannot
-collide with new ones.</t>
-
-</section>
-<section anchor="sec-notes"><name>Implementation Notes</name>
-
-<t>This section is not normative.</t>
-
-<t><list style="symbols">
-  <t>The nonce of the next frame to a peer is usually known in advance
-(the next counter value, and usually the same header).  The
-initialization of Ascon-AEAD128, which depends only on the key and
-the nonce, can therefore be computed while the processor is idle,
-leaving only the processing of the data and the finalization at
-the time of sending or receiving.</t>
-  <t>On processors that run code from external flash memory through a
-cache, placing the Ascon permutation and the frame processing in
-internal memory avoids cache misses, which were measured to cost
-more than the cryptography itself.</t>
-  <t>With both measures, on an ESP32-C6 (160 MHz), protecting 15 octets
-took about 18 microseconds and verifying them about 19
-microseconds; the one-way latency of a 16-octet DATA frame increased
-from 314 to 403 microseconds.  Measurements with an upper layer are
-in <xref target="impl-status"/>.</t>
-</list></t>
 
 </section>
 </section>
@@ -1495,7 +1134,7 @@ realised (calls, callbacks, queues) is implementation-specific.</t>
   <dd>
     <t>destination, data, acknowledgement (yes/no), retry limit, lifetime,
 tag, timestamp (yes/no).  Returns accepted, or refused (invalid
-argument, too long, full, lower layer refused, no session).</t>
+argument, too long, full, lower layer refused).</t>
   </dd>
   <dt>DATA.confirm:</dt>
   <dd>
@@ -1505,26 +1144,23 @@ Issued exactly once per accepted request.</t>
   <dt>DATA.indication:</dt>
   <dd>
     <t>source, group addressed (yes/no), data, sequence number, RSSI,
-receive time, timestamp (if present), protected (yes/no).</t>
+receive time, timestamp (if present).</t>
   </dd>
   <dt>EVENT.indication:</dt>
   <dd>
     <t>event, peer (if any), value.  Events: CH_MOVE_ANNOUNCED, CH_CHANGED,
 STALL_SUSPECTED (the lower layer has not completed a transmission
 for a configured time), TX_REFUSED, CLOCK_BACK, PEER_UNRESPONSIVE,
-PEER_RESPONSIVE, PEER_RESTARTED, PEER_BUSY, SEC_ESTABLISHED,
-SEC_FAILED.</t>
+PEER_RESPONSIVE, PEER_RESTARTED, PEER_BUSY.</t>
   </dd>
   <dt>Control:</dt>
   <dd>
     <t>START, STOP (releases the radio), PEER add/remove with per-peer
-options (including protection, suite, Key ID, and long-term key),
-CHANNEL set/move/survey, BUSY announce, SEC new session.</t>
+options, CHANNEL set/move/survey, BUSY announce.</t>
   </dd>
   <dt>Information:</dt>
   <dd>
-    <t>LIMITS (maximum data length, with and without protection, W,
-maximum peers), STATS (entity and
+    <t>LIMITS (maximum data length, W, maximum peers), STATS (entity and
 per-peer statistics, per-peer state, reset of "since connection"
 counters), EVENTLOG.</t>
   </dd>
@@ -1543,10 +1179,7 @@ delivered, NO_ACK, EXPIRED, TX_FAIL; the distribution of the attempt
 on which the T-ACK arrived; in link-assisted mode, L-ACK successes not
 confirmed by a T-ACK and late losses; DATA frames received,
 duplicates, and RSSI minimum, mean, and maximum; the number and last
-time of PEER_UNRESPONSIVE; the number of restarts detected; and, with
-SEC, handshakes started, completed, and failed, authentication
-failures, protected frames discarded for lack of a session, and frames
-discarded because they were not protected.  It
+time of PEER_UNRESPONSIVE; and the number of restarts detected.  It
 <bcp14>SHOULD</bcp14> also keep, for the entity, the number of frames discarded
 because of a different wire version, and the number of sends ended by
 the window rule of <xref target="dup"/>.
@@ -1567,6 +1200,8 @@ devices without a wired console.</t>
       <c>0x01</c>
       <c>OI</c>
       <c>32:22:E5 (provisional)</c>
+      <c>Protocol Number of ta-link</c>
+      <c>0x01</c>
       <c>Network ID "any"</c>
       <c>0xFFFF</c>
       <c>Maximum data length</c>
@@ -1599,27 +1234,13 @@ devices without a wired console.</t>
       <c>2</c>
       <c>Channel move repetitions default</c>
       <c>3</c>
-      <c>SEC suite, mandatory to implement</c>
-      <c>0x01 (Ascon-AEAD128, 8-octet tag)</c>
-      <c>SEC field</c>
-      <c>3 octets</c>
-      <c>HS_WAIT</c>
-      <c>10 ms</c>
-      <c>HS_TRIES</c>
-      <c>4</c>
-      <c>FIN_REP</c>
-      <c>2</c>
-      <c>HS_PENDING</c>
-      <c>1 s</c>
-      <c>PREV_HOLD</c>
-      <c>1 s</c>
-      <c>Key derivation customization string</c>
-      <c>"ta-link session"</c>
       <c>Transmit refusal time default</c>
       <c>1 s</c>
 </texttable>
 
-<t>The OI applies to 802.11.  The defaults of T_ack, ACK_DELAY, E2E_WAIT,
+<t>The fields that carry the OI and the Protocol Number (<xref target="oi"/>) are
+defined for 802.11; the value of the Protocol Number is the same over
+any lower layer.  The defaults of T_ack, ACK_DELAY, E2E_WAIT,
 and T_BACKSTOP, and the maximum data length, are chosen for 802.11 at
 6 Mbit/s or faster; a specification for another lower layer may
 define other values.</t>
@@ -1636,13 +1257,16 @@ described in <xref target="RFC7942"/>.</t>
   <dd>
     <t>Available at
 <eref target="https://github.com/tadfmac/ta-link" brackets="angle" />
-under the Apache License 2.0.  Version 0.1.1 implements this
-specification version; release 0.1.0 implements 0.1.6, whose frame
-format is different.  The measurements in this section were made with
-the earlier frame format, unless stated otherwise.  With the frame
-format of this version, frames were exchanged between two ESP32-C6
-and between an ESP32-C6 and Linux (MT7612U), in both directions, with
-and without SEC (2026-12-24).  The implementation consists of a C99 core with no operating system dependency, with two hardware
+under the Apache License 2.0.  Release 0.1.2 implements this
+version (0.1.10).  It has been checked with unit tests, which
+include the example frames in <xref target="examples"/>, but not yet over the
+air.  Release 0.1.1 implements 0.1.8, whose frames have no Protocol
+Number (<xref target="oi"/>); frames in that format were exchanged between two
+ESP32-C6 and between an ESP32-C6 and Linux (MT7612U), in both
+directions (2026-12-24).  Release 0.1.0 implements 0.1.6.  The
+measurements in this section were made with the format of 0.1.6,
+unless stated otherwise.  The implementation consists of a C99 core
+with no operating system dependency, with two hardware
 abstraction layers.  The ESP32 layer supports ESP32-C6 and ESP32-S3
 (ESP-IDF 5.5.4; Arduino esp32 core 3.3.8); it uses non-public Wi-Fi
 driver functions for reception and is therefore pinned to that
@@ -1702,28 +1326,6 @@ link-layer acknowledgement for its own frames by default and relies
 on the transport's retransmissions; and changing the channel took
 0.9 to 1.8 s.</t>
   </dd>
-  <dt>SEC:</dt>
-  <dd>
-    <t>Implemented in the core (both suites, the handshake, rekeying, and
-replay protection).  Unit tests between two instances reproduce the
-protected frames of <xref target="examples"/> octet for octet.  Between Linux
-(MT7612U) and an ESP32-C6 (2026-12-23, ch 13, 6 Mbit/s), in two
-alternating rounds of 1,000 echo exchanges per direction and
-configuration, every reply arrived and no authentication failure
-occurred; with SEC (suite 0x01), the median application round trip
-rose by 0.12 to 0.16 ms (1.30 to 1.42 ms from Linux, 1.31 to 1.33
-against 1.45 to 1.49 ms from the ESP32).  Suite 0x02, a wrong key
-(the handshake fails and nothing is sent), and three rekeyings
-during traffic were also tested.  The rekeying test showed that
-retransmissions of frames sent before a rekeying were lost; the
-previous session is now kept for PREV_HOLD (<xref target="sec-handshake"/>).  An
-earlier prototype with a fixed key and no handshake, inside the
-ESP32 adaptation of <xref target="MIMUZ-LINK"/>, raised the median radio round
-trip between an ESP32-S3 and an ESP32-C6 from 810 to 970
-microseconds (ESP-NOW with hardware CCMP: 810 to 830); protecting a
-frame took 19.5 microseconds and verifying it 20.0 microseconds on
-the ESP32-S3.</t>
-  </dd>
   <dt>Upper layer:</dt>
   <dd>
     <t>A MIDI link protocol <xref target="MIMUZ-LINK"/> runs on the reference
@@ -1740,7 +1342,7 @@ comparison.</t>
   <dt>Conformance:</dt>
   <dd>
     <t>The reference implementation sends and accepts Version 0x01 only,
-implements SEC with suites 0x01 and 0x02, applies the reception
+applies the reception
 checks of <xref target="rx"/>, and always uses the 0.1.4 addressing (Address 1 =
 destination; Address 3 = sender or broadcast).</t>
   </dd>
@@ -1755,9 +1357,9 @@ but not independently written code.</t>
 </section>
 <section anchor="security"><name>Security Considerations</name>
 
-<t>Frames without SEC have no authentication, integrity protection, or
-confidentiality.  Any station in radio range can read them and can
-transmit frames that receivers accept.  In particular:</t>
+<t>This document defines no authentication, integrity protection, or
+confidentiality.  Any station in radio range can read the frames and
+can transmit frames that receivers accept.  In particular:</t>
 
 <t><list style="symbols">
   <t>Injection: forged DATA frames are delivered to the upper layer.  For
@@ -1774,65 +1376,33 @@ channel following where this matters.</t>
 that sender's duplicate record.</t>
   <t>Replay: recorded DATA frames are accepted again once they fall out of
 the duplicate window or after an epoch change.</t>
-</list></t>
-
-<t>SEC (<xref target="sec"/>) prevents these attacks for the individually addressed
-frames between two TLEs that require it: their data cannot be read,
-and forged, modified, or replayed frames, including T-ACKs, Busy,
-Channel move, and epoch changes, are discarded.  The following remain:</t>
-
-<t><list style="symbols">
-  <t>Unprotected frames: group addressed frames (including discovery with
-Network ID 0xFFFF), SEC Init, and SEC Resp are not protected.
-Group addressed DATA from a peer that requires protection is
-delivered marked as not protected, and the upper layer <bcp14>MUST NOT</bcp14>
-treat it as coming from that peer.</t>
-  <t>Link-layer acknowledgements: the 802.11 Ack is not authenticated.
-With early result (<xref target="la-result"/>), a forged or misdirected L-ACK
-makes the sender report DELIVERED before the protected T-ACK; the
-send is still completed by the T-ACK or counted as a late loss.  An
-upper layer that needs authenticated delivery results disables
-early result.</t>
+  <t>Link-layer acknowledgements: the 802.11 Ack is not authenticated
+either.  With early result (<xref target="la-result"/>), a forged or misdirected
+L-ACK makes the sender report DELIVERED before the T-ACK.</t>
   <t>Denial of service: jamming and congestion of the shared 2.4 GHz band
-cannot be prevented by any protocol at this layer.  Forged protected
-frames cost the receiver one verification each and count towards
-the failure limit of the key.  Forged SEC Init messages cost the
-responder one key derivation each and can replace a pending
-session, delaying a handshake in progress, but they do not affect
-the current session.  Implementations <bcp14>MAY</bcp14> limit the rate at which
-they answer SEC Init.</t>
-  <t>Traffic analysis: addresses, Network ID, frame sizes and timing, and
-the Key ID in SEC Init and SEC Resp remain visible.</t>
-  <t>Long-term keys: the protection is no better than the handling of the
-long-term key by the upper layer.  A key shared by more than two
-devices lets any of them impersonate the others (<xref target="sec-keys"/>).
-Session keys are derived from the long-term key and values sent in
-the clear, so a disclosed long-term key exposes all recorded
-sessions (there is no forward secrecy).  An upper layer that needs
-forward secrecy replaces the long-term key by a new key agreement.</t>
-  <t>Random numbers: nonces are unique because every session has new
-keys, which depend on the random values of both TLEs.  A TLE with a
-weak random number generator weakens this guarantee; requirement 8
-of <xref target="lower"/> applies.</t>
-  <t>Tag length: with suite 0x01, a forged frame is accepted with
-probability 2^-64 per attempt, and a key is retired after 2^32
-authentication failures (<xref target="sec-rx"/>).</t>
+cannot be prevented by any protocol at this layer.</t>
+  <t>Traffic analysis: addresses, Network ID, and the size and timing of
+frames are visible.</t>
 </list></t>
 
-<t>Protection is optional, and off by default, so that ta-link can
-achieve the lowest latency on constrained devices such as
-microcontrollers.  On such hardware, encrypting and authenticating
-every frame in software adds octets and processing time to every
-frame, which directly increases the round-trip time.  An upper layer
-chooses per peer which matters more.</t>
+<t>The Network ID only separates networks that share a channel.  It is
+sent in the clear and <bcp14>MUST NOT</bcp14> be relied on for access control.</t>
 
-<t>Applicability: ta-link <bcp14>MUST NOT</bcp14> be used, with or without SEC, where
-loss or delay of data can cause harm to people or property, for
-example safety-related control, because no protocol at this layer can
-guarantee delivery on a shared band.  Without SEC, ta-link <bcp14>MUST NOT</bcp14>
-carry data whose disclosure or forgery can cause harm, for example
-access control, payment, or personal data; an upper layer that does
-not use SEC and needs protection has to provide it end to end itself.</t>
+<t>ta-link leaves these mechanisms out to stay small and to achieve the
+lowest latency on constrained devices such as microcontrollers.  On
+such hardware, encrypting and authenticating every frame in software
+adds octets and processing time to every frame, which directly
+increases the round-trip time.  An upper layer can protect its own
+data end to end, with data origin authentication and replay
+protection, but it cannot protect T-ACKs, Busy, Channel move, and the
+Epoch field, which are not visible to it.</t>
+
+<t>Applicability: ta-link <bcp14>MUST NOT</bcp14> be used where loss or delay of data
+can cause harm to people or property, for example safety-related
+control, because no protocol at this layer can guarantee delivery on a
+shared band.  ta-link <bcp14>MUST NOT</bcp14> carry data whose disclosure or forgery
+can cause harm, for example access control, payment, or personal data,
+unless the upper layer protects that data end to end.</t>
 
 </section>
 <section anchor="privacy"><name>Privacy Considerations</name>
@@ -1843,14 +1413,13 @@ learns:</t>
 
 <t><list style="symbols">
   <t>The MAC addresses of the sender and the receiver.  Any 802.11 frame
-exposes them, with or without SEC; how they are chosen does not
+exposes them; how they are chosen does not
 prevent an observer present during use from seeing them.</t>
   <t>The Network ID and the wire version, which reveal that ta-link, and
 possibly which upper layer, is in use.</t>
   <t>The timing, size, and volume of traffic, which can reveal when a
 device is in use (for example, when an instrument is being played).</t>
-  <t>With SEC, the Key ID in SEC Init and SEC Resp, which links sessions
-of the same pair of devices.</t>
+  <t>The content of every frame, unless the upper layer encrypts it.</t>
 </list></t>
 
 <t>Upper layers may send identifiers that mean something to people, such
@@ -1858,13 +1427,10 @@ as a device name, a model name, or a label chosen by the user.  These
 identify a device, and possibly its owner, far more directly than a
 MAC address, and allow it to be recognized across sessions and places.
 For example, <xref target="MIMUZ-LINK"/> sends a user-assigned label, a device
-name, and a model name after each connection.  Without SEC, such
-identifiers are visible to anyone nearby.  With SEC they are hidden
-when they are sent in protected frames, but not when they are sent in
-group addressed frames, for example for discovery.</t>
+name, and a model name after each connection.  Such identifiers are
+visible to anyone nearby.</t>
 
-<t>Beyond SEC, ta-link does not attempt to prevent recognition by
-technical means.  It is intended for use under the following
+<t>ta-link does not attempt to prevent recognition by technical means.  It is intended for use under the following
 operating assumptions, which upper-layer specifications and products
 <bcp14>SHOULD</bcp14> state to users:</t>
 
@@ -1876,7 +1442,7 @@ messages, and replies) even when no application data flows, so
 leaving it on allows an observer to detect and track it outside its
 period of use.</t>
   <t>Only trusted devices are paired or registered.</t>
-  <t>Names and labels sent without protection do not contain personal
+  <t>Names and labels do not contain personal
 information, unless the user accepts that anyone nearby can read
 them.</t>
 </list></t>
@@ -1894,7 +1460,8 @@ own retransmissions.</t>
 <section anchor="iana-considerations"><name>IANA Considerations</name>
 
 <t>This document has no IANA actions.  The Organization Identifier is a
-locally administered IEEE value (<xref target="oi"/>) and is not managed by IANA.</t>
+locally administered IEEE value (<xref target="oi"/>) and is not managed by IANA.
+Protocol Numbers are assigned by the holder of the OI.</t>
 
 </section>
 
@@ -1917,16 +1484,6 @@ locally administered IEEE value (<xref target="oi"/>) and is not managed by IANA
     <date year="2021"/>
   </front>
   <seriesInfo name="IEEE Std" value="802.11-2020"/>
-</reference>
-<reference anchor="SP800-232" target="https://doi.org/10.6028/NIST.SP.800-232">
-  <front>
-    <title>Ascon-Based Lightweight Cryptography Standards for Constrained Devices</title>
-    <author >
-      <organization>National Institute of Standards and Technology</organization>
-    </author>
-    <date year="2025" month="August"/>
-  </front>
-  <seriesInfo name="NIST Special Publication" value="800-232"/>
 </reference>
 <reference anchor="IEEE802c" >
   <front>
@@ -2023,22 +1580,6 @@ locally administered IEEE value (<xref target="oi"/>) and is not managed by IANA
   </front>
   <seriesInfo name="RFC" value="3758"/>
   <seriesInfo name="DOI" value="10.17487/RFC3758"/>
-</reference>
-<reference anchor="RFC4086">
-  <front>
-    <title>Randomness Requirements for Security</title>
-    <author fullname="D. Eastlake 3rd" initials="D." surname="Eastlake 3rd"/>
-    <author fullname="J. Schiller" initials="J." surname="Schiller"/>
-    <author fullname="S. Crocker" initials="S." surname="Crocker"/>
-    <date month="June" year="2005"/>
-    <abstract>
-      <t>Security systems are built on strong cryptographic algorithms that foil pattern analysis attempts. However, the security of these systems is dependent on generating secret quantities for passwords, cryptographic keys, and similar quantities. The use of pseudo-random processes to generate secret quantities can result in pseudo-security. A sophisticated attacker may find it easier to reproduce the environment that produced the secret quantities and to search the resulting small set of possibilities than to locate the quantities in the whole of the potential number space.</t>
-      <t>Choosing random quantities to foil a resourceful and motivated adversary is surprisingly difficult. This document points out many pitfalls in using poor entropy sources or traditional pseudo-random number generation techniques for generating such quantities. It recommends the use of truly random hardware techniques and shows that the existing hardware on many systems can be used for this purpose. It provides suggestions to ameliorate the problem when a hardware solution is not available, and it gives examples of how large such quantities need to be for some applications. This document specifies an Internet Best Current Practices for the Internet Community, and requests discussion and suggestions for improvements.</t>
-    </abstract>
-  </front>
-  <seriesInfo name="BCP" value="106"/>
-  <seriesInfo name="RFC" value="4086"/>
-  <seriesInfo name="DOI" value="10.17487/RFC4086"/>
 </reference>
 <reference anchor="RFC6295">
   <front>
@@ -2252,7 +1793,7 @@ locally administered IEEE value (<xref target="oi"/>) and is not managed by IANA
 </references>
 
 
-<?line 1686?>
+<?line 1300?>
 
 <section anchor="examples"><name>Example Frames</name>
 
@@ -2266,7 +1807,7 @@ D0 00 00 00              Frame Control, Duration
 02 00 00 00 00 01        Address 2 = sender
 02 00 00 00 00 01        Address 3 = sender
 xx xx                    Sequence Control
-7F 32 22 E5              Category 127, OI
+7F 32 22 E5 01           Category 127, OI, Protocol Number
 01 01 41 4C 4D 34 12     Version, DATA, AR|HA, Net, Seq
 5A                       Epoch
 90 3C 64                 Data
@@ -2276,7 +1817,7 @@ xx xx                    Sequence Control
 Address 2 = Address 3 = 02:00:00:00:00:02):</t>
 
 <figure><artwork><![CDATA[
-7F 32 22 E5
+7F 32 22 E5 01
 01 02 00 4C 4D 34 12     Version, ACK, no flags, Net, 0x1234
 35 12                    0x1235
 ]]></artwork></figure>
@@ -2284,39 +1825,10 @@ Address 2 = Address 3 = 02:00:00:00:00:02):</t>
 <t>Group addressed Busy of 14 ms (Address 1 = Address 3 = broadcast):</t>
 
 <figure><artwork><![CDATA[
-7F 32 22 E5
+7F 32 22 E5 01
 01 03 00 4C 4D 36 12     Version, CTRL, no flags, Net, Seq 0x1236
 5A 02 0E 00              Epoch, Busy, 14 ms
 ]]></artwork></figure>
-
-<t>Protected DATA frame, the same as the first example but with SEC:
-suite 0x01, Session ID 0x01, Counter High 0x0001 (counter 0x00011234),
-and the key of the sending direction 00 01 02 ... 0F.  The nonce is
-01 01 51 4C 4D 34 12 01 01 00 00 00 00 00 00 00, and the plaintext is
-the Epoch and the data (5A 90 3C 64):</t>
-
-<figure><artwork><![CDATA[
-7F 32 22 E5
-01 01 51 4C 4D 34 12     Version, DATA, AR|SEC|HA, Net, Seq
-01 01 00                 Session ID, Counter High
-5D CB D1 FB              Epoch and data, encrypted
-D5 CA D6 3B D0 9D 54 C3  Tag (leftmost 8 octets)
-]]></artwork></figure>
-
-<t>Protected immediate ACK of that frame in the other direction, with
-the key 10 11 12 ... 1F, ACK counter 0 (nonce
-01 02 10 4C 4D 00 00 01 00 00 00 00 00 00 00 00):</t>
-
-<figure><artwork><![CDATA[
-7F 32 22 E5
-01 02 10 4C 4D 00 00     Version, ACK, SEC, Net, ACK counter
-01 00 00                 Session ID, Counter High
-06 FD                    0x1234, encrypted
-5F 1C 97 06 F6 90 52 57  Tag
-]]></artwork></figure>
-
-<t>These values were computed with an implementation of Ascon-AEAD128
-that matches the known-answer tests of <xref target="SP800-232"/>.</t>
 
 </section>
 <section anchor="design-rationale-and-impact-on-the-upper-layer"><name>Design Rationale and Impact on the Upper Layer</name>
@@ -2352,27 +1864,9 @@ that matches the known-answer tests of <xref target="SP800-232"/>.</t>
       <c>NO_ACK means unknown</c>
       <c>-</c>
       <c>Resending after NO_ACK may create a duplicate (discarded)</c>
-      <c>SEC optional, off by default, chosen per peer (new in 0.1.5)</c>
-      <c>Shortest frames and lowest latency when not needed; protection where needed without changing the upper layer's data</c>
-      <c>With SEC, about +160 microseconds per radio round trip measured on ESP32 (two protections and two verifications); 11 octets per frame</c>
-      <c>Ascon-AEAD128 in software (new in 0.1.5)</c>
-      <c>Works on any processor; designed for constrained devices; standardized in <xref target="SP800-232"/></c>
-      <c>Slower than hardware CCMP where a chip has it (+20 microseconds for ESP-NOW with CCMP)</c>
-      <c>64-bit tag (new in 0.1.5)</c>
-      <c>8 octets shorter than a full tag</c>
-      <c>Forgery probability 2^-64 per attempt; key retired after 2^32 failures</c>
-      <c>Header bound through the nonce, no associated data (new in 0.1.5)</c>
-      <c>One permutation call less per frame; initialization can be computed in advance</c>
-      <c>Retransmissions must be identical except RT</c>
-      <c>Session keys from a handshake (new in 0.1.5)</c>
-      <c>No non-volatile state; no nonce reuse after restarts; no replay across sessions; no public-key operations</c>
-      <c>One handshake (about 1 round trip) after each start before protected data can be sent</c>
-      <c>T-ACKs protected under SEC (new in 0.1.5)</c>
-      <c>Loss cannot be hidden by forged T-ACKs</c>
-      <c>In immediate mode the sender learns the result about 50 microseconds later (measured); in link-assisted mode with early result no change</c>
-      <c>Group addressed frames not protected</c>
-      <c>No group keys to manage</c>
-      <c>Busy and Channel move are sent per peer to peers using SEC</c>
+      <c>No encryption or authentication (0.1.10)</c>
+      <c>Shortest frames, lowest latency, and a small implementation; the upper layer can protect its data end to end</c>
+      <c>Anyone in range can read and forge frames (<xref target="security"/>)</c>
       <c>No ordering</c>
       <c>A retry does not delay later data</c>
       <c>The upper layer reorders if needed</c>
@@ -2380,8 +1874,11 @@ that matches the known-answer tests of <xref target="SP800-232"/>.</t>
       <c>Fixed memory; unresponsive peers do not block others</c>
       <c>"Full" refusals when many peers are slow</c>
       <c>7-octet header, no Magic field (new in 0.1.8)</c>
-      <c>T-ACK for one DATA 4 octets shorter without SEC (84 to 76 microseconds at 6 Mbit/s); DATA 1 octet shorter</c>
+      <c>T-ACK for one DATA 4 octets shorter (84 to 76 microseconds at 6 Mbit/s); DATA 1 octet shorter</c>
       <c>The lower layer has to identify ta-link frames and report exact lengths. Not interoperable with 0.1.7 and earlier</c>
+      <c>Protocol Number separate from the Version field (new in 0.1.9)</c>
+      <c>None directly; another protocol can use the same OI, and each protocol numbers its versions without consulting the others</c>
+      <c>1 octet per frame: 0 or 4 microseconds at 6 Mbit/s (T-ACK for one DATA: 76 to 80). Not interoperable with 0.1.8</c>
       <c>Sender epoch</c>
       <c>No loss after a peer restart; restarts are signalled</c>
       <c>1 octet per DATA and CTRL</c>
@@ -2417,21 +1914,15 @@ layers.</t>
 up after 3 retries; kept as an option.</t>
   <t>In-order delivery: one retry would delay all later data.</t>
   <t>ACK_DELAY near 0: more ACK frames, collapse under load.</t>
-  <t>AES-CCM (as in 802.11 CCMP) as the mandatory suite: fast only where
-the chip provides AES hardware that the transport can use per frame;
-in software on small processors, Ascon-AEAD128 needs fewer
-operations.  It can be added as another suite (Open Issues).</t>
-  <t>Using the long-term key directly with a counter stored in
-non-volatile memory: wears the memory, and a lost update reuses
-nonces.</t>
-  <t>A random value per start in every frame instead of a handshake:
-more octets per frame, and frames from an earlier session can be
-replayed.</t>
-  <t>32-bit tags: <xref target="SP800-232"/> then allows a single verification
-failure per key, so one forged frame would end a session.</t>
-  <t>Protecting group addressed frames with a group key: key
-distribution for groups is policy, and most traffic in the target
-use is individually addressed.</t>
+  <t>Authenticated encryption in the transport (0.1.5 to 0.1.9): it added
+a handshake, key handling, and about 160 microseconds per radio round
+trip on an ESP32.  It was removed to keep the protocol small; an
+extension can be defined separately (<xref target="flags"/>).</t>
+  <t>Assigning values of the Version field to other protocols that use
+the same OI: one octet shorter, but every new version of each
+protocol would have to be coordinated with all the others, and a
+missed check would give two formats the same value.</t>
+  <t>A separate OI for each protocol: an OI identifies an organization.</t>
 </list></t>
 
 </section>
@@ -2462,19 +1953,11 @@ not a decision: it is to be settled by tests with other 802.11
 implementations, not by one platform, and may lead to a new wire
 version (<xref target="oi"/>).</t>
   <t>Retransmission budget and back-off under congestion (<xref target="RFC8085"/>).</t>
-  <t>SEC: the keyed use of Ascon-CXOF128 for key derivation is not
-itself specified by <xref target="SP800-232"/> and needs review.  Test vectors
-for the handshake.  An AES-CCM suite for chips with AES hardware.
-Protection of group addressed frames.  Interaction with link-layer
-retransmissions and the precomputation of nonces when flags vary.</t>
   <t>Other lower layers: only 802.11 is defined.  Link addresses are
 kept at 48 bits so that a device attached to two lower layers
 could relay frames between them; a lower layer whose stations have
 only 64-bit addresses needs a mapping.  Whether such relaying
-belongs in ta-link or in the upper layer is open.  A SEC Resp is
-44 octets from the ta-link header on, so a lower layer with shorter
-frames would need fragmentation for the handshake, or could not
-use SEC.</t>
+belongs in ta-link or in the upper layer is open.</t>
 </list></t>
 
 </section>
@@ -2558,6 +2041,26 @@ is replaced before its counter has advanced by 2^31 instead of 2^32,
 because counters are compared as signed values.  The example frames
 are updated.</t>
   </dd>
+  <dt>0.1.9 (2026-12-25):</dt>
+  <dd>
+    <t>New frame format, not interoperable with 0.1.8 and earlier.  A
+Protocol Number (1 octet, 0x01 for ta-link) is added between the OI
+and the ta-link header, so that other protocols can use the same OI
+and each protocol numbers its versions independently.  The ta-link
+header, the procedures, and the SEC computation (nonce and tag) are
+unchanged, and the wire version remains 1.  The example frames are
+updated.</t>
+  </dd>
+  <dt>0.1.10 (2026-12-27):</dt>
+  <dd>
+    <t>The optional authenticated encryption (SEC) added in 0.1.5 is
+removed, with its section, CTRL subtypes, events, constants, and
+example frames.  Busy and Channel move are always group addressed.
+The SEC flag (0x10) is reserved, and frames in which it is set are
+discarded.  Security and Privacy Considerations are rewritten.
+Frames and procedures without SEC are unchanged; the wire version is
+unchanged.</t>
+  </dd>
 </dl>
 
 </section>
@@ -2578,692 +2081,538 @@ coding assistant.</t>
   </back>
 
 <!-- ##markdown-source:
-H4sIACoiLWsAA6y963YbSZIm+D+ewpc6dQrMBCAAvIgCK7sHIqkUR5TEIanM
-qtqznScIBMkoAQgUIiCKRamfZZ9ln2zss4u7RwBUZk+vKksigQi/mpvb5TOz
-TqeTVHk1zYZuq0o703z+aehG7qy475ylVTYfP7ijYj7PxlVezKdZWbqrZTov
-F8WycjfF0l3e0U+di3R+m7mLdJIX7oyaKLeS9Pp6mX0OrW4lY2rvtlg+DF32
-ZZFMivE8nVG3k2V6U3U+FZN0lnaqFM92er2kXF3P8rKkXquHBT12enL1OskX
-y6GrlquyGvR6L3uDhDrYSSbU8NANeoP9Tn/QGewmn7P5Khsmzt3m1d3qmgcx
-uZml4+c6mE65yMYd7nmLHptSA2VFj91V1aIcPn+uj3fl/W5ebHjx+VbyKXu4
-L5YT9NRxB71Bt9/nH1NeLXezpAnyB9Pinjuh5eTf350en/IP4/raVra2Sbqq
-aGW5Zfq/czer6VTWa+tNPskeVp9y95bXbIu/L5a36Tz/V4qm6JmrZb4YLavS
-vVuV+VgeyWZpPg1r8T9u8Xt3XMy2kmReLGf07mdetdOTkxOZzZBfNPrA5+6y
-SueTdDnh3T+d38iLNNurbHw3L6bF7UOnc5VNM2p4tprnY/62dPRW7fGTL+M7
-pprrrLrPsrm7fCirbFYS6Y3TKT/+LquWxaKY5tSlGy2z1L2nZ4vlp7LTuaR9
-yG/ysbvI/rnKl9ksm9NsO+48JcKkgbtf6UNe07PRe2ppkq9mbjQe4xMiaGp4
-6lrvRkfb3NP53QMtE3V7lj5kS9c6f/O3bWddyARkDcO26KIPebX4d0+Gff61
-zJZ5VuY0ZXtc128yVFrp0LM9+u7y/KDX6wx2BvXlHpVEHZ1XaZlN6FDd3tEy
-4W93tHxYVMXtMl3cPfjtKHk/aGYl0VA+p1eOs885TffJcb/nedGcT+mdvFpV
-mStuovawLmFP6zPc6/QOnpjk+9PLK1k6avp8dT3VBcSkeZIyx3R5m9GJswM3
-KfIujep5v9fd7w0OnqOV7uV5N7yjRDn+PZL8I+QzdB8+Z8vPeXbPD46W47u8
-omO4WmadzohIaQJycoOhtvY98hlNJkt8+rFMb7M/TiT9F3+ESMYdfjLJ7eDI
-Ab14ffRi/8B+etnXn/ovDwb6486LPft+t3ewrz/uD17uhR/tgf2XL3Z8W7vW
-wkHvwJ492PddvBy85Gffg4M16FVXl5mbG3R7rvXx+Hw7ui9qB6rtfsmWYO+u
-3+09uW5Xd5m0NyrLgkiKWQfv2buT0zpN7nb6Tx28reNivMKWbtEw3w3oltjt
-fHy3FbO6ve7u71PWPV10dEw8azF6+i/wht4f4w00HOMOr646Rx8uTuqjezVd
-ZVVRVHdEjcvsqZXd7w6eHFpo4fL058bpll5fn5xc1ns9XmXCF15n32Es32l5
-f+Phv7+/717bS7iQnt9kWacc32WT1TR7Tu8cnxxddd5fNEaDD7FItA/3Kny0
-3l9sPzmwk6vL0yeWH1+5q8uh6/d23P4Oxvnr61ed9z/Xu7y/ue7Mb91xWqUx
-XRuVtI4hGOgAfmfSKlpgtuXnBf6Rxp9fT4vr57OULsMlscWxftwpq4nIHd3Z
-BPtzdtLBwaiPr0YHTLR8eAridtG2ECG7k3m2vH1wLWtn+4+dR27uXTpf3aTM
-LpdlfDLrHA5k9HZ08b5xrmaLZfE5p1W8KFbzSQeSirvKZ5k7oWtoBknM5XO6
-1qd5ej3NomU+XxZVMS6mGymv40Q6Ou+6t+ly3vj0qMuCwTKf3GbRIIlhPsWG
-t0ZH70C/Rx/evQPXOCpmC7oiccVGYg0NE7dI230upl3Xf9F286Lr9jDAk8vz
-9x9+rc+dPuvQh08TaLnAXZLfmDD0xF05LruZPcoUREv6D7q/yuf0cSef3DzP
-5s/LCuuHT3YGz9NF3llmN9mSRNDs+Vz4Fr77bV7cd++q2ZS6enf67uPfO2en
-79/Whz3LZ6t/qRD/O6TMjz4PLyRJp0Py8DWkknGVJFd3eekmyo1dKeRKO67i
-ddulrrqj7X9KLqZv04o0iSX2y5WzdDrFXqYkDZHoaKLkPEuX1w9uIhKQkH/q
-SlZVlhA6kyVzC3Tp7mn0sYDeda4+ykl2QwIVUSUJmMUiWwqpc6PMtUWYazuS
-tImqR5HsX0KiqugK+4VECihLJrSaKpSg82JVuTS63qqCeCzpECxsLIp8Xh06
-OrbUHY0Sf0NGLd0sfaAJJzK6CY9+SWM/DQNGzzwOJ9JDO0lFWKFxtsOadqbZ
-54xEpvEnooVpRkeEpw0+v8z4KVXEZKnShNagU2b69QOt4iyXx6f5TUZnOGu7
-yWrBgl9Gg6lkI6mDZUEzwpvZMqFxEB1VZdtBD5jTAGa0pNrrOMuxvNer8oE+
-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
-8cNXJzs63hgmoUxI/e9Jq26jXM82uT200I4tRttsifB2l9/SJldJc9qeUbXO
-RpdXPsm2+qbo/7N04VqvTq8ut4P+i68+qbzNQ8O7ruM+NdNNXW7CM1sBMgUA
-Zpwf3js36bMZydDjOBxNEjT1Xx4Mvn1T+d1nQE8mxDQvT/4Xdc+jAMwn/ZRp
-RQSNb69V+Wh1dgYv9g+4ki798GK7m0QM23vRg48V1cIFWD2UmOBFma0mxRiG
-5vyGbxxe6iHs24px+olE9xUdCR4TD/DQYRXB4fkxRfm+P/mVZ9AKU9hmWTYe
-OHqZuH9zPelB22lN3F9oBtvu312Ld8j95S9uso2ojW035Mjk1s5AAvE/kabJ
-FSCjATWHwZ389JP1ot8cfzw/Oz0aXZ0kn+i1zgSPfeKO5TH6lfsWmjDk1trL
-eBScJTzb7P4ZBxyAnuax9ned3eXg5sKmORkWOLVVWE82LnDUbD0WOLCNCz53
-Fg0Mq4HYYyzA02CkhhpCvXgZC7aHhhCS/qWJ8haxR6xJ0P9YzRbgZHAZaBEj
-VVJdKEyP6odlPs04byqekotcSDUUzarMvAQkXjAVk9C7VjOWRymp71HKgavY
-3KHYgEdEeWmGbemwPVvVIG/4EnlbLPSRzMZ6pla29EUnsH8J7x+R3Vyuy+Za
-tDhv00PMOtU1btrcPGFpRWBlfMmBkZgKUJfRS+jIdPkr95A+MYKkbmJHuvmq
-7WN5a+t0Q5wUzj+rtaqE1xWzZxVZRtU51gxo5NtqlZndUmxGfTcjcZspJFcw
-tiYZLkOMcqlyvFARL2N0CLihZKfn144rZuZTkkY5RqwrQIlmYGAIjPT4XFww
-ynVF5q/jtxIrA6x6eyOUpTXZzFS1EWaq2yFcKxwlRSQ3kkOlktziwUW9+ioK
-CTKK2kJauZ4grKhZwuhXrOm3CLu/lq3B6UzAH+xVlonKaCG6JmKN7wpUh2aw
-q8S2rYUbm2wYJ9IoK2wQePKc8/V9Loi66NyiLHjBKWzXVR6WruzKqrQ3geUk
-wgdMDw/KpTg+NsoJWqZqrpoHOIdcOmLuqJmdbeVlbTSzp8leV6OLq5NjtfBb
-7W0enVA5T18lYc/eZHUbxxqHSEPl4roxzMFbciJ63d7en6R2gFTj2lZWhiLd
-ntv50iNlVCkCi4rDKK7NvPTJW6LELLaHxBd91rRW//lgb1/IutCqopz143Uk
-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
-p/+mSd68onxXmIg0br4D0WzrUExXAQA=
+H4sIABv4L2sAA629+1YbWbon+H88xR68aqXIkmQQF2NReXpkwJl0YZsGXHnq
+zJrOFUiBiLKk0IkIGVPY51nmWebJ5vt9l713hIQzq6ddWTZIEfv63a+9Xi+p
+83qWDd1WnfZm+eLT0I3cRfHQu0jrbDF+dCfFYpGN67xYzLKqcjdluqiWRVm7
+u6J01/f0U+8qXUwzd5VO8sJd0BDVVpLe3pbZ5zDqVjKm8aZF+Th02ZdlMinG
+i3RO007K9K7ufSom6Tzt1Sme7e3sJNXqdp5XFc1aPy7psfOzm7dJviyHri5X
+VT3Y2Xm9M0hogr1kQgMP3WBncNjbHfQGr5LP2WKVDRPnpnl9v7rlRUzu5un4
+pS6mVy2zcY9n3qLHZjRAVdNj93W9rIYvX+rjfXm/nxcbXny5lXzKHh+KcoKZ
+eu5oZ9Df3eUfUz4td1fSBvmDWfHAk9Bx8u/vzk/P+Ydx82xrO9skXdV0sjwy
+/d+5u9VsJue19Us+yR5Xn3L3Vz6zLf6+KKfpIv9niqHomZsyX47KunLvVlU+
+lkeyeZrPwln8n1P83h8X860kWRTlnN79zKd2fnZ2JrsZ8osGH/jcXdfpYpKW
+E77988WdvEi7vcnG94tiVkwfe72bbJbRwPPVIh/zt5WjtxqPn30Z3zPU3Gb1
+Q5Yt3PVjVWfzikBvnM748XdZXRbLYpbTlG5UZql7T88W5aeq17ume8jv8rG7
+yv5zlZfZPFvQbnvuMiXApIW7X+lDPtOL0XsaaZKv5m40HuMTAmgaeOY670Yn
+2zzT5f0jHRNNe5E+ZqXrXP7y921nU8gG5AzDteihD/m0+HcPhrv8a5WVeVbl
+tGV7XM9vMlRY6dGzO+G8x7932n/kZIbuw+es/JxnD/zgqBzf5zVB2KrMer0R
+ndIEJ+UGQx3teyczmkxKfPqxSqfZH9//7qs/sv9xj59McoMJgb2rtyevDo/s
+p9e7+tPu66OB/rj36sC+Pxy8Pgg/+k9fv9rzA+zba0c7R/bs0aEf9/XgNT/7
+Hhg5aF6AHikjqxv0d1zn4+nldkT/GgDSdX/LSpArt9vfefawbu4zGW9UVcU4
+F1Tgi3p3dt6Eov3e7nOAtHVajFe4xy1a5rsBUb393sd3WzHqHvT3fx+cHohw
+11lAFQOifwHWd/4YrNNyDNrf3PROPlydNVf3ZrbK6qKo7wkEy+y5kz3sD55d
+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
+BUxE7c97M9JmZsCTqQst14X8vD7iSpq82AWsgTABcMGYnf4RS4gaWOpxXhZs
+sT06r1+qllar78ssi0mzvFVxndATwkLXETTf3lCV3Hfq4d18tZII64VE/TEC
+KTvz+tXhl8EKIzbw8asC8PHaCdj2/Vg7jbF2vjfWbn/vANex29/ficZ4Pdgd
+RYPQrzzI6FLel0OzIQNIxuMeiIueZYNL1bZvsxREX+Txm4ujo92Bn6asH46O
+umKNios54uJiEvLVnb+5vv7j6zjc9euwbs3QsGcTzSJlb5QtaPfo6OTjtV/R
+7Gj39WC8+qOTSjMzTDyMKD27Osz4z7GvsqK2EdlaFxR1cDiwmnLybn9v/+DA
+zobwvnNbjucQz7a1IHQ8sw9TDFXLlc6wCvLCE1nTRoQWj4w83Eh3RkOFTgvc
+hk6wDIWx56t/ClVT9Be8bmEzdwx8m3NmUeXHtaxLBX56r3pgUg5eWBF1ZRqU
+BgmISZNo0A9ppf3aEvSMwWFq742IfmtfUU7f9Rl0QlhImEk/WYjsXc6eX7bg
+CMtmH4uaae3ysigkMlyks/jOJo9VSyN3OPwuS7njoqCycuvRExxokrM0y5mr
+qDXS14b4IaoLIY5msbkxSbWYP/N41UXxiWnha8H1IwcSFgVmSNo8VwDg+/Rq
+SpOau3K18E3fS9M2mE80JLuUG3+lM46243Qsmvbpie7x/YdfmbefLzhcCBTe
+ngKUrRa+2MzuAVT4FXo0dRB66Buvc2UFoddyR0yliUemJR2eUuju73OOY/Zp
+CfwODruvSP5cMojS5AdqdKBxIIbRqt3+oPvqKHrkiAVVfkh99jCaGs9Vm4Wg
+ChcVAEl8dSTnf/DqNUEtNi98Ch+93tPvXh8Yv9KphUnpwK8PxJkBYx/JFRiE
+dK1DrlhM9BGv2qD0+2v5nK0qXS9Xc5K+bQT10HKNUQsSV0MX0ML13EHbOrhN
+swVyttkNgXylvGIvwEkhln/trHITw0kbStSlDnKqSSVm5mO7HHfxMBHAXDxG
+VTFvq12e8nLpGuBry0E12TcqCwDohDaNPzGCe9/ocdSm8ScLN0YEs5XOhcj7
+jsQktNbD7s58h7wUQQofFmtb1EtjnaFgRQ9NxmockfAkwCCTCq8LoqUE99eJ
+bNks8HeVPqnBXoN1ipLTlk27JbBTHQnuTQSK1VCkiW+x6eM6G/Pq2SabT9R7
+A+NHpd+YjcP6d6uhgvO90xVivGvFqi7zvikPB3phpWGLUhwT3PcpRZltFsUf
+rfwSkIdddQi8nGZNC7OJx4TY+NyLp/q5OvetGrzAjZCT0CydCzWdm8YyBCr5
+hiqR+B08PRsrHbzlUoFaFiUiJqJ2aVV1WGoQiauG8iVqDyBxBZHZdB1Sy+mt
+zC9RgZx+KB/AWzPn4O/aZ+Osl3iSkoVaZCYN5UBCZZP7nJN24e+JphuryzTM
+1zBnYrlq12z0FpFMPsnjp/su4MQTnx8zd9E3lBYfh7HZlspjwmehUbKMXgjO
+oGu8Q5O7Ziq7ZIKg9SqHkS85shgMtmMW3m1osHG2p2VseHd9Kj2egv0e6s+b
+AlxeC1ssCAZ7xV3PAjI+E1gUbBjYFJhogSd+60xo5NxCSWlpGiiAIElL0cFz
+6sDQJ8ipyOGTrXwTdhYjOVePcw3YpSmlJX2c8Q/VWl6QNJYHoA31kw2gHY6H
+IwcLTQ57ZEcTMr3hw3Ean9cys0NPkkSIkA8DPOUWmRfPyjJacVattyMJROer
+CkSDq+d5ZrNWNgvms1AujoM6DLyguOSVWLh4FHGH/j72REGTWnPoR3fKMCE+
+QIaJoftHOudiaKmUBIVDJSLfmo0/IEby8y//dLcidgQBW9MHVcZfPEYNSSU7
+wGLlfoSngDEhJdHzseLwbFUAiKwHKA4mc3bR8S9Wri1USMFVB98geG3kx2It
+3vSo0AVNweuewcSFCDvpZ8IpQZrdxQUWmilxXAF4puqB1MDlgFGlNbQIE6i0
+3pQ4NOcZ5skrkk0490yco9LRwYL/UuJx2WcpYwLbCkko8GIvxgjSYVMhERFW
+p833aJWr2LOkK5iJye/DIuFvzcjTdTRQ+bis7Y5jToZiWJF0T7u3QG3pCWWd
+TxfNgmW5lOaIXrUUGF8RxwqRquzSzIlYr1nGHEQYqWkFCdP9TI4oQ811Jif8
+aVHmU9iAGkxZlQbQhyRmypAP8tpg1mYRltRl6t1t8IdQoL9RLluroygVVtgT
+Oxe808IlpbfG0AvXaz2DhXxKqbVSK/ZYzTUcgvjz75GJg8ohWcEdYThrjk4L
+IQFxTHyV3mX1I5GNGVMYhYSuL9O5KJ7BRz5w3+I5+O9xioniPHC979a3In45
+vgfxDSAegXa0KnmlTLbKx9Zumutu4k6XBJhHCY7jAh5lxa0WOJ4sUbN62zev
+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
 
 -->
 

@@ -6,7 +6,7 @@ docname: draft-kodama-talink-00
 submissiontype: IETF
 ipr: trust200902
 v: 3
-date: 2026-12-24
+date: 2026-12-27
 venue:
   github: "tadfmac/ta-link-spec-draft"
   latest: "https://tadfmac.github.io/ta-link-spec-draft/"
@@ -30,14 +30,6 @@ normative:
     date: 2021
     seriesinfo:
       IEEE Std: 802.11-2020
-  SP800-232:
-    title: "Ascon-Based Lightweight Cryptography Standards for Constrained Devices"
-    author:
-      org: National Institute of Standards and Technology
-    date: 2025-08
-    seriesinfo:
-      NIST Special Publication: 800-232
-    target: https://doi.org/10.6028/NIST.SP.800-232
   IEEE802c:
     title: "IEEE Standard for Local and Metropolitan Area Networks: Overview and Architecture--Amendment 2: Local Medium Access Control (MAC) Address Usage"
     author:
@@ -51,7 +43,6 @@ informative:
   RFC791:
   RFC1982:
   RFC3758:
-  RFC4086:
   RFC6295:
   RFC6298:
   RFC6973:
@@ -126,10 +117,9 @@ without association to an access point; other lower layers may be
 defined later.  It defines the frame format,
 addressing, transport-level acknowledgement and retransmission with a
 per-send retry limit and lifetime, duplicate detection across sender
-restarts, channel move and receiver busy announcements, optional
-authenticated encryption of individually addressed frames with
-Ascon-AEAD128, and an abstract service interface.  The protocol does not depend on any
-particular chip, driver, or operating system; what it needs from the
+restarts, channel move and receiver busy announcements, and an
+abstract service interface.  It defines no encryption or
+authentication.  The protocol does not depend on any particular chip, driver, or operating system; what it needs from the
 lower layer is stated as a set of requirements.
 
 --- middle
@@ -230,8 +220,9 @@ reasons:
    resend a Note On that is already too late") without ordering.
 3. Overhead (a secondary factor): LLC/SNAP, IPv4, and UDP headers add
    36 octets to every frame, about 48 microseconds at 6 Mbit/s.  The
-   ta-link fields that replace them are 12 octets (Category, OI,
-   header, and Epoch), a saving of about 32 microseconds per frame,
+   ta-link fields that replace them are 13 octets (Category, OI,
+   Protocol Number, header, and Epoch), a saving of about 31
+   microseconds per frame,
    which is small compared with the preamble and channel access.
 
 ta-link therefore sits directly on the link layer (in this document,
@@ -301,32 +292,22 @@ Network ID:
 Lifetime:
 : The time after which an acknowledged send is not attempted again.
 
-Protected frame:
-: A frame with the SEC flag set, whose content is encrypted and
-  authenticated ({{sec}}).
-
-Session:
-: The keys and state that two TLEs share for protected frames, set up
-  by a handshake from a long-term key ({{sec-handshake}}).
-
-Long-term key:
-: A 128-bit secret given by the upper layer for one peer, from which
-  sessions are derived.  It is never used directly to protect frames.
-
 ## Versions {#versions}
 
 Three numbers are used, and they are independent of each other:
 
 Specification version:
 : The version of this specification as a document.  This document is
-  specification version 0.1.8.  Earlier private drafts called "v0.1"
+  specification version 0.1.10.  Earlier private drafts called "v0.1"
   to "v0.3" are 0.1.1 to 0.1.3.
 
 Wire version:
 : The value carried in the Version field of every frame ({{header}}).
   **This specification defines wire version 1 (0x01).**  Each
   specification version states its wire version explicitly; the wire
-  version is not derived from the specification version.
+  version is not derived from the specification version.  It belongs to
+  ta-link alone: another protocol that uses the same Organization
+  Identifier has its own Protocol Number ({{oi}}) and its own versions.
 
 Internet-Draft revision:
 : The revision number of this Internet-Draft (-00, -01, ...).
@@ -338,10 +319,11 @@ compatible extensions that use reserved flags or CTRL subtypes, which
 receivers already ignore) keep the wire version.  Several
 specification versions can therefore share one wire version.
 
-Specification versions 0.1.7 and earlier used another frame format, with
-other values in their version field; the differences are listed in the
-Change Log.  They do not interoperate with this version, and their
-frames are discarded by the reception checks ({{rx}}).
+Specification versions 0.1.8 and earlier used other frame formats,
+without the Protocol Number; the differences are listed in the Change
+Log.  They do not interoperate with this version, and MUST NOT be used
+on the same channel with the same OI, because the reception checks
+({{rx}}) do not reliably tell their frames apart.
 
 Because this protocol is experimental, a receiver accepts only its
 own wire version ({{rx}}), and a peer with another wire version
@@ -366,17 +348,18 @@ versions may be defined in a later specification.
 
 Only the following parts of this document depend on 802.11: the
 requirements of {{lower-80211}}; the MAC header ({{machdr}}) and the
-Category and OI ({{oi}}); the form of reception checks 1 and 6
+Category, OI, and Protocol Number fields ({{oi}}); the form of reception checks 1 and 6
 ({{rx}}); channel numbers; the defaults in {{constants}} that depend
 on the PHY rate (T_ack and the values derived from it) and the
 maximum data length; and the example frames ({{examples}}).  The
 ta-link header and everything that follows it in a frame, and the
 procedures for acknowledgement, retransmission, duplicate detection,
-timing, channel moves, busy announcements, and SEC, do not depend on
+timing, channel moves, and busy announcements, do not depend on
 802.11.
 
 A specification of ta-link over another lower layer would state: how
-ta-link frames are carried and distinguished from other traffic; how
+ta-link frames are carried and distinguished from other traffic,
+including where the Protocol Number ({{oi}}) is placed; how
 the 48-bit link addresses of the sender and the destination are
 carried; the maximum frame length; whether link-layer
 acknowledgements and transmit status are available; how channels are
@@ -400,14 +383,11 @@ The TLE provides:
 * channel setting and announced channel moves;
 * an optional sender timestamp;
 * receiver busy announcements;
-* optional authentication and encryption of individually addressed
-  frames, per peer;
 * per-peer statistics and an event log.
 
 The upper layer decides: which peers to communicate with; which
 channel to use and when to move; which data requests acknowledgement;
-retry limits and lifetimes; the maximum number of peers; which peers
-require protection; and what to do when a peer stops responding or
+retry limits and lifetimes; the maximum number of peers; and what to do when a peer stops responding or
 the lower layer refuses transmission.
 
 ta-link does not guarantee in-order delivery.  A retransmitted DATA
@@ -415,7 +395,7 @@ frame can arrive after a later one.  An upper layer that needs order
 uses the sequence number in the receive indication.
 
 Out of scope: peer discovery and pairing, channel selection policy,
-and how long-term keys are agreed or distributed ({{sec-keys}}).
+and encryption and authentication ({{security}}).
 
 # Requirements on the Lower Layer {#lower}
 
@@ -431,9 +411,8 @@ is implementation-specific.
    station's own link address or the broadcast address, with the
    sender's link address, the received signal strength (RSSI, dBm),
    the receive time, and the exact length of the frame, without any
-   padding.  The length of the data, the number of sequence numbers in
-   an ACK frame, and the position of the tag of a protected frame are
-   derived from it.
+   padding.  The length of the data and the number of sequence
+   numbers in an ACK frame are derived from it.
 4. Channel: set and report the operating channel.
 5. Clock: provide a time in microseconds ({{clock}}).
 6. Transmit status (OPTIONAL): report, for each individually addressed
@@ -441,8 +420,6 @@ is implementation-specific.
    link-assisted acknowledgement mode ({{modes}}).
 7. Operation without association: send and receive without
    association or connection setup with any other station.
-8. Random numbers (only for {{sec}}): random values suitable for
-   cryptographic use {{RFC4086}}.
 
 A report of L-ACK success does not prove that the receiving TLE got
 the frame ({{la-result}}).
@@ -458,9 +435,10 @@ Over 802.11:
 
 * A ta-link frame is an 802.11 Action frame with the Address 1,
   Address 2, and Address 3 values given in {{machdr}} and the
-  Category and OI of {{oi}}.  The sender is Address 2.
-* Received Vendor Specific Action frames with the OI of {{oi}} whose
-  Address 1 is the station's own address or the broadcast address are
+  Category, OI, and Protocol Number of {{oi}}.  The sender is
+  Address 2.
+* Received Vendor Specific Action frames with the OI and Protocol
+  Number of {{oi}} whose Address 1 is the station's own address or the broadcast address are
   delivered.
 * Individually addressed frames use the 802.11 acknowledgement
   procedure (the receiver returns an Ack; the transmitter MAY
@@ -485,14 +463,14 @@ header and the fields that follow it are the same over any lower
 layer.
 
 ~~~ ascii-art
-+------------+----------+----+---------+----------+------+-----+
-| MAC header | Category | OI | ta-link | optional | body | FCS |
-|     24     |    1     | 3  | hdr 7   |  0..7    |      |  4  |
-+------------+----------+----+---------+----------+------+-----+
++--------+----------+----+--------+---------+----------+------+-----+
+| MAC    | Category | OI | Proto. | ta-link | optional | body | FCS |
+| hdr 24 |    1     | 3  | No. 1  | hdr 7   |  0..7    |      |  4  |
++--------+----------+----+--------+---------+----------+------+-----+
 ~~~
 {: title="Frame Layout (lengths in octets)"}
 
-The ta-link header immediately follows the OI.  There is no
+The ta-link header immediately follows the Protocol Number.  There is no
 destination field in the body; the destination is Address 1.
 
 ## MAC Header {#machdr}
@@ -512,7 +490,7 @@ with Address 1 set to the destination.  A receiver MUST take the
 destination from Address 1 and MUST NOT use Address 3 for any
 decision.
 
-## Category and Organization Identifier {#oi}
+## Category, Organization Identifier, and Protocol Number {#oi}
 
 Category is 127 (Vendor Specific).  The Organization Identifier (OI)
 is 32:22:E5 (provisional).  It is a value from the Administratively
@@ -524,6 +502,21 @@ value are discarded only if they fail the checks of {{rx}}.
 If a Company ID is obtained from the IEEE Registration Authority, it
 will replace this value.  Until then, this value is for experiments
 only and MUST NOT be used in products.
+
+An OI identifies an organization, not a protocol.  The Protocol
+Number, the octet that follows the OI, identifies the protocol among
+those that use the same OI.  For ta-link it is 0x01.
+
+* The holder of the OI assigns Protocol Numbers.  A number MUST NOT be
+  assigned to more than one protocol.
+* The Protocol Number of ta-link does not change with the wire
+  version.  Versions are given only by the Version field of the ta-link
+  header ({{header}}).
+* The format of the octets after the Protocol Number, including how
+  versions are expressed, is defined by each protocol.
+* The Protocol Number of ta-link is the same over any lower layer.  The
+  specification for a lower layer states where it is placed; over
+  802.11, it follows the OI.
 
 A later wire version may change the Category (for example to the
 Vendor Specific Public Action frame) if experience with other 802.11
@@ -544,7 +537,8 @@ stations are not reliably delivered (see Open Issues).
 {: title="ta-link Header"}
 
 The header is 7 octets long.  It has no field that identifies ta-link:
-the lower layer does that (over 802.11, the OI).
+the lower layer does that (over 802.11, the OI and the Protocol
+Number, {{oi}}).
 
 Version:
 : The wire version ({{versions}}).  This specification: 0x01.  A
@@ -570,8 +564,7 @@ Sequence:
   for retransmissions and for repetitions of the same CTRL
   announcement.  The initial value MUST be chosen at random at each
   start.  In an ACK frame, this field is the first acknowledged
-  sequence number ({{ack-body}}); in a protected ACK frame, it carries
-  the ACK counter ({{sec-format}}).
+  sequence number ({{ack-body}}).
 
 ## Flags {#flags}
 
@@ -581,14 +574,17 @@ Sequence:
 | 0x02 | TS | Timestamp field present |
 | 0x04 | PA | Piggybacked ACK field present |
 | 0x08 | RT | DATA: this attempt is a retransmission. ACK: an acknowledged DATA carried RT |
-| 0x10 | SEC | Protected frame ({{sec}}). Individually addressed only |
+| 0x10 | - | Reserved. MUST be 0 on send; a frame in which it is set MUST be discarded ({{rx}}) |
 | 0x20 | - | Reserved, as 0x80 |
 | 0x40 | HA | DATA with AR only: link-assisted mode ({{modes}}) |
-| 0x80 | - | Reserved. MUST be 0 on send; ignored on receipt (but covered by the authentication of protected frames) |
+| 0x80 | - | Reserved. MUST be 0 on send; ignored on receipt |
 {: title="Flags"}
 
-Because receivers ignore reserved flags, a flag that adds a field to the
-frame cannot be introduced without a new wire version.
+Because receivers ignore the reserved flags 0x20 and 0x80, a flag that
+adds a field to the frame cannot be introduced with them without a new
+wire version.  Flag 0x10 is kept for extensions that change what
+follows the header: receivers that do not know such an extension
+discard its frames.
 
 ## Optional Fields
 
@@ -602,9 +598,6 @@ are set; Epoch is always present:
 | Piggybacked ACK | PA | 2 | Sequence number of one DATA frame from the destination being acknowledged |
 | Epoch | - | 1 | Sender epoch ({{dup}}) |
 {: title="Optional Fields"}
-
-In a protected frame, the SEC field ({{sec-format}}) comes first,
-and the optional fields are encrypted together with the body.
 
 ACK frames MUST NOT carry any of these fields, and TS and PA MUST be 0
 in them.  Receivers discard ACK frames with TS or PA set ({{rx}}).
@@ -621,17 +614,13 @@ the frame length.
 An ACK frame acknowledges n DATA frames (n is 1 or more).  It is
 individually addressed to their sender.
 
-* Without SEC, the Sequence field of the header is the first
-  acknowledged sequence number, and the other n - 1 follow the header,
-  2 octets each.  An ACK frame for one DATA frame is therefore the
-  header alone.
-* In a protected ACK frame, the Sequence field carries the ACK counter
-  ({{sec-format}}), and all n sequence numbers are in the encrypted
-  body, 2 octets each.
+The Sequence field of the header is the first acknowledged sequence
+number, and the other n - 1 follow the header, 2 octets each.  An ACK
+frame for one DATA frame is therefore the header alone.
 
 n follows from the frame length.  Receivers discard an ACK frame if the
-length of the list is not a multiple of 2 octets, or if a protected ACK
-frame has an empty list.  Receivers MUST accept n up to at least 8.
+length of the list is not a multiple of 2 octets.  Receivers MUST
+accept n up to at least 8.
 
 ### CTRL
 
@@ -641,9 +630,6 @@ After the Epoch field: a Subtype octet and its body.
 |---|---|---|
 | 0x01 | Channel move | New channel (1 octet), delay until the move in ms (2) |
 | 0x02 | Busy | Time in ms during which the sender cannot return acknowledgements (2); 0 means available again |
-| 0x03 | SEC Init | Suite (1), Key ID (1), initiator random (16) ({{sec-handshake}}) |
-| 0x04 | SEC Resp | Suite (1), Key ID (1), Session ID (1), responder random (16), confirmation (16) |
-| 0x05 | SEC Fin | Empty; always sent as a protected frame |
 {: title="CTRL Subtypes"}
 
 Other subtypes are reserved and ignored on receipt.
@@ -653,9 +639,7 @@ Other subtypes are reserved and ignored on receipt.
 The maximum upper-layer data length is 1400 octets.  An implementation
 MAY support a smaller maximum and MUST report it through the service
 interface.  For compatibility with transports limited to 250 octets,
-upper layers SHOULD keep data at 250 octets or less.  In a protected
-frame, the maximum is reduced by the SEC field and the tag (11 octets
-with suite 0x01, 19 with suite 0x02).
+upper layers SHOULD keep data at 250 octets or less.
 
 # Reception {#rx}
 
@@ -663,26 +647,19 @@ A receiving TLE MUST discard a frame unless all of the following hold,
 checked in this order:
 
 1. It is a ta-link frame of the lower layer: over 802.11, a
-   Management Action frame with Category 127 and the OI of {{oi}}.
+   Management Action frame with Category 127 and the OI and Protocol
+   Number of {{oi}}.
 2. Version equals the receiver's wire version.  Frames discarded for
    this reason SHOULD be counted separately ({{mib}}).
-3. Type is DATA, ACK, or CTRL.  If SEC is set, the receiver
-   implements {{sec}}.
+3. Type is DATA, ACK, or CTRL, and the reserved flag 0x10 is clear.
 4. For ACK, TS and PA are clear.
 5. Network ID equals the receiver's, or it is 0xFFFF and the frame is
    DATA.
 6. The destination (over 802.11, Address 1) is the receiver's link
-   address or the broadcast address.  If SEC is set, the destination
-   is the receiver's link address.
+   address or the broadcast address.
 7. The frame is long enough for the header, the optional fields
    indicated by the flags, the Epoch field of DATA and CTRL, and the
-   minimum body of its type; if SEC is set, also for the SEC field and
-   the tag.  For ACK, the list has a valid length ({{ack-body}}).
-8. If SEC is set: the frame passes verification and is decrypted as
-   in {{sec-rx}}.  Check 7 is then applied to the decrypted content.
-9. If SEC is clear and the sender is a peer that requires protection
-   ({{sec-policy}}): the frame is a group addressed DATA frame, or a
-   CTRL frame with subtype SEC Init or SEC Resp.
+   minimum body of its type.  For ACK, the list has a valid length ({{ack-body}}).
 
 The following are not errors and are handled as stated:
 
@@ -693,11 +670,6 @@ The following are not errors and are handled as stated:
 * DATA from a sender that is not a configured peer: delivered without
   duplicate detection, and, if AR is set, acknowledged immediately
   (deferred acknowledgement needs per-peer state).
-* A group addressed DATA frame without SEC from a peer that requires
-  protection: delivered without duplicate detection (the duplicate
-  record of that peer holds 32-bit counters, {{dup}}), and the
-  indication says that it was not protected.  The upper layer decides
-  whether to use it.
 
 Then, by type:
 
@@ -715,12 +687,9 @@ ACK:
   for each sequence number.
 
 CTRL:
-: Process the Epoch field, then as in {{busy}} (Busy), {{chmove}}
-  (Channel move), or {{sec-handshake}} (SEC Init, Resp, and Fin).
-  Repetitions with the same sequence number are processed once.  For
-  SEC Init and SEC Resp from a peer that requires protection, the
-  Epoch field and duplicate detection are not processed
-  ({{sec-handshake}}).
+: Process the Epoch field, then as in {{busy}} (Busy) or {{chmove}}
+  (Channel move).  Repetitions with the same sequence number are
+  processed once.
 
 # Transmission and Acknowledgement
 
@@ -938,12 +907,6 @@ With the default T_ack, a retransmission is due within about 1 ms,
 so this limit matters only for senders that assign more than about
 30 numbers per millisecond.
 
-For protected frames ({{sec}}), the record compares the 32-bit counter
-instead of the Sequence field (d is taken as a signed 32-bit value),
-and the last case discards the frame as a replay instead of accepting
-it: within a session the counter of a sender never goes back, and a
-new session resets the record.
-
 A TLE chooses its epoch at random at each start and MUST NOT store it
 in non-volatile memory.  When a receiver sees a different epoch from a
 known sender, it MUST set the duplicate record for that sender to not
@@ -1015,9 +978,7 @@ duration ends.  A receiver MUST treat a larger value as BUSY_MAX.  A TLE MUST pr
 duration, it MUST defer attempts to that peer until the duration ends,
 a Busy with 0 arrives, or a DATA frame arrives from that peer.
 Deferred time is not counted as attempts; lifetimes still apply.  The
-announcement is signalled as PEER_BUSY.  To a peer that requires
-protection ({{sec-policy}}), Busy is sent individually addressed and
-protected, one frame per such peer.
+announcement is signalled as PEER_BUSY.
 
 ## Transmit Refusal
 
@@ -1039,298 +1000,12 @@ channel and the delay, repeated a number of times chosen by the upper
 layer (default 3) with the same sequence number, and moves itself
 after the delay.  A receiving TLE signals CH_MOVE_ANNOUNCED.  Whether
 to move is decided by the upper layer; by default the receiver moves
-after the delay, and the upper layer can disable this.  To a peer
-that requires protection ({{sec-policy}}), Channel move is sent
-individually addressed and protected, one frame per such peer.
+after the delay, and the upper layer can disable this.
 
 ## Channel Survey
 
 A TLE MAY offer a survey that reports, for a given channel and dwell
 time, the fraction of time occupied by received frames.
-
-# Authenticated Encryption (SEC) {#sec}
-
-SEC protects the individually addressed frames between two TLEs that
-share a long-term key.  It is optional: a TLE MAY implement it, and
-the upper layer chooses per peer whether to use it ({{sec-policy}}).
-A TLE that implements SEC MUST implement suite 0x01.  Frames to and
-from peers that do not use SEC are unchanged.
-
-Protection costs time on every frame: on the microcontrollers this
-protocol targets, it adds a little under 100 microseconds per protected
-frame, sender and receiver together ({{sec-notes}}).  This is
-why SEC is not used by default: the default favours latency, and an
-upper layer that needs protection enables it.
-
-For a protected frame, SEC provides:
-
-* confidentiality of the optional fields and the body;
-* integrity and authentication of the ta-link header (all of it but
-  the RT flag), the SEC field, the optional fields, and the body;
-* binding to the two TLEs: keys are derived per session and
-  direction from both link addresses ({{sec-handshake}});
-* replay protection within a session, and between sessions, because
-  each session has new keys.
-
-SEC does not protect the lower-layer header (over 802.11, the MAC
-header; the addresses are visible), the size and timing of frames, group addressed frames, or
-the SEC Init and SEC Resp messages.
-
-## Suites {#sec-suites}
-
-| Suite | Algorithm | Tag | Status |
-|---|---|---|---|
-| 0x01 | Ascon-AEAD128 {{SP800-232}} | 64 bits (8 octets) | Mandatory to implement with SEC |
-| 0x02 | Ascon-AEAD128 {{SP800-232}} | 128 bits (16 octets) | Optional |
-{: title="SEC Suites"}
-
-Other values are reserved.  The tag is the leftmost octets of the
-128-bit Ascon-AEAD128 tag, as {{SP800-232}} allows (Section 4.2.1),
-and its length is fixed for the life of a session, as Section 4.4
-of {{SP800-232}} requires.  Both suites use Ascon-CXOF128 {{SP800-232}} to derive
-session keys.
-
-Suite 0x01 is chosen as the default because {{SP800-232}} allows
-64-bit tags without special risk analysis, and it is 8 octets (about
-11 microseconds at 6 Mbit/s) shorter than suite 0x02.  Shorter tags
-are not offered: below 64 bits, {{SP800-232}} limits a key to a
-single verification failure, so one forged frame would end a session.
-
-## Long-Term Keys {#sec-keys}
-
-For each peer that uses SEC, the upper layer gives the TLE a long-term
-key K (16 octets), a Key ID (1 octet), and a suite.  How the two TLEs
-come to share K is out of scope; for example, the upper layer may
-agree on it by a key exchange at pairing time, or a user may enter
-it.  K MUST be generated with at least 128 bits of entropy
-{{RFC4086}}, or by a key agreement of at least that strength.
-
-K SHOULD be pairwise, that is, known only to the two TLEs.  If the
-same K is given to more than two devices, any of them can impersonate
-any other to the rest, because the link addresses that bind a session
-to two TLEs are not secret.
-
-The Key ID lets the upper layer replace K: the responder of a
-handshake selects K by the sender's address and the Key ID.  The TLE
-does not store K in non-volatile memory; keeping it is the upper
-layer's task.
-
-## Policy {#sec-policy}
-
-For each peer, the upper layer sets protection to "off" (the default)
-or "required".  When it is required:
-
-* the TLE sets up a session with the peer ({{sec-handshake}}), and
-  protects every individually addressed DATA, ACK, and CTRL frame to
-  the peer, except SEC Init and SEC Resp;
-* a DATA.request for the peer is refused ("no session") while no
-  session is in effect; SEC_ESTABLISHED tells the upper layer when it
-  can send;
-* frames from the peer without SEC are discarded, except group
-  addressed DATA (delivered, marked as not protected) and SEC Init and
-  SEC Resp ({{rx}}, check 9);
-* Busy and Channel move are sent to the peer individually addressed
-  and protected ({{busy}}, {{chmove}}).
-
-Both TLEs have to require protection with the same K, Key ID, and
-suite; otherwise the handshake fails and SEC_FAILED is signalled.
-
-## Frame Format {#sec-format}
-
-~~~ ascii-art
-+--------+----+----+---------+-----+-----------------+------+-----+
-| MAC    |Cat.| OI | ta-link | SEC | optional, body  | tag  | FCS |
-| hdr 24 | 1  | 3  |  hdr 7  |  3  |   (encrypted)   | 8/16 |  4  |
-+--------+----+----+---------+-----+-----------------+------+-----+
-~~~
-{: title="Protected Frame Layout (lengths in octets)"}
-
-SEC field:
-: Session ID (1 octet), then Counter High (2 octets, little-endian).
-
-Session ID:
-: Chosen by the responder of the handshake; never 0, and different
-  from the Session ID of the session it replaces.
-
-Counter:
-: A 32-bit value whose low 16 bits are the Sequence field of the
-  header and whose high 16 bits are Counter High.  For DATA and CTRL
-  frames, it is the sender's sequence number extended to 32 bits: the
-  sender keeps a 32-bit counter and puts its low 16 bits in the
-  Sequence field, so the rules for Sequence in {{header}} still hold.
-  For ACK frames, it is a separate ACK counter, kept per session,
-  that starts at 0 when the session takes effect and increases by one
-  for each ACK frame.
-
-The frame is protected with Ascon-AEAD128 as follows:
-
-* Key: the key of the sending direction ({{sec-handshake}}).
-* Nonce (16 octets): the ta-link header and the SEC field as sent
-  (10 octets), with the RT bit cleared, followed by 6 zero octets.
-* Associated data: empty.
-* Plaintext: the optional fields and the body.  The ciphertext, which
-  has the same length, takes their place, and the tag follows it.
-
-Because the header is part of the nonce, it is authenticated without
-associated data, which saves one permutation call per frame.  RT is
-excluded so that a retransmission can be sent without protecting it
-again.
-
-Nonces never repeat under one key: each direction of a session has its
-own key; within a session, the DATA and CTRL counter and the ACK
-counter each never repeat; and the Type field, which is part of the
-nonce, separates the two counters.  Counters are
-compared as signed 32-bit differences ({{dup}}), so a sender MUST start
-a new session before its DATA and CTRL counter has advanced by 2^31
-since the session took effect, or before its ACK counter reaches 2^31,
-and MUST NOT send with the session after that.  The DATA and CTRL
-counter also advances with frames sent to other destinations.
-
-A retransmission of a DATA frame and a repetition of a CTRL frame use
-the same counter and MUST be identical to the first transmission
-except for RT.  A sender MUST NOT protect different content with the
-same key and counter.  Protecting the same content again gives the same
-octets, so an implementation may either keep the protected frame or
-protect it again.
-
-## Receiving {#sec-rx}
-
-For a frame with SEC set, the receiver:
-
-1. Finds the session with the sender (Address 2) whose Session ID
-   equals the frame's: the current session, a pending session
-   ({{sec-handshake}}), or the previous session, which is kept for
-   receiving for PREV_HOLD after a new session takes effect.  If there is none, it discards the frame and
-   counts it; if the peer requires protection and no handshake with
-   it is in progress, it starts one (this recovers from a restart of
-   the receiver).
-2. Rebuilds the nonce, verifies the tag, and decrypts with the key of
-   the receiving direction.  If verification fails, it discards the
-   frame, counts an authentication failure for that key, and does
-   nothing else; in particular it sends no T-ACK.  The tag comparison
-   SHOULD take constant time.
-3. Checks for replay: DATA and CTRL frames go through the duplicate
-   record with the 32-bit counter ({{dup}}).  An ACK frame is
-   discarded unless its counter is greater than that of every ACK
-   frame accepted in the same session.
-4. If the session is pending, makes it the current session.
-5. Continues as in {{rx}} with the decrypted content.  An immediate
-   T-ACK is sent as soon as the frame is verified; it is itself
-   protected.
-
-When the authentication failures for one receiving key reach the limit
-of {{SP800-232}} (Section 4.4; 2^32 for suite 0x01), the TLE
-stops using the session and starts a new one.
-
-## Handshake {#sec-handshake}
-
-A session is set up by three CTRL messages: SEC Init from the
-initiator, SEC Resp from the responder, and SEC Fin from the
-initiator.  Init and Resp are individually addressed and not
-protected; Fin is protected with the new session.  No public-key
-operations are used; the cost is one Ascon-CXOF128 computation on
-each side.
-
-Keys are derived as:
-
-~~~
-K_IR || K_RI || C = Ascon-CXOF128(X, L = 384, Z = "ta-link session")
-X = K || Suite || Key ID || Session ID || Network ID (2, LE)
-      || MAC_I (6) || MAC_R (6) || R_I (16) || R_R (16)
-~~~
-
-where Z is the customization string (15 ASCII octets), MAC_I and
-MAC_R are the link addresses of the initiator and the responder in
-transmission order, R_I and R_R are the random values of SEC Init and
-SEC Resp, K_IR (16 octets) protects frames from the initiator to the
-responder, K_RI (16 octets) protects frames in the other direction,
-and C (16 octets) is the confirmation sent in SEC Resp.
-
-Initiator:
-
-1. Chooses a new random R_I and sends SEC Init (suite, Key ID, R_I).
-   If no valid SEC Resp arrives within HS_WAIT, it sends the same
-   SEC Init again (same sequence number and R_I), up to HS_TRIES
-   transmissions in total; then it signals SEC_FAILED and stops.
-2. On a SEC Resp with the same suite and Key ID, derives the keys and
-   compares C with the confirmation received.  If they differ, it
-   ignores the SEC Resp and counts it.
-3. If they match, the new session takes effect for sending.  The
-   previous session, if any, is kept for receiving only, for
-   PREV_HOLD, with its own duplicate record.  The TLE sets the
-   duplicate record for the peer to not valid,
-   sends SEC Fin FIN_REP times (same sequence number) unless a frame
-   of the new session arrives from the responder first, and signals
-   SEC_ESTABLISHED.
-
-Responder:
-
-1. On a SEC Init with an unsupported suite, or from a sender for which
-   it has no long-term key with that Key ID, it sends nothing and
-   counts the event.
-2. On a SEC Init with the same R_I as its pending session, it sends
-   the same SEC Resp again.
-3. Otherwise it chooses a new random R_R and a Session ID (not zero,
-   and different from those of its current and previous sessions), derives the
-   keys, keeps them as the pending session (replacing any earlier
-   pending session), and sends SEC Resp (suite, Key ID, Session ID,
-   R_R, C).  Its current session, if any, stays in use.
-4. When a frame protected with the pending session is verified (SEC
-   Fin or any other frame), the pending session becomes the current
-   session, the session that was current is kept for receiving only,
-   for PREV_HOLD, with its own duplicate record, the duplicate record
-   for the peer is set to not valid, and SEC_ESTABLISHED is signalled.  A
-   pending session that has not taken effect within HS_PENDING is
-   discarded.
-
-The previous session is kept because frames sent before the change
-are retransmitted unchanged ({{sec-format}}): without it, a
-retransmission that arrives after the change could not be verified,
-and the frame would be lost.
-
-Anyone can send a SEC Init, so a SEC Init MUST NOT change any state
-other than the pending session.  For SEC Init and SEC Resp from a peer
-that requires protection, the receiver does not process the Epoch
-field or duplicate detection; restarts are detected from protected
-frames.
-
-If a TLE that is waiting for a SEC Resp receives a SEC Init from the
-same peer, the TLE whose link address is lower (as a 48-bit number in
-transmission order) remains the initiator and ignores the other SEC
-Init; the other abandons its own SEC Init and responds.
-
-A TLE starts a handshake when protection is set to required for a
-peer and no session is in effect, when it receives a protected frame
-from that peer for which it has no session ({{sec-rx}}), before its
-counter is exhausted or the failure limit is reached, and when the
-upper layer requests it.  It does not start another handshake with
-the same peer within HS_WAIT of the previous one.
-
-Session state MUST NOT be stored in non-volatile memory.  After a
-start, a TLE has no session, and sessions are set up again.  Because
-every session has new keys, frames recorded in an earlier session are
-not accepted, and counters and nonces from before a restart cannot
-collide with new ones.
-
-## Implementation Notes {#sec-notes}
-
-This section is not normative.
-
-* The nonce of the next frame to a peer is usually known in advance
-  (the next counter value, and usually the same header).  The
-  initialization of Ascon-AEAD128, which depends only on the key and
-  the nonce, can therefore be computed while the processor is idle,
-  leaving only the processing of the data and the finalization at
-  the time of sending or receiving.
-* On processors that run code from external flash memory through a
-  cache, placing the Ascon permutation and the frame processing in
-  internal memory avoids cache misses, which were measured to cost
-  more than the cryptography itself.
-* With both measures, on an ESP32-C6 (160 MHz), protecting 15 octets
-  took about 18 microseconds and verifying them about 19
-  microseconds; the one-way latency of a 16-octet DATA frame increased
-  from 314 to 403 microseconds.  Measurements with an upper layer are
-  in {{impl-status}}.
 
 # Abstract Service Interface
 
@@ -1340,7 +1015,7 @@ realised (calls, callbacks, queues) is implementation-specific.
 DATA.request:
 : destination, data, acknowledgement (yes/no), retry limit, lifetime,
   tag, timestamp (yes/no).  Returns accepted, or refused (invalid
-  argument, too long, full, lower layer refused, no session).
+  argument, too long, full, lower layer refused).
 
 DATA.confirm:
 : tag, result ({{results}}), attempts, request time, result time.
@@ -1348,23 +1023,20 @@ DATA.confirm:
 
 DATA.indication:
 : source, group addressed (yes/no), data, sequence number, RSSI,
-  receive time, timestamp (if present), protected (yes/no).
+  receive time, timestamp (if present).
 
 EVENT.indication:
 : event, peer (if any), value.  Events: CH_MOVE_ANNOUNCED, CH_CHANGED,
   STALL_SUSPECTED (the lower layer has not completed a transmission
   for a configured time), TX_REFUSED, CLOCK_BACK, PEER_UNRESPONSIVE,
-  PEER_RESPONSIVE, PEER_RESTARTED, PEER_BUSY, SEC_ESTABLISHED,
-  SEC_FAILED.
+  PEER_RESPONSIVE, PEER_RESTARTED, PEER_BUSY.
 
 Control:
 : START, STOP (releases the radio), PEER add/remove with per-peer
-  options (including protection, suite, Key ID, and long-term key),
-  CHANNEL set/move/survey, BUSY announce, SEC new session.
+  options, CHANNEL set/move/survey, BUSY announce.
 
 Information:
-: LIMITS (maximum data length, with and without protection, W,
-  maximum peers), STATS (entity and
+: LIMITS (maximum data length, W, maximum peers), STATS (entity and
   per-peer statistics, per-peer state, reset of "since connection"
   counters), EVENTLOG.
 
@@ -1380,10 +1052,7 @@ delivered, NO_ACK, EXPIRED, TX_FAIL; the distribution of the attempt
 on which the T-ACK arrived; in link-assisted mode, L-ACK successes not
 confirmed by a T-ACK and late losses; DATA frames received,
 duplicates, and RSSI minimum, mean, and maximum; the number and last
-time of PEER_UNRESPONSIVE; the number of restarts detected; and, with
-SEC, handshakes started, completed, and failed, authentication
-failures, protected frames discarded for lack of a session, and frames
-discarded because they were not protected.  It
+time of PEER_UNRESPONSIVE; and the number of restarts detected.  It
 SHOULD also keep, for the entity, the number of frames discarded
 because of a different wire version, and the number of sends ended by
 the window rule of {{dup}}.
@@ -1400,6 +1069,7 @@ devices without a wired console.
 |---|---|
 | Wire version (Version field) | 0x01 |
 | OI | 32:22:E5 (provisional) |
+| Protocol Number of ta-link | 0x01 |
 | Network ID "any" | 0xFFFF |
 | Maximum data length | 1400 octets (implementations may report less) |
 | T_ack default | 800 microseconds |
@@ -1416,18 +1086,12 @@ devices without a wired console.
 | R default | 2 |
 | Busy repetitions default | 2 |
 | Channel move repetitions default | 3 |
-| SEC suite, mandatory to implement | 0x01 (Ascon-AEAD128, 8-octet tag) |
-| SEC field | 3 octets |
-| HS_WAIT | 10 ms |
-| HS_TRIES | 4 |
-| FIN_REP | 2 |
-| HS_PENDING | 1 s |
-| PREV_HOLD | 1 s |
-| Key derivation customization string | "ta-link session" |
 | Transmit refusal time default | 1 s |
 {: title="Constants and Defaults"}
 
-The OI applies to 802.11.  The defaults of T_ack, ACK_DELAY, E2E_WAIT,
+The fields that carry the OI and the Protocol Number ({{oi}}) are
+defined for 802.11; the value of the Protocol Number is the same over
+any lower layer.  The defaults of T_ack, ACK_DELAY, E2E_WAIT,
 and T_BACKSTOP, and the maximum data length, are chosen for 802.11 at
 6 Mbit/s or faster; a specification for another lower layer may
 define other values.
@@ -1442,13 +1106,16 @@ described in {{RFC7942}}.
 Reference implementation:
 : Available at
   <eref target="https://github.com/tadfmac/ta-link" brackets="angle"/>
-  under the Apache License 2.0.  Version 0.1.1 implements this
-  specification version; release 0.1.0 implements 0.1.6, whose frame
-  format is different.  The measurements in this section were made with
-  the earlier frame format, unless stated otherwise.  With the frame
-  format of this version, frames were exchanged between two ESP32-C6
-  and between an ESP32-C6 and Linux (MT7612U), in both directions, with
-  and without SEC (2026-12-24).  The implementation consists of a C99 core with no operating system dependency, with two hardware
+  under the Apache License 2.0.  Release 0.1.2 implements this
+  version (0.1.10).  It has been checked with unit tests, which
+  include the example frames in {{examples}}, but not yet over the
+  air.  Release 0.1.1 implements 0.1.8, whose frames have no Protocol
+  Number ({{oi}}); frames in that format were exchanged between two
+  ESP32-C6 and between an ESP32-C6 and Linux (MT7612U), in both
+  directions (2026-12-24).  Release 0.1.0 implements 0.1.6.  The
+  measurements in this section were made with the format of 0.1.6,
+  unless stated otherwise.  The implementation consists of a C99 core
+  with no operating system dependency, with two hardware
   abstraction layers.  The ESP32 layer supports ESP32-C6 and ESP32-S3
   (ESP-IDF 5.5.4; Arduino esp32 core 3.3.8); it uses non-public Wi-Fi
   driver functions for reception and is therefore pinned to that
@@ -1489,27 +1156,6 @@ Findings on Linux:
   on the transport's retransmissions; and changing the channel took
   0.9 to 1.8 s.
 
-SEC:
-: Implemented in the core (both suites, the handshake, rekeying, and
-  replay protection).  Unit tests between two instances reproduce the
-  protected frames of {{examples}} octet for octet.  Between Linux
-  (MT7612U) and an ESP32-C6 (2026-12-23, ch 13, 6 Mbit/s), in two
-  alternating rounds of 1,000 echo exchanges per direction and
-  configuration, every reply arrived and no authentication failure
-  occurred; with SEC (suite 0x01), the median application round trip
-  rose by 0.12 to 0.16 ms (1.30 to 1.42 ms from Linux, 1.31 to 1.33
-  against 1.45 to 1.49 ms from the ESP32).  Suite 0x02, a wrong key
-  (the handshake fails and nothing is sent), and three rekeyings
-  during traffic were also tested.  The rekeying test showed that
-  retransmissions of frames sent before a rekeying were lost; the
-  previous session is now kept for PREV_HOLD ({{sec-handshake}}).  An
-  earlier prototype with a fixed key and no handshake, inside the
-  ESP32 adaptation of {{MIMUZ-LINK}}, raised the median radio round
-  trip between an ESP32-S3 and an ESP32-C6 from 810 to 970
-  microseconds (ESP-NOW with hardware CCMP: 810 to 830); protecting a
-  frame took 19.5 microseconds and verifying it 20.0 microseconds on
-  the ESP32-S3.
-
 Upper layer:
 : A MIDI link protocol {{MIMUZ-LINK}} runs on the reference
   implementation as an alternative to {{ESPNOW}}.  In four
@@ -1524,7 +1170,7 @@ Upper layer:
 
 Conformance:
 : The reference implementation sends and accepts Version 0x01 only,
-  implements SEC with suites 0x01 and 0x02, applies the reception
+  applies the reception
   checks of {{rx}}, and always uses the 0.1.4 addressing (Address 1 =
   destination; Address 3 = sender or broadcast).
 
@@ -1535,9 +1181,9 @@ Maturity:
 
 # Security Considerations {#security}
 
-Frames without SEC have no authentication, integrity protection, or
-confidentiality.  Any station in radio range can read them and can
-transmit frames that receivers accept.  In particular:
+This document defines no authentication, integrity protection, or
+confidentiality.  Any station in radio range can read the frames and
+can transmit frames that receivers accept.  In particular:
 
 * Injection: forged DATA frames are delivered to the upper layer.  For
   a MIDI application this means an attacker can play or stop notes.
@@ -1554,61 +1200,32 @@ transmit frames that receivers accept.  In particular:
 * Replay: recorded DATA frames are accepted again once they fall out of
   the duplicate window or after an epoch change.
 
-SEC ({{sec}}) prevents these attacks for the individually addressed
-frames between two TLEs that require it: their data cannot be read,
-and forged, modified, or replayed frames, including T-ACKs, Busy,
-Channel move, and epoch changes, are discarded.  The following remain:
-
-* Unprotected frames: group addressed frames (including discovery with
-  Network ID 0xFFFF), SEC Init, and SEC Resp are not protected.
-  Group addressed DATA from a peer that requires protection is
-  delivered marked as not protected, and the upper layer MUST NOT
-  treat it as coming from that peer.
-* Link-layer acknowledgements: the 802.11 Ack is not authenticated.
-  With early result ({{la-result}}), a forged or misdirected L-ACK
-  makes the sender report DELIVERED before the protected T-ACK; the
-  send is still completed by the T-ACK or counted as a late loss.  An
-  upper layer that needs authenticated delivery results disables
-  early result.
+* Link-layer acknowledgements: the 802.11 Ack is not authenticated
+  either.  With early result ({{la-result}}), a forged or misdirected
+  L-ACK makes the sender report DELIVERED before the T-ACK.
 * Denial of service: jamming and congestion of the shared 2.4 GHz band
-  cannot be prevented by any protocol at this layer.  Forged protected
-  frames cost the receiver one verification each and count towards
-  the failure limit of the key.  Forged SEC Init messages cost the
-  responder one key derivation each and can replace a pending
-  session, delaying a handshake in progress, but they do not affect
-  the current session.  Implementations MAY limit the rate at which
-  they answer SEC Init.
-* Traffic analysis: addresses, Network ID, frame sizes and timing, and
-  the Key ID in SEC Init and SEC Resp remain visible.
-* Long-term keys: the protection is no better than the handling of the
-  long-term key by the upper layer.  A key shared by more than two
-  devices lets any of them impersonate the others ({{sec-keys}}).
-  Session keys are derived from the long-term key and values sent in
-  the clear, so a disclosed long-term key exposes all recorded
-  sessions (there is no forward secrecy).  An upper layer that needs
-  forward secrecy replaces the long-term key by a new key agreement.
-* Random numbers: nonces are unique because every session has new
-  keys, which depend on the random values of both TLEs.  A TLE with a
-  weak random number generator weakens this guarantee; requirement 8
-  of {{lower}} applies.
-* Tag length: with suite 0x01, a forged frame is accepted with
-  probability 2^-64 per attempt, and a key is retired after 2^32
-  authentication failures ({{sec-rx}}).
+  cannot be prevented by any protocol at this layer.
+* Traffic analysis: addresses, Network ID, and the size and timing of
+  frames are visible.
 
-Protection is optional, and off by default, so that ta-link can
-achieve the lowest latency on constrained devices such as
-microcontrollers.  On such hardware, encrypting and authenticating
-every frame in software adds octets and processing time to every
-frame, which directly increases the round-trip time.  An upper layer
-chooses per peer which matters more.
+The Network ID only separates networks that share a channel.  It is
+sent in the clear and MUST NOT be relied on for access control.
 
-Applicability: ta-link MUST NOT be used, with or without SEC, where
-loss or delay of data can cause harm to people or property, for
-example safety-related control, because no protocol at this layer can
-guarantee delivery on a shared band.  Without SEC, ta-link MUST NOT
-carry data whose disclosure or forgery can cause harm, for example
-access control, payment, or personal data; an upper layer that does
-not use SEC and needs protection has to provide it end to end itself.
+ta-link leaves these mechanisms out to stay small and to achieve the
+lowest latency on constrained devices such as microcontrollers.  On
+such hardware, encrypting and authenticating every frame in software
+adds octets and processing time to every frame, which directly
+increases the round-trip time.  An upper layer can protect its own
+data end to end, with data origin authentication and replay
+protection, but it cannot protect T-ACKs, Busy, Channel move, and the
+Epoch field, which are not visible to it.
+
+Applicability: ta-link MUST NOT be used where loss or delay of data
+can cause harm to people or property, for example safety-related
+control, because no protocol at this layer can guarantee delivery on a
+shared band.  ta-link MUST NOT carry data whose disclosure or forgery
+can cause harm, for example access control, payment, or personal data,
+unless the upper layer protects that data end to end.
 
 # Privacy Considerations {#privacy}
 
@@ -1617,27 +1234,23 @@ designed to resist fingerprinting.  What an observer in radio range
 learns:
 
 * The MAC addresses of the sender and the receiver.  Any 802.11 frame
-  exposes them, with or without SEC; how they are chosen does not
+  exposes them; how they are chosen does not
   prevent an observer present during use from seeing them.
 * The Network ID and the wire version, which reveal that ta-link, and
   possibly which upper layer, is in use.
 * The timing, size, and volume of traffic, which can reveal when a
   device is in use (for example, when an instrument is being played).
-* With SEC, the Key ID in SEC Init and SEC Resp, which links sessions
-  of the same pair of devices.
+* The content of every frame, unless the upper layer encrypts it.
 
 Upper layers may send identifiers that mean something to people, such
 as a device name, a model name, or a label chosen by the user.  These
 identify a device, and possibly its owner, far more directly than a
 MAC address, and allow it to be recognized across sessions and places.
 For example, {{MIMUZ-LINK}} sends a user-assigned label, a device
-name, and a model name after each connection.  Without SEC, such
-identifiers are visible to anyone nearby.  With SEC they are hidden
-when they are sent in protected frames, but not when they are sent in
-group addressed frames, for example for discovery.
+name, and a model name after each connection.  Such identifiers are
+visible to anyone nearby.
 
-Beyond SEC, ta-link does not attempt to prevent recognition by
-technical means.  It is intended for use under the following
+ta-link does not attempt to prevent recognition by technical means.  It is intended for use under the following
 operating assumptions, which upper-layer specifications and products
 SHOULD state to users:
 
@@ -1648,7 +1261,7 @@ SHOULD state to users:
   leaving it on allows an observer to detect and track it outside its
   period of use.
 * Only trusted devices are paired or registered.
-* Names and labels sent without protection do not contain personal
+* Names and labels do not contain personal
   information, unless the user accepts that anyone nearby can read
   them.
 
@@ -1664,6 +1277,7 @@ own retransmissions.
 
 This document has no IANA actions.  The Organization Identifier is a
 locally administered IEEE value ({{oi}}) and is not managed by IANA.
+Protocol Numbers are assigned by the holder of the OI.
 
 --- back
 
@@ -1679,7 +1293,7 @@ D0 00 00 00              Frame Control, Duration
 02 00 00 00 00 01        Address 2 = sender
 02 00 00 00 00 01        Address 3 = sender
 xx xx                    Sequence Control
-7F 32 22 E5              Category 127, OI
+7F 32 22 E5 01           Category 127, OI, Protocol Number
 01 01 41 4C 4D 34 12     Version, DATA, AR|HA, Net, Seq
 5A                       Epoch
 90 3C 64                 Data
@@ -1689,7 +1303,7 @@ Deferred ACK for two DATA frames (Address 1 = 02:00:00:00:00:01,
 Address 2 = Address 3 = 02:00:00:00:00:02):
 
 ~~~
-7F 32 22 E5
+7F 32 22 E5 01
 01 02 00 4C 4D 34 12     Version, ACK, no flags, Net, 0x1234
 35 12                    0x1235
 ~~~
@@ -1697,39 +1311,10 @@ Address 2 = Address 3 = 02:00:00:00:00:02):
 Group addressed Busy of 14 ms (Address 1 = Address 3 = broadcast):
 
 ~~~
-7F 32 22 E5
+7F 32 22 E5 01
 01 03 00 4C 4D 36 12     Version, CTRL, no flags, Net, Seq 0x1236
 5A 02 0E 00              Epoch, Busy, 14 ms
 ~~~
-
-Protected DATA frame, the same as the first example but with SEC:
-suite 0x01, Session ID 0x01, Counter High 0x0001 (counter 0x00011234),
-and the key of the sending direction 00 01 02 ... 0F.  The nonce is
-01 01 51 4C 4D 34 12 01 01 00 00 00 00 00 00 00, and the plaintext is
-the Epoch and the data (5A 90 3C 64):
-
-~~~
-7F 32 22 E5
-01 01 51 4C 4D 34 12     Version, DATA, AR|SEC|HA, Net, Seq
-01 01 00                 Session ID, Counter High
-5D CB D1 FB              Epoch and data, encrypted
-D5 CA D6 3B D0 9D 54 C3  Tag (leftmost 8 octets)
-~~~
-
-Protected immediate ACK of that frame in the other direction, with
-the key 10 11 12 ... 1F, ACK counter 0 (nonce
-01 02 10 4C 4D 00 00 01 00 00 00 00 00 00 00 00):
-
-~~~
-7F 32 22 E5
-01 02 10 4C 4D 00 00     Version, ACK, SEC, Net, ACK counter
-01 00 00                 Session ID, Counter High
-06 FD                    0x1234, encrypted
-5F 1C 97 06 F6 90 52 57  Tag
-~~~
-
-These values were computed with an implementation of Ascon-AEAD128
-that matches the known-answer tests of {{SP800-232}}.
 
 # Design Rationale and Impact on the Upper Layer
 
@@ -1744,16 +1329,11 @@ that matches the known-answer tests of {{SP800-232}}.
 | T_ack 800 microseconds, interval not increased | Fast recovery (about 0.8 ms per retry) | The upper layer limits load |
 | Jitter | Senders that failed together do not collide again | +0.1 ms average on retries |
 | NO_ACK means unknown | - | Resending after NO_ACK may create a duplicate (discarded) |
-| SEC optional, off by default, chosen per peer (new in 0.1.5) | Shortest frames and lowest latency when not needed; protection where needed without changing the upper layer's data | With SEC, about +160 microseconds per radio round trip measured on ESP32 (two protections and two verifications); 11 octets per frame |
-| Ascon-AEAD128 in software (new in 0.1.5) | Works on any processor; designed for constrained devices; standardized in {{SP800-232}} | Slower than hardware CCMP where a chip has it (+20 microseconds for ESP-NOW with CCMP) |
-| 64-bit tag (new in 0.1.5) | 8 octets shorter than a full tag | Forgery probability 2^-64 per attempt; key retired after 2^32 failures |
-| Header bound through the nonce, no associated data (new in 0.1.5) | One permutation call less per frame; initialization can be computed in advance | Retransmissions must be identical except RT |
-| Session keys from a handshake (new in 0.1.5) | No non-volatile state; no nonce reuse after restarts; no replay across sessions; no public-key operations | One handshake (about 1 round trip) after each start before protected data can be sent |
-| T-ACKs protected under SEC (new in 0.1.5) | Loss cannot be hidden by forged T-ACKs | In immediate mode the sender learns the result about 50 microseconds later (measured); in link-assisted mode with early result no change |
-| Group addressed frames not protected | No group keys to manage | Busy and Channel move are sent per peer to peers using SEC |
+| No encryption or authentication (0.1.10) | Shortest frames, lowest latency, and a small implementation; the upper layer can protect its data end to end | Anyone in range can read and forge frames ({{security}}) |
 | No ordering | A retry does not delay later data | The upper layer reorders if needed |
 | W per peer, R reserved slots | Fixed memory; unresponsive peers do not block others | "Full" refusals when many peers are slow |
-| 7-octet header, no Magic field (new in 0.1.8) | T-ACK for one DATA 4 octets shorter without SEC (84 to 76 microseconds at 6 Mbit/s); DATA 1 octet shorter | The lower layer has to identify ta-link frames and report exact lengths. Not interoperable with 0.1.7 and earlier |
+| 7-octet header, no Magic field (new in 0.1.8) | T-ACK for one DATA 4 octets shorter (84 to 76 microseconds at 6 Mbit/s); DATA 1 octet shorter | The lower layer has to identify ta-link frames and report exact lengths. Not interoperable with 0.1.7 and earlier |
+| Protocol Number separate from the Version field (new in 0.1.9) | None directly; another protocol can use the same OI, and each protocol numbers its versions without consulting the others | 1 octet per frame: 0 or 4 microseconds at 6 Mbit/s (T-ACK for one DATA: 76 to 80). Not interoperable with 0.1.8 |
 | Sender epoch | No loss after a peer restart; restarts are signalled | 1 octet per DATA and CTRL |
 | Busy announcement | Sends during a suspension are deferred, not wasted | Only peers that hear it benefit |
 | Clock treated as stopped when it goes back | Operation continues after a time-source fault | Internal time differs from the source |
@@ -1779,21 +1359,15 @@ that matches the known-answer tests of {{SP800-232}}.
   up after 3 retries; kept as an option.
 * In-order delivery: one retry would delay all later data.
 * ACK_DELAY near 0: more ACK frames, collapse under load.
-* AES-CCM (as in 802.11 CCMP) as the mandatory suite: fast only where
-  the chip provides AES hardware that the transport can use per frame;
-  in software on small processors, Ascon-AEAD128 needs fewer
-  operations.  It can be added as another suite (Open Issues).
-* Using the long-term key directly with a counter stored in
-  non-volatile memory: wears the memory, and a lost update reuses
-  nonces.
-* A random value per start in every frame instead of a handshake:
-  more octets per frame, and frames from an earlier session can be
-  replayed.
-* 32-bit tags: {{SP800-232}} then allows a single verification
-  failure per key, so one forged frame would end a session.
-* Protecting group addressed frames with a group key: key
-  distribution for groups is policy, and most traffic in the target
-  use is individually addressed.
+* Authenticated encryption in the transport (0.1.5 to 0.1.9): it added
+  a handshake, key handling, and about 160 microseconds per radio round
+  trip on an ESP32.  It was removed to keep the protocol small; an
+  extension can be defined separately ({{flags}}).
+* Assigning values of the Version field to other protocols that use
+  the same OI: one octet shorter, but every new version of each
+  protocol would have to be coordinated with all the others, and a
+  missed check would give two formats the same value.
+* A separate OI for each protocol: an OI identifies an organization.
 
 # Open Issues
 
@@ -1821,19 +1395,11 @@ that matches the known-answer tests of {{SP800-232}}.
     implementations, not by one platform, and may lead to a new wire
     version ({{oi}}).
 11. Retransmission budget and back-off under congestion ({{RFC8085}}).
-12. SEC: the keyed use of Ascon-CXOF128 for key derivation is not
-    itself specified by {{SP800-232}} and needs review.  Test vectors
-    for the handshake.  An AES-CCM suite for chips with AES hardware.
-    Protection of group addressed frames.  Interaction with link-layer
-    retransmissions and the precomputation of nonces when flags vary.
-13. Other lower layers: only 802.11 is defined.  Link addresses are
+12. Other lower layers: only 802.11 is defined.  Link addresses are
     kept at 48 bits so that a device attached to two lower layers
     could relay frames between them; a lower layer whose stations have
     only 64-bit addresses needs a mapping.  Whether such relaying
-    belongs in ta-link or in the upper layer is open.  A SEC Resp is
-    44 octets from the ta-link header on, so a lower layer with shorter
-    frames would need fragmentation for the handshake, or could not
-    use SEC.
+    belongs in ta-link or in the upper layer is open.
 
 # Change Log
 {:removeInRFC="true"}
@@ -1906,6 +1472,24 @@ that matches the known-answer tests of {{SP800-232}}.
   is replaced before its counter has advanced by 2^31 instead of 2^32,
   because counters are compared as signed values.  The example frames
   are updated.
+
+0.1.9 (2026-12-25):
+: New frame format, not interoperable with 0.1.8 and earlier.  A
+  Protocol Number (1 octet, 0x01 for ta-link) is added between the OI
+  and the ta-link header, so that other protocols can use the same OI
+  and each protocol numbers its versions independently.  The ta-link
+  header, the procedures, and the SEC computation (nonce and tag) are
+  unchanged, and the wire version remains 1.  The example frames are
+  updated.
+
+0.1.10 (2026-12-27):
+: The optional authenticated encryption (SEC) added in 0.1.5 is
+  removed, with its section, CTRL subtypes, events, constants, and
+  example frames.  Busy and Channel move are always group addressed.
+  The SEC flag (0x10) is reserved, and frames in which it is set are
+  discarded.  Security and Privacy Considerations are rewritten.
+  Frames and procedures without SEC are unchanged; the wire version is
+  unchanged.
 
 # Acknowledgments
 {:numbered="false"}

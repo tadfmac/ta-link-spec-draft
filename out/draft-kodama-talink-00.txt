@@ -4,8 +4,8 @@
 
 Network Working Group                                          H. Kodama
 Internet-Draft                                            TripArts Music
-Intended status: Experimental                           24 December 2026
-Expires: 27 June 2027
+Intended status: Experimental                           27 December 2026
+Expires: 30 June 2027
 
 
  ta-link: A Low-Latency Connectionless Transport for Short-Range Radio
@@ -22,11 +22,11 @@ Abstract
    defined later.  It defines the frame format, addressing, transport-
    level acknowledgement and retransmission with a per-send retry limit
    and lifetime, duplicate detection across sender restarts, channel
-   move and receiver busy announcements, optional authenticated
-   encryption of individually addressed frames with Ascon-AEAD128, and
-   an abstract service interface.  The protocol does not depend on any
-   particular chip, driver, or operating system; what it needs from the
-   lower layer is stated as a set of requirements.
+   move and receiver busy announcements, and an abstract service
+   interface.  It defines no encryption or authentication.  The protocol
+   does not depend on any particular chip, driver, or operating system;
+   what it needs from the lower layer is stated as a set of
+   requirements.
 
 About This Document
 
@@ -53,7 +53,7 @@ Status of This Memo
 
 
 
-Kodama                    Expires 27 June 2027                  [Page 1]
+Kodama                    Expires 30 June 2027                  [Page 1]
 
 Internet-Draft                   ta-link                   December 2026
 
@@ -63,7 +63,7 @@ Internet-Draft                   ta-link                   December 2026
    time.  It is inappropriate to use Internet-Drafts as reference
    material or to cite them other than as "work in progress."
 
-   This Internet-Draft will expire on 27 June 2027.
+   This Internet-Draft will expire on 30 June 2027.
 
 Copyright Notice
 
@@ -81,19 +81,19 @@ Copyright Notice
 
 Table of Contents
 
-   1.  Introduction  . . . . . . . . . . . . . . . . . . . . . . . .   4
+   1.  Introduction  . . . . . . . . . . . . . . . . . . . . . . . .   3
      1.1.  Motivation: Why Not IP and UDP  . . . . . . . . . . . . .   4
      1.2.  Requirements Language . . . . . . . . . . . . . . . . . .   6
      1.3.  Terminology . . . . . . . . . . . . . . . . . . . . . . .   6
      1.4.  Versions  . . . . . . . . . . . . . . . . . . . . . . . .   7
    2.  Architecture and Scope  . . . . . . . . . . . . . . . . . . .   8
-   3.  Requirements on the Lower Layer . . . . . . . . . . . . . . .  10
-     3.1.  IEEE 802.11 . . . . . . . . . . . . . . . . . . . . . . .  11
+   3.  Requirements on the Lower Layer . . . . . . . . . . . . . . .   9
+     3.1.  IEEE 802.11 . . . . . . . . . . . . . . . . . . . . . . .  10
    4.  Frame Format  . . . . . . . . . . . . . . . . . . . . . . . .  11
      4.1.  Conventions . . . . . . . . . . . . . . . . . . . . . . .  11
      4.2.  Overview  . . . . . . . . . . . . . . . . . . . . . . . .  11
-     4.3.  MAC Header  . . . . . . . . . . . . . . . . . . . . . . .  12
-     4.4.  Category and Organization Identifier  . . . . . . . . . .  12
+     4.3.  MAC Header  . . . . . . . . . . . . . . . . . . . . . . .  11
+     4.4.  Category, Organization Identifier, and Protocol Number  .  12
      4.5.  ta-link Header  . . . . . . . . . . . . . . . . . . . . .  12
      4.6.  Flags . . . . . . . . . . . . . . . . . . . . . . . . . .  13
      4.7.  Optional Fields . . . . . . . . . . . . . . . . . . . . .  14
@@ -101,74 +101,57 @@ Table of Contents
        4.8.1.  DATA  . . . . . . . . . . . . . . . . . . . . . . . .  15
        4.8.2.  ACK . . . . . . . . . . . . . . . . . . . . . . . . .  15
        4.8.3.  CTRL  . . . . . . . . . . . . . . . . . . . . . . . .  15
-     4.9.  Length  . . . . . . . . . . . . . . . . . . . . . . . . .  16
+     4.9.  Length  . . . . . . . . . . . . . . . . . . . . . . . . .  15
    5.  Reception . . . . . . . . . . . . . . . . . . . . . . . . . .  16
-   6.  Transmission and Acknowledgement  . . . . . . . . . . . . . .  18
-     6.1.  Send Parameters . . . . . . . . . . . . . . . . . . . . .  18
-     6.2.  Acknowledgement Modes . . . . . . . . . . . . . . . . . .  18
+   6.  Transmission and Acknowledgement  . . . . . . . . . . . . . .  17
+     6.1.  Send Parameters . . . . . . . . . . . . . . . . . . . . .  17
+     6.2.  Acknowledgement Modes . . . . . . . . . . . . . . . . . .  17
 
 
 
-Kodama                    Expires 27 June 2027                  [Page 2]
+Kodama                    Expires 30 June 2027                  [Page 2]
 
 Internet-Draft                   ta-link                   December 2026
 
 
-     6.3.  Sender Procedure, Immediate Mode  . . . . . . . . . . . .  18
-     6.4.  Sender Procedure, Link-Assisted Mode  . . . . . . . . . .  19
-       6.4.1.  Attempt . . . . . . . . . . . . . . . . . . . . . . .  19
-       6.4.2.  Transmit Status . . . . . . . . . . . . . . . . . . .  19
-       6.4.3.  Result  . . . . . . . . . . . . . . . . . . . . . . .  19
-     6.5.  Results . . . . . . . . . . . . . . . . . . . . . . . . .  20
-     6.6.  Receiver Acknowledgement  . . . . . . . . . . . . . . . .  20
-     6.7.  Piggybacked Acknowledgement . . . . . . . . . . . . . . .  21
-     6.8.  Limits on Outstanding Sends . . . . . . . . . . . . . . .  21
-     6.9.  Unresponsive Peers  . . . . . . . . . . . . . . . . . . .  21
-   7.  Duplicate Detection and Sender Epoch  . . . . . . . . . . . .  21
-   8.  Timing  . . . . . . . . . . . . . . . . . . . . . . . . . . .  23
-     8.1.  Clock . . . . . . . . . . . . . . . . . . . . . . . . . .  23
-     8.2.  T_ack and Jitter  . . . . . . . . . . . . . . . . . . . .  23
-     8.3.  E2E_WAIT  . . . . . . . . . . . . . . . . . . . . . . . .  24
-     8.4.  Receiver Busy . . . . . . . . . . . . . . . . . . . . . .  24
-     8.5.  Transmit Refusal  . . . . . . . . . . . . . . . . . . . .  24
-   9.  Channel Management  . . . . . . . . . . . . . . . . . . . . .  24
-     9.1.  Channel Move  . . . . . . . . . . . . . . . . . . . . . .  25
-     9.2.  Channel Survey  . . . . . . . . . . . . . . . . . . . . .  25
-   10. Authenticated Encryption (SEC)  . . . . . . . . . . . . . . .  25
-     10.1.  Suites . . . . . . . . . . . . . . . . . . . . . . . . .  26
-     10.2.  Long-Term Keys . . . . . . . . . . . . . . . . . . . . .  26
-     10.3.  Policy . . . . . . . . . . . . . . . . . . . . . . . . .  27
-     10.4.  Frame Format . . . . . . . . . . . . . . . . . . . . . .  27
-     10.5.  Receiving  . . . . . . . . . . . . . . . . . . . . . . .  28
-     10.6.  Handshake  . . . . . . . . . . . . . . . . . . . . . . .  29
-     10.7.  Implementation Notes . . . . . . . . . . . . . . . . . .  31
-   11. Abstract Service Interface  . . . . . . . . . . . . . . . . .  32
-   12. Management Information  . . . . . . . . . . . . . . . . . . .  32
-   13. Protocol Constants  . . . . . . . . . . . . . . . . . . . . .  33
-   14. Implementation Status . . . . . . . . . . . . . . . . . . . .  34
-   15. Security Considerations . . . . . . . . . . . . . . . . . . .  37
-   16. Privacy Considerations  . . . . . . . . . . . . . . . . . . .  39
-   17. Regulatory and Coexistence Considerations . . . . . . . . . .  40
-   18. IANA Considerations . . . . . . . . . . . . . . . . . . . . .  40
-   19. References  . . . . . . . . . . . . . . . . . . . . . . . . .  40
-     19.1.  Normative References . . . . . . . . . . . . . . . . . .  40
-     19.2.  Informative References . . . . . . . . . . . . . . . . .  41
-   Appendix A.  Example Frames . . . . . . . . . . . . . . . . . . .  43
-   Appendix B.  Design Rationale and Impact on the Upper Layer . . .  44
-   Appendix C.  Alternatives Not Adopted . . . . . . . . . . . . . .  47
-   Appendix D.  Open Issues  . . . . . . . . . . . . . . . . . . . .  48
-   Appendix E.  Change Log . . . . . . . . . . . . . . . . . . . . .  49
-   Acknowledgments . . . . . . . . . . . . . . . . . . . . . . . . .  51
-   Author's Address  . . . . . . . . . . . . . . . . . . . . . . . .  51
-
-
-
-
-
-Kodama                    Expires 27 June 2027                  [Page 3]
-
-Internet-Draft                   ta-link                   December 2026
-
+     6.3.  Sender Procedure, Immediate Mode  . . . . . . . . . . . .  17
+     6.4.  Sender Procedure, Link-Assisted Mode  . . . . . . . . . .  18
+       6.4.1.  Attempt . . . . . . . . . . . . . . . . . . . . . . .  18
+       6.4.2.  Transmit Status . . . . . . . . . . . . . . . . . . .  18
+       6.4.3.  Result  . . . . . . . . . . . . . . . . . . . . . . .  18
+     6.5.  Results . . . . . . . . . . . . . . . . . . . . . . . . .  19
+     6.6.  Receiver Acknowledgement  . . . . . . . . . . . . . . . .  19
+     6.7.  Piggybacked Acknowledgement . . . . . . . . . . . . . . .  20
+     6.8.  Limits on Outstanding Sends . . . . . . . . . . . . . . .  20
+     6.9.  Unresponsive Peers  . . . . . . . . . . . . . . . . . . .  20
+   7.  Duplicate Detection and Sender Epoch  . . . . . . . . . . . .  20
+   8.  Timing  . . . . . . . . . . . . . . . . . . . . . . . . . . .  22
+     8.1.  Clock . . . . . . . . . . . . . . . . . . . . . . . . . .  22
+     8.2.  T_ack and Jitter  . . . . . . . . . . . . . . . . . . . .  22
+     8.3.  E2E_WAIT  . . . . . . . . . . . . . . . . . . . . . . . .  22
+     8.4.  Receiver Busy . . . . . . . . . . . . . . . . . . . . . .  22
+     8.5.  Transmit Refusal  . . . . . . . . . . . . . . . . . . . .  23
+   9.  Channel Management  . . . . . . . . . . . . . . . . . . . . .  23
+     9.1.  Channel Move  . . . . . . . . . . . . . . . . . . . . . .  23
+     9.2.  Channel Survey  . . . . . . . . . . . . . . . . . . . . .  23
+   10. Abstract Service Interface  . . . . . . . . . . . . . . . . .  23
+   11. Management Information  . . . . . . . . . . . . . . . . . . .  24
+   12. Protocol Constants  . . . . . . . . . . . . . . . . . . . . .  25
+   13. Implementation Status . . . . . . . . . . . . . . . . . . . .  26
+   14. Security Considerations . . . . . . . . . . . . . . . . . . .  28
+   15. Privacy Considerations  . . . . . . . . . . . . . . . . . . .  29
+   16. Regulatory and Coexistence Considerations . . . . . . . . . .  30
+   17. IANA Considerations . . . . . . . . . . . . . . . . . . . . .  30
+   18. References  . . . . . . . . . . . . . . . . . . . . . . . . .  30
+     18.1.  Normative References . . . . . . . . . . . . . . . . . .  30
+     18.2.  Informative References . . . . . . . . . . . . . . . . .  31
+   Appendix A.  Example Frames . . . . . . . . . . . . . . . . . . .  33
+   Appendix B.  Design Rationale and Impact on the Upper Layer . . .  33
+   Appendix C.  Alternatives Not Adopted . . . . . . . . . . . . . .  36
+   Appendix D.  Open Issues  . . . . . . . . . . . . . . . . . . . .  36
+   Appendix E.  Change Log . . . . . . . . . . . . . . . . . . . . .  37
+   Acknowledgments . . . . . . . . . . . . . . . . . . . . . . . . .  39
+   Author's Address  . . . . . . . . . . . . . . . . . . . . . . . .  39
 
 1.  Introduction
 
@@ -176,9 +159,17 @@ Internet-Draft                   ta-link                   December 2026
    connectionless transport over 802.11, for example [ESPNOW].  Such
    transports are used for wireless musical instruments and controllers;
    with them, an application-level round trip between two devices takes
-   about 1.6 ms (Section 14).  Their frame format and behaviour are
+   about 1.6 ms (Section 13).  Their frame format and behaviour are
    defined and changed by one vendor, which publishes neither an
    interoperability specification nor terms under which others may
+
+
+
+Kodama                    Expires 30 June 2027                  [Page 3]
+
+Internet-Draft                   ta-link                   December 2026
+
+
    implement them.
 
    ta-link aims to provide the same class of service with an open
@@ -218,14 +209,6 @@ Internet-Draft                   ta-link                   December 2026
       adds retransmission requests and forward error correction above
       UDP.
 
-
-
-
-Kodama                    Expires 27 June 2027                  [Page 4]
-
-Internet-Draft                   ta-link                   December 2026
-
-
    *  Open, but a MAC only: the IEEE 802.15.4 MAC [IEEE802.15.4] is
       connectionless and openly available, but it is a medium access
       layer, not a transport: it has no per-message lifetime and no
@@ -233,6 +216,15 @@ Internet-Draft                   ta-link                   December 2026
       to upper layers.  The protocols commonly used above it for device
       control, Thread and Zigbee, are licensed to their members. ta-link
       could use it as a lower layer (Section 2).
+
+
+
+
+
+Kodama                    Expires 30 June 2027                  [Page 4]
+
+Internet-Draft                   ta-link                   December 2026
+
 
    *  Low latency, but closed or restricted: Bluetooth Low Energy (used
       by BLE-MIDI [BLE-MIDI]) supports connection intervals down to 375
@@ -274,14 +266,6 @@ Internet-Draft                   ta-link                   December 2026
        order, so one lost segment delays all later data, and it has no
        per-message lifetime.  SCTP with partial reliability [RFC3758]
        and unordered delivery provides per-message lifetime without
-
-
-
-Kodama                    Expires 27 June 2027                  [Page 5]
-
-Internet-Draft                   ta-link                   December 2026
-
-
        ordering, but it runs over IP and needs association setup, so
        reason 1 applies.  Real-time control data needs retransmission
        bounded per message ("do not resend a Note On that is already too
@@ -289,9 +273,18 @@ Internet-Draft                   ta-link                   December 2026
 
    3.  Overhead (a secondary factor): LLC/SNAP, IPv4, and UDP headers
        add 36 octets to every frame, about 48 microseconds at 6 Mbit/s.
-       The ta-link fields that replace them are 12 octets (Category, OI,
-       header, and Epoch), a saving of about 32 microseconds per frame,
-       which is small compared with the preamble and channel access.
+       The ta-link fields that replace them are 13 octets (Category, OI,
+
+
+
+Kodama                    Expires 30 June 2027                  [Page 5]
+
+Internet-Draft                   ta-link                   December 2026
+
+
+       Protocol Number, header, and Epoch), a saving of about 31
+       microseconds per frame, which is small compared with the preamble
+       and channel access.
 
    ta-link therefore sits directly on the link layer (in this document,
    the 802.11 MAC) and provides only what this use case needs.  Where
@@ -330,14 +323,6 @@ Internet-Draft                   ta-link                   December 2026
       address FF:FF:FF:FF:FF:FF.
 
    Link-layer acknowledgement (L-ACK):  An acknowledgement returned by
-
-
-
-Kodama                    Expires 27 June 2027                  [Page 6]
-
-Internet-Draft                   ta-link                   December 2026
-
-
       the receiving station's link layer for an individually addressed
       frame; over 802.11, the Ack frame.
 
@@ -345,6 +330,14 @@ Internet-Draft                   ta-link                   December 2026
       (Section 4.8.2) or a piggybacked acknowledgement (Section 6.7).
 
    Attempt:  One transmission of a DATA frame by the TLE.
+
+
+
+Kodama                    Expires 30 June 2027                  [Page 6]
+
+Internet-Draft                   ta-link                   December 2026
+
+
       Retransmissions done by the lower layer within one attempt are not
       counted.
 
@@ -363,36 +356,21 @@ Internet-Draft                   ta-link                   December 2026
    Lifetime:  The time after which an acknowledged send is not attempted
       again.
 
-   Protected frame:  A frame with the SEC flag set, whose content is
-      encrypted and authenticated (Section 10).
-
-   Session:  The keys and state that two TLEs share for protected
-      frames, set up by a handshake from a long-term key (Section 10.6).
-
-   Long-term key:  A 128-bit secret given by the upper layer for one
-      peer, from which sessions are derived.  It is never used directly
-      to protect frames.
-
 1.4.  Versions
 
    Three numbers are used, and they are independent of each other:
 
    Specification version:  The version of this specification as a
-      document.  This document is specification version 0.1.8.  Earlier
+      document.  This document is specification version 0.1.10.  Earlier
       private drafts called "v0.1" to "v0.3" are 0.1.1 to 0.1.3.
 
    Wire version:  The value carried in the Version field of every frame
       (Section 4.5). *This specification defines wire version 1 (0x01).*
       Each specification version states its wire version explicitly; the
-      wire version is not derived from the specification version.
-
-
-
-
-Kodama                    Expires 27 June 2027                  [Page 7]
-
-Internet-Draft                   ta-link                   December 2026
-
+      wire version is not derived from the specification version.  It
+      belongs to ta-link alone: another protocol that uses the same
+      Organization Identifier has its own Protocol Number (Section 4.4)
+      and its own versions.
 
    Internet-Draft revision:  The revision number of this Internet-Draft
       (-00, -01, ...).
@@ -404,15 +382,28 @@ Internet-Draft                   ta-link                   December 2026
    receivers already ignore) keep the wire version.  Several
    specification versions can therefore share one wire version.
 
-   Specification versions 0.1.7 and earlier used another frame format,
-   with other values in their version field; the differences are listed
-   in the Change Log.  They do not interoperate with this version, and
-   their frames are discarded by the reception checks (Section 5).
+
+
+
+
+
+
+
+Kodama                    Expires 30 June 2027                  [Page 7]
+
+Internet-Draft                   ta-link                   December 2026
+
+
+   Specification versions 0.1.8 and earlier used other frame formats,
+   without the Protocol Number; the differences are listed in the Change
+   Log.  They do not interoperate with this version, and MUST NOT be
+   used on the same channel with the same OI, because the reception
+   checks (Section 5) do not reliably tell their frames apart.
 
    Because this protocol is experimental, a receiver accepts only its
    own wire version (Section 5), and a peer with another wire version
    appears unresponsive.  To make this case visible, receivers count
-   such frames separately (Section 12).  Rules for accepting several
+   such frames separately (Section 11).  Rules for accepting several
    wire versions may be defined in a later specification.
 
 2.  Architecture and Scope
@@ -431,31 +422,33 @@ Internet-Draft                   ta-link                   December 2026
 
    Only the following parts of this document depend on 802.11: the
    requirements of Section 3.1; the MAC header (Section 4.3) and the
-   Category and OI (Section 4.4); the form of reception checks 1 and 6
-   (Section 5); channel numbers; the defaults in Section 13 that depend
-   on the PHY rate (T_ack and the values derived from it) and the
-   maximum data length; and the example frames (Appendix A).  The ta-
-   link header and everything that follows it in a frame, and the
-   procedures for acknowledgement, retransmission, duplicate detection,
-   timing, channel moves, busy announcements, and SEC, do not depend on
-   802.11.
+   Category, OI, and Protocol Number fields (Section 4.4); the form of
+   reception checks 1 and 6 (Section 5); channel numbers; the defaults
+   in Section 12 that depend on the PHY rate (T_ack and the values
+   derived from it) and the maximum data length; and the example frames
+   (Appendix A).  The ta-link header and everything that follows it in a
+   frame, and the procedures for acknowledgement, retransmission,
+   duplicate detection, timing, channel moves, and busy announcements,
+   do not depend on 802.11.
+
+   A specification of ta-link over another lower layer would state: how
+   ta-link frames are carried and distinguished from other traffic,
+   including where the Protocol Number (Section 4.4) is placed; how the
+   48-bit link addresses of the sender and the destination are carried;
+   the maximum frame length; whether link-layer acknowledgements and
+   transmit status are available; how channels are numbered; and the
+   defaults that depend on the PHY rate.
 
 
 
 
 
 
-Kodama                    Expires 27 June 2027                  [Page 8]
+
+Kodama                    Expires 30 June 2027                  [Page 8]
 
 Internet-Draft                   ta-link                   December 2026
 
-
-   A specification of ta-link over another lower layer would state: how
-   ta-link frames are carried and distinguished from other traffic; how
-   the 48-bit link addresses of the sender and the destination are
-   carried; the maximum frame length; whether link-layer
-   acknowledgements and transmit status are available; how channels are
-   numbered; and the defaults that depend on the PHY rate.
 
    ta-link aims at the lowest latency that the lower layer allows.  The
    latency achieved depends on the lower layer: a slower one, such as
@@ -482,32 +475,20 @@ Internet-Draft                   ta-link                   December 2026
 
    *  receiver busy announcements;
 
-   *  optional authentication and encryption of individually addressed
-      frames, per peer;
-
    *  per-peer statistics and an event log.
 
    The upper layer decides: which peers to communicate with; which
    channel to use and when to move; which data requests acknowledgement;
-   retry limits and lifetimes; the maximum number of peers; which peers
-   require protection; and what to do when a peer stops responding or
-   the lower layer refuses transmission.
+   retry limits and lifetimes; the maximum number of peers; and what to
+   do when a peer stops responding or the lower layer refuses
+   transmission.
 
    ta-link does not guarantee in-order delivery.  A retransmitted DATA
    frame can arrive after a later one.  An upper layer that needs order
    uses the sequence number in the receive indication.
 
-
-
-
-
-Kodama                    Expires 27 June 2027                  [Page 9]
-
-Internet-Draft                   ta-link                   December 2026
-
-
    Out of scope: peer discovery and pairing, channel selection policy,
-   and how long-term keys are agreed or distributed (Section 10.2).
+   and encryption and authentication (Section 14).
 
 3.  Requirements on the Lower Layer
 
@@ -518,6 +499,13 @@ Internet-Draft                   ta-link                   December 2026
        to the broadcast address, on the current channel, at a PHY rate
        chosen by the implementation.
 
+
+
+Kodama                    Expires 30 June 2027                  [Page 9]
+
+Internet-Draft                   ta-link                   December 2026
+
+
    2.  Error detection: discard frames in which the lower layer detects
        errors (over 802.11, by the FCS), so that they are not delivered.
 
@@ -525,9 +513,8 @@ Internet-Draft                   ta-link                   December 2026
        station's own link address or the broadcast address, with the
        sender's link address, the received signal strength (RSSI, dBm),
        the receive time, and the exact length of the frame, without any
-       padding.  The length of the data, the number of sequence numbers
-       in an ACK frame, and the position of the tag of a protected frame
-       are derived from it.
+       padding.  The length of the data and the number of sequence
+       numbers in an ACK frame are derived from it.
 
    4.  Channel: set and report the operating channel.
 
@@ -540,9 +527,6 @@ Internet-Draft                   ta-link                   December 2026
    7.  Operation without association: send and receive without
        association or connection setup with any other station.
 
-   8.  Random numbers (only for Section 10): random values suitable for
-       cryptographic use [RFC4086].
-
    A report of L-ACK success does not prove that the receiving TLE got
    the frame (Section 6.4.3).
 
@@ -551,28 +535,18 @@ Internet-Draft                   ta-link                   December 2026
    hardware abstraction layer.  Such a dependency does not change the
    frame format or the procedures in this document.
 
-
-
-
-
-
-
-Kodama                    Expires 27 June 2027                 [Page 10]
-
-Internet-Draft                   ta-link                   December 2026
-
-
 3.1.  IEEE 802.11
 
    Over 802.11:
 
    *  A ta-link frame is an 802.11 Action frame with the Address 1,
       Address 2, and Address 3 values given in Section 4.3 and the
-      Category and OI of Section 4.4.  The sender is Address 2.
+      Category, OI, and Protocol Number of Section 4.4.  The sender is
+      Address 2.
 
-   *  Received Vendor Specific Action frames with the OI of Section 4.4
-      whose Address 1 is the station's own address or the broadcast
-      address are delivered.
+   *  Received Vendor Specific Action frames with the OI and Protocol
+      Number of Section 4.4 whose Address 1 is the station's own address
+      or the broadcast address are delivered.
 
    *  Individually addressed frames use the 802.11 acknowledgement
       procedure (the receiver returns an Ack; the transmitter MAY
@@ -580,6 +554,13 @@ Internet-Draft                   ta-link                   December 2026
 
    *  Frames are sent and received without association to an access
       point.
+
+
+
+Kodama                    Expires 30 June 2027                 [Page 10]
+
+Internet-Draft                   ta-link                   December 2026
+
 
    *  Channels are 802.11 channel numbers.
 
@@ -598,25 +579,15 @@ Internet-Draft                   ta-link                   December 2026
    header and the fields that follow it are the same over any lower
    layer.
 
-   +------------+----------+----+---------+----------+------+-----+
-   | MAC header | Category | OI | ta-link | optional | body | FCS |
-   |     24     |    1     | 3  | hdr 7   |  0..7    |      |  4  |
-   +------------+----------+----+---------+----------+------+-----+
+   +--------+----------+----+--------+---------+----------+------+-----+
+   | MAC    | Category | OI | Proto. | ta-link | optional | body | FCS |
+   | hdr 24 |    1     | 3  | No. 1  | hdr 7   |  0..7    |      |  4  |
+   +--------+----------+----+--------+---------+----------+------+-----+
 
                  Figure 2: Frame Layout (lengths in octets)
 
-   The ta-link header immediately follows the OI.  There is no
-   destination field in the body; the destination is Address 1.
-
-
-
-
-
-
-Kodama                    Expires 27 June 2027                 [Page 11]
-
-Internet-Draft                   ta-link                   December 2026
-
+   The ta-link header immediately follows the Protocol Number.  There is
+   no destination field in the body; the destination is Address 1.
 
 4.3.  MAC Header
 
@@ -639,6 +610,14 @@ Internet-Draft                   ta-link                   December 2026
    | Control       | by ta-link                                       |
    +---------------+--------------------------------------------------+
 
+
+
+
+Kodama                    Expires 30 June 2027                 [Page 11]
+
+Internet-Draft                   ta-link                   December 2026
+
+
                         Table 1: MAC Header Fields
 
    All individually addressed frames (DATA, ACK, and CTRL) MUST be sent
@@ -646,7 +625,7 @@ Internet-Draft                   ta-link                   December 2026
    destination from Address 1 and MUST NOT use Address 3 for any
    decision.
 
-4.4.  Category and Organization Identifier
+4.4.  Category, Organization Identifier, and Protocol Number
 
    Category is 127 (Vendor Specific).  The Organization Identifier (OI)
    is 32:22:E5 (provisional).  It is a value from the Administratively
@@ -659,6 +638,24 @@ Internet-Draft                   ta-link                   December 2026
    will replace this value.  Until then, this value is for experiments
    only and MUST NOT be used in products.
 
+   An OI identifies an organization, not a protocol.  The Protocol
+   Number, the octet that follows the OI, identifies the protocol among
+   those that use the same OI.  For ta-link it is 0x01.
+
+   *  The holder of the OI assigns Protocol Numbers.  A number MUST NOT
+      be assigned to more than one protocol.
+
+   *  The Protocol Number of ta-link does not change with the wire
+      version.  Versions are given only by the Version field of the ta-
+      link header (Section 4.5).
+
+   *  The format of the octets after the Protocol Number, including how
+      versions are expressed, is defined by each protocol.
+
+   *  The Protocol Number of ta-link is the same over any lower layer.
+      The specification for a lower layer states where it is placed;
+      over 802.11, it follows the OI.
+
    A later wire version may change the Category (for example to the
    Vendor Specific Public Action frame) if experience with other 802.11
    implementations shows that Category 127 frames between unassociated
@@ -669,7 +666,10 @@ Internet-Draft                   ta-link                   December 2026
 
 
 
-Kodama                    Expires 27 June 2027                 [Page 12]
+
+
+
+Kodama                    Expires 30 June 2027                 [Page 12]
 
 Internet-Draft                   ta-link                   December 2026
 
@@ -685,7 +685,8 @@ Internet-Draft                   ta-link                   December 2026
                           Figure 3: ta-link Header
 
    The header is 7 octets long.  It has no field that identifies ta-
-   link: the lower layer does that (over 802.11, the OI).
+   link: the lower layer does that (over 802.11, the OI and the Protocol
+   Number, Section 4.4).
 
    Version:  The wire version (Section 1.4).  This specification: 0x01.
       A receiver MUST discard frames whose Version differs from its own.
@@ -706,49 +707,50 @@ Internet-Draft                   ta-link                   December 2026
       same value for retransmissions and for repetitions of the same
       CTRL announcement.  The initial value MUST be chosen at random at
       each start.  In an ACK frame, this field is the first acknowledged
-      sequence number (Section 4.8.2); in a protected ACK frame, it
-      carries the ACK counter (Section 10.4).
+      sequence number (Section 4.8.2).
 
 4.6.  Flags
 
-         +======+======+=========================================+
-         | Mask | Name | Meaning                                 |
-         +======+======+=========================================+
-         | 0x01 | AR   | Acknowledgement requested.  DATA only,  |
-         |      |      | individually addressed only             |
-         +------+------+-----------------------------------------+
-         | 0x02 | TS   | Timestamp field present                 |
-         +------+------+-----------------------------------------+
-         | 0x04 | PA   | Piggybacked ACK field present           |
-         +------+------+-----------------------------------------+
-         | 0x08 | RT   | DATA: this attempt is a retransmission. |
+      +======+======+===============================================+
+      | Mask | Name | Meaning                                       |
+      +======+======+===============================================+
+      | 0x01 | AR   | Acknowledgement requested.  DATA only,        |
+      |      |      | individually addressed only                   |
+      +------+------+-----------------------------------------------+
+      | 0x02 | TS   | Timestamp field present                       |
+      +------+------+-----------------------------------------------+
+      | 0x04 | PA   | Piggybacked ACK field present                 |
+      +------+------+-----------------------------------------------+
+      | 0x08 | RT   | DATA: this attempt is a retransmission.  ACK: |
 
 
 
-Kodama                    Expires 27 June 2027                 [Page 13]
+Kodama                    Expires 30 June 2027                 [Page 13]
 
 Internet-Draft                   ta-link                   December 2026
 
 
-         |      |      | ACK: an acknowledged DATA carried RT    |
-         +------+------+-----------------------------------------+
-         | 0x10 | SEC  | Protected frame (Section 10).           |
-         |      |      | Individually addressed only             |
-         +------+------+-----------------------------------------+
-         | 0x20 | -    | Reserved, as 0x80                       |
-         +------+------+-----------------------------------------+
-         | 0x40 | HA   | DATA with AR only: link-assisted mode   |
-         |      |      | (Section 6.2)                           |
-         +------+------+-----------------------------------------+
-         | 0x80 | -    | Reserved.  MUST be 0 on send; ignored   |
-         |      |      | on receipt (but covered by the          |
-         |      |      | authentication of protected frames)     |
-         +------+------+-----------------------------------------+
+      |      |      | an acknowledged DATA carried RT               |
+      +------+------+-----------------------------------------------+
+      | 0x10 | -    | Reserved.  MUST be 0 on send; a frame in      |
+      |      |      | which it is set MUST be discarded (Section 5) |
+      +------+------+-----------------------------------------------+
+      | 0x20 | -    | Reserved, as 0x80                             |
+      +------+------+-----------------------------------------------+
+      | 0x40 | HA   | DATA with AR only: link-assisted mode         |
+      |      |      | (Section 6.2)                                 |
+      +------+------+-----------------------------------------------+
+      | 0x80 | -    | Reserved.  MUST be 0 on send; ignored on      |
+      |      |      | receipt                                       |
+      +------+------+-----------------------------------------------+
 
                                Table 2: Flags
 
-   Because receivers ignore reserved flags, a flag that adds a field to
-   the frame cannot be introduced without a new wire version.
+   Because receivers ignore the reserved flags 0x20 and 0x80, a flag
+   that adds a field to the frame cannot be introduced with them without
+   a new wire version.  Flag 0x10 is kept for extensions that change
+   what follows the header: receivers that do not know such an extension
+   discard its frames.
 
 4.7.  Optional Fields
 
@@ -772,16 +774,14 @@ Internet-Draft                   ta-link                   December 2026
 
                           Table 3: Optional Fields
 
-   In a protected frame, the SEC field (Section 10.4) comes first, and
-   the optional fields are encrypted together with the body.
-
    ACK frames MUST NOT carry any of these fields, and TS and PA MUST be
    0 in them.  Receivers discard ACK frames with TS or PA set
    (Section 5).
 
 
 
-Kodama                    Expires 27 June 2027                 [Page 14]
+
+Kodama                    Expires 30 June 2027                 [Page 14]
 
 Internet-Draft                   ta-link                   December 2026
 
@@ -798,49 +798,17 @@ Internet-Draft                   ta-link                   December 2026
    An ACK frame acknowledges n DATA frames (n is 1 or more).  It is
    individually addressed to their sender.
 
-   *  Without SEC, the Sequence field of the header is the first
-      acknowledged sequence number, and the other n - 1 follow the
-      header, 2 octets each.  An ACK frame for one DATA frame is
-      therefore the header alone.
-
-   *  In a protected ACK frame, the Sequence field carries the ACK
-      counter (Section 10.4), and all n sequence numbers are in the
-      encrypted body, 2 octets each.
+   The Sequence field of the header is the first acknowledged sequence
+   number, and the other n - 1 follow the header, 2 octets each.  An ACK
+   frame for one DATA frame is therefore the header alone.
 
    n follows from the frame length.  Receivers discard an ACK frame if
-   the length of the list is not a multiple of 2 octets, or if a
-   protected ACK frame has an empty list.  Receivers MUST accept n up to
-   at least 8.
+   the length of the list is not a multiple of 2 octets.  Receivers MUST
+   accept n up to at least 8.
 
 4.8.3.  CTRL
 
    After the Epoch field: a Subtype octet and its body.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-Kodama                    Expires 27 June 2027                 [Page 15]
-
-Internet-Draft                   ta-link                   December 2026
-
 
         +=========+=========+====================================+
         | Subtype | Name    | Body                               |
@@ -851,16 +819,6 @@ Internet-Draft                   ta-link                   December 2026
         | 0x02    | Busy    | Time in ms during which the sender |
         |         |         | cannot return acknowledgements     |
         |         |         | (2); 0 means available again       |
-        +---------+---------+------------------------------------+
-        | 0x03    | SEC     | Suite (1), Key ID (1), initiator   |
-        |         | Init    | random (16) (Section 10.6)         |
-        +---------+---------+------------------------------------+
-        | 0x04    | SEC     | Suite (1), Key ID (1), Session ID  |
-        |         | Resp    | (1), responder random (16),        |
-        |         |         | confirmation (16)                  |
-        +---------+---------+------------------------------------+
-        | 0x05    | SEC Fin | Empty; always sent as a protected  |
-        |         |         | frame                              |
         +---------+---------+------------------------------------+
 
                           Table 4: CTRL Subtypes
@@ -873,8 +831,16 @@ Internet-Draft                   ta-link                   December 2026
    implementation MAY support a smaller maximum and MUST report it
    through the service interface.  For compatibility with transports
    limited to 250 octets, upper layers SHOULD keep data at 250 octets or
-   less.  In a protected frame, the maximum is reduced by the SEC field
-   and the tag (11 octets with suite 0x01, 19 with suite 0x02).
+   less.
+
+
+
+
+
+Kodama                    Expires 30 June 2027                 [Page 15]
+
+Internet-Draft                   ta-link                   December 2026
+
 
 5.  Reception
 
@@ -882,21 +848,13 @@ Internet-Draft                   ta-link                   December 2026
    hold, checked in this order:
 
    1.  It is a ta-link frame of the lower layer: over 802.11, a
-       Management Action frame with Category 127 and the OI of
-       Section 4.4.
+       Management Action frame with Category 127 and the OI and Protocol
+       Number of Section 4.4.
 
    2.  Version equals the receiver's wire version.  Frames discarded for
-       this reason SHOULD be counted separately (Section 12).
+       this reason SHOULD be counted separately (Section 11).
 
-   3.  Type is DATA, ACK, or CTRL.  If SEC is set, the receiver
-       implements Section 10.
-
-
-
-Kodama                    Expires 27 June 2027                 [Page 16]
-
-Internet-Draft                   ta-link                   December 2026
-
+   3.  Type is DATA, ACK, or CTRL, and the reserved flag 0x10 is clear.
 
    4.  For ACK, TS and PA are clear.
 
@@ -904,22 +862,12 @@ Internet-Draft                   ta-link                   December 2026
        is DATA.
 
    6.  The destination (over 802.11, Address 1) is the receiver's link
-       address or the broadcast address.  If SEC is set, the destination
-       is the receiver's link address.
+       address or the broadcast address.
 
    7.  The frame is long enough for the header, the optional fields
        indicated by the flags, the Epoch field of DATA and CTRL, and the
-       minimum body of its type; if SEC is set, also for the SEC field
-       and the tag.  For ACK, the list has a valid length
+       minimum body of its type.  For ACK, the list has a valid length
        (Section 4.8.2).
-
-   8.  If SEC is set: the frame passes verification and is decrypted as
-       in Section 10.5.  Check 7 is then applied to the decrypted
-       content.
-
-   9.  If SEC is clear and the sender is a peer that requires protection
-       (Section 10.3): the frame is a group addressed DATA frame, or a
-       CTRL frame with subtype SEC Init or SEC Resp.
 
    The following are not errors and are handled as stated:
 
@@ -935,29 +883,21 @@ Internet-Draft                   ta-link                   December 2026
       without duplicate detection, and, if AR is set, acknowledged
       immediately (deferred acknowledgement needs per-peer state).
 
-   *  A group addressed DATA frame without SEC from a peer that requires
-      protection: delivered without duplicate detection (the duplicate
-      record of that peer holds 32-bit counters, Section 7), and the
-      indication says that it was not protected.  The upper layer
-      decides whether to use it.
-
    Then, by type:
 
    DATA:  If AR is set, HA is clear, and the frame is addressed to the
-
-
-
-
-
-Kodama                    Expires 27 June 2027                 [Page 17]
-
-Internet-Draft                   ta-link                   December 2026
-
-
       receiver, send an ACK immediately, even if the frame is a
       duplicate (Section 6.6).  If AR and HA are set and the frame is
       addressed to the receiver, schedule a deferred T-ACK, even if the
       frame is a duplicate.  If PA is set, process the piggybacked
+
+
+
+Kodama                    Expires 30 June 2027                 [Page 16]
+
+Internet-Draft                   ta-link                   December 2026
+
+
       acknowledgement.  Process the Epoch field (Section 7).  Discard
       the frame if it is a duplicate; otherwise deliver it to the upper
       layer.
@@ -965,12 +905,9 @@ Internet-Draft                   ta-link                   December 2026
    ACK:  If addressed to the receiver, decide the matching outstanding
       send for each sequence number.
 
-   CTRL:  Process the Epoch field, then as in Section 8.4 (Busy),
-      Section 9.1 (Channel move), or Section 10.6 (SEC Init, Resp, and
-      Fin).  Repetitions with the same sequence number are processed
-      once.  For SEC Init and SEC Resp from a peer that requires
-      protection, the Epoch field and duplicate detection are not
-      processed (Section 10.6).
+   CTRL:  Process the Epoch field, then as in Section 8.4 (Busy) or
+      Section 9.1 (Channel move).  Repetitions with the same sequence
+      number are processed once.
 
 6.  Transmission and Acknowledgement
 
@@ -1002,19 +939,20 @@ Internet-Draft                   ta-link                   December 2026
    1.  Send the DATA frame with AR set and wait for a T-ACK for T_ack
        plus jitter (Section 8.2).
 
-
-
-
-Kodama                    Expires 27 June 2027                 [Page 18]
-
-Internet-Draft                   ta-link                   December 2026
-
-
    2.  If no T-ACK arrives in time, retransmit with the same sequence
        number and RT set, subject to the window rule of Section 7.  By
        default the interval is T_ack plus jitter every time (not
        increased).  An implementation MAY offer, per peer, an increasing
        interval (for example T_ack, 2_T_ack, 4_T_ack).
+
+
+
+
+
+Kodama                    Expires 30 June 2027                 [Page 17]
+
+Internet-Draft                   ta-link                   December 2026
+
 
    3.  Stop when a T-ACK arrives (DELIVERED), when the retry limit is
        reached (NO_ACK), or when the lifetime has passed (EXPIRED).
@@ -1052,25 +990,26 @@ Internet-Draft                   ta-link                   December 2026
       ("early result"), to match the timing of transports that rely on
       the link layer alone.  If it does, it MUST still complete the send
       as above and MUST count a send whose T-ACK never arrives as a late
-      loss (Section 12).
+      loss (Section 11).
 
    *  Without early result, DELIVERED is reported when the T-ACK
       arrives.
 
    Early result MUST be configurable.  The default is early result.
 
-
-
-Kodama                    Expires 27 June 2027                 [Page 19]
-
-Internet-Draft                   ta-link                   December 2026
-
-
    With early result, the result is not revised: when the T-ACK never
    arrives, the transport keeps retransmitting within the retry limit
    and lifetime, counts a late loss if that fails, and issues no further
    indication.  A later indication would arrive after the time in which
    real-time data is useful, and would add processing to every send for
+
+
+
+Kodama                    Expires 30 June 2027                 [Page 18]
+
+Internet-Draft                   ta-link                   December 2026
+
+
    a case the upper layer cannot act on in time.  An upper layer that
    uses early result MUST therefore tolerate the rare loss of data
    reported as DELIVERED.  For real-time data this is usually done by
@@ -1112,16 +1051,6 @@ Internet-Draft                   ta-link                   December 2026
       one ACK frame, but MUST NOT delay a T-ACK to do so.
 
    Deferred T-ACK (HA set):  The receiver keeps, per sender, a list of
-
-
-
-
-
-Kodama                    Expires 27 June 2027                 [Page 20]
-
-Internet-Draft                   ta-link                   December 2026
-
-
       sequence numbers to acknowledge; a number already in the list is
       not added again.  The list is sent as one ACK frame when ACK_DELAY
       has passed since the first entry was added or when it holds
@@ -1129,6 +1058,14 @@ Internet-Draft                   ta-link                   December 2026
       no room for the list, it MUST send an immediate ACK.
 
    RT in ACK frames:  An ACK frame MUST have RT set if any DATA frame it
+
+
+
+Kodama                    Expires 30 June 2027                 [Page 19]
+
+Internet-Draft                   ta-link                   December 2026
+
+
       acknowledges had RT set.  Senders use only T-ACKs without RT as
       round-trip samples, which avoids the retransmission ambiguity
       described in [KARN].
@@ -1170,16 +1107,20 @@ Internet-Draft                   ta-link                   December 2026
    highest sequence number received (LAST), and a 32-bit bitmap (BITS)
    in which bit k means that LAST - k was received.  Sequence numbers
    are compared with serial number arithmetic modulo 2^16 [RFC1982]: the
+   difference d = SEQ - LAST is taken as a signed 16-bit value (-32768
+   to 32767).  A received frame is processed as follows:
 
 
 
-Kodama                    Expires 27 June 2027                 [Page 21]
+
+
+
+
+
+Kodama                    Expires 30 June 2027                 [Page 20]
 
 Internet-Draft                   ta-link                   December 2026
 
-
-   difference d = SEQ - LAST is taken as a signed 16-bit value (-32768
-   to 32767).  A received frame is processed as follows:
 
    if not valid:
        valid = true; LAST = SEQ; BITS = 1
@@ -1214,25 +1155,10 @@ Internet-Draft                   ta-link                   December 2026
    this limit matters only for senders that assign more than about 30
    numbers per millisecond.
 
-   For protected frames (Section 10), the record compares the 32-bit
-   counter instead of the Sequence field (d is taken as a signed 32-bit
-   value), and the last case discards the frame as a replay instead of
-   accepting it: within a session the counter of a sender never goes
-   back, and a new session resets the record.
-
    A TLE chooses its epoch at random at each start and MUST NOT store it
    in non-volatile memory.  When a receiver sees a different epoch from
    a known sender, it MUST set the duplicate record for that sender to
    not valid before processing the frame, and signal PEER_RESTARTED.
-
-
-
-
-
-Kodama                    Expires 27 June 2027                 [Page 22]
-
-Internet-Draft                   ta-link                   December 2026
-
 
    Without the epoch, a restarted sender whose new sequence numbers fall
    in the previous window (about 0.05% of restarts) would lose up to 32
@@ -1244,6 +1170,14 @@ Internet-Draft                   ta-link                   December 2026
    that no octets or processing are spent on it.  Instead, a TLE MUST
    NOT send its first frame after a start earlier than T_BACKSTOP after
    the last frame sent before that start.  Every frame and every T-ACK
+
+
+
+Kodama                    Expires 30 June 2027                 [Page 21]
+
+Internet-Draft                   ta-link                   December 2026
+
+
    of the previous start has then either arrived or been lost: T-ACKs
    are sent at most ACK_DELAY after the DATA frame, and a sender waits
    at most T_BACKSTOP for transmit status.  An old-epoch frame therefore
@@ -1275,21 +1209,6 @@ Internet-Draft                   ta-link                   December 2026
    failed together do not retransmit together.  Jitter MAY be disabled
    for testing.
 
-
-
-
-
-
-
-
-
-
-
-Kodama                    Expires 27 June 2027                 [Page 23]
-
-Internet-Draft                   ta-link                   December 2026
-
-
 8.3.  E2E_WAIT
 
    In link-assisted mode, the wait from L-ACK success to T-ACK is: a
@@ -1307,6 +1226,14 @@ Internet-Draft                   ta-link                   December 2026
    mode is T_ack * (retry limit + 1), about 3.2 ms with the defaults.
    Upper layers SHOULD perform long suspensions when not communicating.
 
+
+
+
+Kodama                    Expires 30 June 2027                 [Page 22]
+
+Internet-Draft                   ta-link                   December 2026
+
+
    Before an unavoidable suspension, a TLE MAY send a group addressed
    Busy with the duration (default 2 repetitions, same sequence number),
    and a Busy with 0 when it ends.  The duration MUST NOT exceed
@@ -1316,9 +1243,7 @@ Internet-Draft                   ta-link                   December 2026
    defer attempts to that peer until the duration ends, a Busy with 0
    arrives, or a DATA frame arrives from that peer.  Deferred time is
    not counted as attempts; lifetimes still apply.  The announcement is
-   signalled as PEER_BUSY.  To a peer that requires protection
-   (Section 10.3), Busy is sent individually addressed and protected,
-   one frame per such peer.
+   signalled as PEER_BUSY.
 
 8.5.  Transmit Refusal
 
@@ -1334,18 +1259,6 @@ Internet-Draft                   ta-link                   December 2026
    channel.  Channel numbers are those of the lower layer (over 802.11,
    802.11 channel numbers).
 
-
-
-
-
-
-
-
-Kodama                    Expires 27 June 2027                 [Page 24]
-
-Internet-Draft                   ta-link                   December 2026
-
-
 9.1.  Channel Move
 
    On request, a TLE sends a group addressed Channel move with the new
@@ -1353,427 +1266,53 @@ Internet-Draft                   ta-link                   December 2026
    layer (default 3) with the same sequence number, and moves itself
    after the delay.  A receiving TLE signals CH_MOVE_ANNOUNCED.  Whether
    to move is decided by the upper layer; by default the receiver moves
-   after the delay, and the upper layer can disable this.  To a peer
-   that requires protection (Section 10.3), Channel move is sent
-   individually addressed and protected, one frame per such peer.
+   after the delay, and the upper layer can disable this.
 
 9.2.  Channel Survey
 
    A TLE MAY offer a survey that reports, for a given channel and dwell
    time, the fraction of time occupied by received frames.
 
-10.  Authenticated Encryption (SEC)
-
-   SEC protects the individually addressed frames between two TLEs that
-   share a long-term key.  It is optional: a TLE MAY implement it, and
-   the upper layer chooses per peer whether to use it (Section 10.3).  A
-   TLE that implements SEC MUST implement suite 0x01.  Frames to and
-   from peers that do not use SEC are unchanged.
-
-   Protection costs time on every frame: on the microcontrollers this
-   protocol targets, it adds a little under 100 microseconds per
-   protected frame, sender and receiver together (Section 10.7).  This
-   is why SEC is not used by default: the default favours latency, and
-   an upper layer that needs protection enables it.
-
-   For a protected frame, SEC provides:
-
-   *  confidentiality of the optional fields and the body;
-
-   *  integrity and authentication of the ta-link header (all of it but
-      the RT flag), the SEC field, the optional fields, and the body;
-
-   *  binding to the two TLEs: keys are derived per session and
-      direction from both link addresses (Section 10.6);
-
-   *  replay protection within a session, and between sessions, because
-      each session has new keys.
-
-   SEC does not protect the lower-layer header (over 802.11, the MAC
-   header; the addresses are visible), the size and timing of frames,
-   group addressed frames, or the SEC Init and SEC Resp messages.
-
-
-
-
-
-Kodama                    Expires 27 June 2027                 [Page 25]
-
-Internet-Draft                   ta-link                   December 2026
-
-
-10.1.  Suites
-
-       +=======+===============+=============+====================+
-       | Suite | Algorithm     | Tag         | Status             |
-       +=======+===============+=============+====================+
-       | 0x01  | Ascon-AEAD128 | 64 bits (8  | Mandatory to       |
-       |       | [SP800-232]   | octets)     | implement with SEC |
-       +-------+---------------+-------------+--------------------+
-       | 0x02  | Ascon-AEAD128 | 128 bits    | Optional           |
-       |       | [SP800-232]   | (16 octets) |                    |
-       +-------+---------------+-------------+--------------------+
-
-                           Table 5: SEC Suites
-
-   Other values are reserved.  The tag is the leftmost octets of the
-   128-bit Ascon-AEAD128 tag, as [SP800-232] allows (Section 4.2.1), and
-   its length is fixed for the life of a session, as Section 4.4 of
-   [SP800-232] requires.  Both suites use Ascon-CXOF128 [SP800-232] to
-   derive session keys.
-
-   Suite 0x01 is chosen as the default because [SP800-232] allows 64-bit
-   tags without special risk analysis, and it is 8 octets (about 11
-   microseconds at 6 Mbit/s) shorter than suite 0x02.  Shorter tags are
-   not offered: below 64 bits, [SP800-232] limits a key to a single
-   verification failure, so one forged frame would end a session.
-
-10.2.  Long-Term Keys
-
-   For each peer that uses SEC, the upper layer gives the TLE a long-
-   term key K (16 octets), a Key ID (1 octet), and a suite.  How the two
-   TLEs come to share K is out of scope; for example, the upper layer
-   may agree on it by a key exchange at pairing time, or a user may
-   enter it.  K MUST be generated with at least 128 bits of entropy
-   [RFC4086], or by a key agreement of at least that strength.
-
-   K SHOULD be pairwise, that is, known only to the two TLEs.  If the
-   same K is given to more than two devices, any of them can impersonate
-   any other to the rest, because the link addresses that bind a session
-   to two TLEs are not secret.
-
-   The Key ID lets the upper layer replace K: the responder of a
-   handshake selects K by the sender's address and the Key ID.  The TLE
-   does not store K in non-volatile memory; keeping it is the upper
-   layer's task.
-
-
-
-
-
-
-
-Kodama                    Expires 27 June 2027                 [Page 26]
-
-Internet-Draft                   ta-link                   December 2026
-
-
-10.3.  Policy
-
-   For each peer, the upper layer sets protection to "off" (the default)
-   or "required".  When it is required:
-
-   *  the TLE sets up a session with the peer (Section 10.6), and
-      protects every individually addressed DATA, ACK, and CTRL frame to
-      the peer, except SEC Init and SEC Resp;
-
-   *  a DATA.request for the peer is refused ("no session") while no
-      session is in effect; SEC_ESTABLISHED tells the upper layer when
-      it can send;
-
-   *  frames from the peer without SEC are discarded, except group
-      addressed DATA (delivered, marked as not protected) and SEC Init
-      and SEC Resp (Section 5, check 9);
-
-   *  Busy and Channel move are sent to the peer individually addressed
-      and protected (Section 8.4, Section 9.1).
-
-   Both TLEs have to require protection with the same K, Key ID, and
-   suite; otherwise the handshake fails and SEC_FAILED is signalled.
-
-10.4.  Frame Format
-
-   +--------+----+----+---------+-----+-----------------+------+-----+
-   | MAC    |Cat.| OI | ta-link | SEC | optional, body  | tag  | FCS |
-   | hdr 24 | 1  | 3  |  hdr 7  |  3  |   (encrypted)   | 8/16 |  4  |
-   +--------+----+----+---------+-----+-----------------+------+-----+
-
-            Figure 5: Protected Frame Layout (lengths in octets)
-
-   SEC field:  Session ID (1 octet), then Counter High (2 octets,
-      little-endian).
-
-   Session ID:  Chosen by the responder of the handshake; never 0, and
-      different from the Session ID of the session it replaces.
-
-   Counter:  A 32-bit value whose low 16 bits are the Sequence field of
-      the header and whose high 16 bits are Counter High.  For DATA and
-      CTRL frames, it is the sender's sequence number extended to 32
-      bits: the sender keeps a 32-bit counter and puts its low 16 bits
-      in the Sequence field, so the rules for Sequence in Section 4.5
-      still hold.  For ACK frames, it is a separate ACK counter, kept
-      per session, that starts at 0 when the session takes effect and
-      increases by one for each ACK frame.
-
-   The frame is protected with Ascon-AEAD128 as follows:
-
-
-
-Kodama                    Expires 27 June 2027                 [Page 27]
-
-Internet-Draft                   ta-link                   December 2026
-
-
-   *  Key: the key of the sending direction (Section 10.6).
-
-   *  Nonce (16 octets): the ta-link header and the SEC field as sent
-      (10 octets), with the RT bit cleared, followed by 6 zero octets.
-
-   *  Associated data: empty.
-
-   *  Plaintext: the optional fields and the body.  The ciphertext,
-      which has the same length, takes their place, and the tag follows
-      it.
-
-   Because the header is part of the nonce, it is authenticated without
-   associated data, which saves one permutation call per frame.  RT is
-   excluded so that a retransmission can be sent without protecting it
-   again.
-
-   Nonces never repeat under one key: each direction of a session has
-   its own key; within a session, the DATA and CTRL counter and the ACK
-   counter each never repeat; and the Type field, which is part of the
-   nonce, separates the two counters.  Counters are compared as signed
-   32-bit differences (Section 7), so a sender MUST start a new session
-   before its DATA and CTRL counter has advanced by 2^31 since the
-   session took effect, or before its ACK counter reaches 2^31, and MUST
-   NOT send with the session after that.  The DATA and CTRL counter also
-   advances with frames sent to other destinations.
-
-   A retransmission of a DATA frame and a repetition of a CTRL frame use
-   the same counter and MUST be identical to the first transmission
-   except for RT.  A sender MUST NOT protect different content with the
-   same key and counter.  Protecting the same content again gives the
-   same octets, so an implementation may either keep the protected frame
-   or protect it again.
-
-10.5.  Receiving
-
-   For a frame with SEC set, the receiver:
-
-   1.  Finds the session with the sender (Address 2) whose Session ID
-       equals the frame's: the current session, a pending session
-       (Section 10.6), or the previous session, which is kept for
-       receiving for PREV_HOLD after a new session takes effect.  If
-       there is none, it discards the frame and counts it; if the peer
-       requires protection and no handshake with it is in progress, it
-       starts one (this recovers from a restart of the receiver).
-
-
-
-
-
-
-
-Kodama                    Expires 27 June 2027                 [Page 28]
-
-Internet-Draft                   ta-link                   December 2026
-
-
-   2.  Rebuilds the nonce, verifies the tag, and decrypts with the key
-       of the receiving direction.  If verification fails, it discards
-       the frame, counts an authentication failure for that key, and
-       does nothing else; in particular it sends no T-ACK.  The tag
-       comparison SHOULD take constant time.
-
-   3.  Checks for replay: DATA and CTRL frames go through the duplicate
-       record with the 32-bit counter (Section 7).  An ACK frame is
-       discarded unless its counter is greater than that of every ACK
-       frame accepted in the same session.
-
-   4.  If the session is pending, makes it the current session.
-
-   5.  Continues as in Section 5 with the decrypted content.  An
-       immediate T-ACK is sent as soon as the frame is verified; it is
-       itself protected.
-
-   When the authentication failures for one receiving key reach the
-   limit of [SP800-232] (Section 4.4; 2^32 for suite 0x01), the TLE
-   stops using the session and starts a new one.
-
-10.6.  Handshake
-
-   A session is set up by three CTRL messages: SEC Init from the
-   initiator, SEC Resp from the responder, and SEC Fin from the
-   initiator.  Init and Resp are individually addressed and not
-   protected; Fin is protected with the new session.  No public-key
-   operations are used; the cost is one Ascon-CXOF128 computation on
-   each side.
-
-   Keys are derived as:
-
-   K_IR || K_RI || C = Ascon-CXOF128(X, L = 384, Z = "ta-link session")
-   X = K || Suite || Key ID || Session ID || Network ID (2, LE)
-         || MAC_I (6) || MAC_R (6) || R_I (16) || R_R (16)
-
-   where Z is the customization string (15 ASCII octets), MAC_I and
-   MAC_R are the link addresses of the initiator and the responder in
-   transmission order, R_I and R_R are the random values of SEC Init and
-   SEC Resp, K_IR (16 octets) protects frames from the initiator to the
-   responder, K_RI (16 octets) protects frames in the other direction,
-   and C (16 octets) is the confirmation sent in SEC Resp.
-
-   Initiator:
-
-
-
-
-
-
-
-Kodama                    Expires 27 June 2027                 [Page 29]
-
-Internet-Draft                   ta-link                   December 2026
-
-
-   1.  Chooses a new random R_I and sends SEC Init (suite, Key ID, R_I).
-       If no valid SEC Resp arrives within HS_WAIT, it sends the same
-       SEC Init again (same sequence number and R_I), up to HS_TRIES
-       transmissions in total; then it signals SEC_FAILED and stops.
-
-   2.  On a SEC Resp with the same suite and Key ID, derives the keys
-       and compares C with the confirmation received.  If they differ,
-       it ignores the SEC Resp and counts it.
-
-   3.  If they match, the new session takes effect for sending.  The
-       previous session, if any, is kept for receiving only, for
-       PREV_HOLD, with its own duplicate record.  The TLE sets the
-       duplicate record for the peer to not valid, sends SEC Fin FIN_REP
-       times (same sequence number) unless a frame of the new session
-       arrives from the responder first, and signals SEC_ESTABLISHED.
-
-   Responder:
-
-   1.  On a SEC Init with an unsupported suite, or from a sender for
-       which it has no long-term key with that Key ID, it sends nothing
-       and counts the event.
-
-   2.  On a SEC Init with the same R_I as its pending session, it sends
-       the same SEC Resp again.
-
-   3.  Otherwise it chooses a new random R_R and a Session ID (not zero,
-       and different from those of its current and previous sessions),
-       derives the keys, keeps them as the pending session (replacing
-       any earlier pending session), and sends SEC Resp (suite, Key ID,
-       Session ID, R_R, C).  Its current session, if any, stays in use.
-
-   4.  When a frame protected with the pending session is verified (SEC
-       Fin or any other frame), the pending session becomes the current
-       session, the session that was current is kept for receiving only,
-       for PREV_HOLD, with its own duplicate record, the duplicate
-       record for the peer is set to not valid, and SEC_ESTABLISHED is
-       signalled.  A pending session that has not taken effect within
-       HS_PENDING is discarded.
-
-   The previous session is kept because frames sent before the change
-   are retransmitted unchanged (Section 10.4): without it, a
-   retransmission that arrives after the change could not be verified,
-   and the frame would be lost.
-
-
-
-
-
-
-
-
-Kodama                    Expires 27 June 2027                 [Page 30]
-
-Internet-Draft                   ta-link                   December 2026
-
-
-   Anyone can send a SEC Init, so a SEC Init MUST NOT change any state
-   other than the pending session.  For SEC Init and SEC Resp from a
-   peer that requires protection, the receiver does not process the
-   Epoch field or duplicate detection; restarts are detected from
-   protected frames.
-
-   If a TLE that is waiting for a SEC Resp receives a SEC Init from the
-   same peer, the TLE whose link address is lower (as a 48-bit number in
-   transmission order) remains the initiator and ignores the other SEC
-   Init; the other abandons its own SEC Init and responds.
-
-   A TLE starts a handshake when protection is set to required for a
-   peer and no session is in effect, when it receives a protected frame
-   from that peer for which it has no session (Section 10.5), before its
-   counter is exhausted or the failure limit is reached, and when the
-   upper layer requests it.  It does not start another handshake with
-   the same peer within HS_WAIT of the previous one.
-
-   Session state MUST NOT be stored in non-volatile memory.  After a
-   start, a TLE has no session, and sessions are set up again.  Because
-   every session has new keys, frames recorded in an earlier session are
-   not accepted, and counters and nonces from before a restart cannot
-   collide with new ones.
-
-10.7.  Implementation Notes
-
-   This section is not normative.
-
-   *  The nonce of the next frame to a peer is usually known in advance
-      (the next counter value, and usually the same header).  The
-      initialization of Ascon-AEAD128, which depends only on the key and
-      the nonce, can therefore be computed while the processor is idle,
-      leaving only the processing of the data and the finalization at
-      the time of sending or receiving.
-
-   *  On processors that run code from external flash memory through a
-      cache, placing the Ascon permutation and the frame processing in
-      internal memory avoids cache misses, which were measured to cost
-      more than the cryptography itself.
-
-   *  With both measures, on an ESP32-C6 (160 MHz), protecting 15 octets
-      took about 18 microseconds and verifying them about 19
-      microseconds; the one-way latency of a 16-octet DATA frame
-      increased from 314 to 403 microseconds.  Measurements with an
-      upper layer are in Section 14.
-
-
-
-
-
-
-Kodama                    Expires 27 June 2027                 [Page 31]
-
-Internet-Draft                   ta-link                   December 2026
-
-
-11.  Abstract Service Interface
+10.  Abstract Service Interface
 
    The service is described by abstract primitives.  How they are
    realised (calls, callbacks, queues) is implementation-specific.
 
    DATA.request:  destination, data, acknowledgement (yes/no), retry
       limit, lifetime, tag, timestamp (yes/no).  Returns accepted, or
-      refused (invalid argument, too long, full, lower layer refused, no
-      session).
+      refused (invalid argument, too long, full, lower layer refused).
+
+
+
+
+Kodama                    Expires 30 June 2027                 [Page 23]
+
+Internet-Draft                   ta-link                   December 2026
+
 
    DATA.confirm:  tag, result (Section 6.5), attempts, request time,
       result time.  Issued exactly once per accepted request.
 
    DATA.indication:  source, group addressed (yes/no), data, sequence
-      number, RSSI, receive time, timestamp (if present), protected
-      (yes/no).
+      number, RSSI, receive time, timestamp (if present).
 
    EVENT.indication:  event, peer (if any), value.  Events:
       CH_MOVE_ANNOUNCED, CH_CHANGED, STALL_SUSPECTED (the lower layer
       has not completed a transmission for a configured time),
       TX_REFUSED, CLOCK_BACK, PEER_UNRESPONSIVE, PEER_RESPONSIVE,
-      PEER_RESTARTED, PEER_BUSY, SEC_ESTABLISHED, SEC_FAILED.
+      PEER_RESTARTED, PEER_BUSY.
 
    Control:  START, STOP (releases the radio), PEER add/remove with per-
-      peer options (including protection, suite, Key ID, and long-term
-      key), CHANNEL set/move/survey, BUSY announce, SEC new session.
+      peer options, CHANNEL set/move/survey, BUSY announce.
 
-   Information:  LIMITS (maximum data length, with and without
-      protection, W, maximum peers), STATS (entity and per-peer
-      statistics, per-peer state, reset of "since connection" counters),
-      EVENTLOG.
+   Information:  LIMITS (maximum data length, W, maximum peers), STATS
+      (entity and per-peer statistics, per-peer state, reset of "since
+      connection" counters), EVENTLOG.
 
    Table sizes are fixed when the implementation is built; a TLE SHOULD
    NOT allocate memory dynamically during operation.
 
-12.  Management Information
+11.  Management Information
 
    A TLE SHOULD keep, per peer, counters "since start" and "since
    connection" (reset when the peer is added again, restarts, or on
@@ -1782,29 +1321,32 @@ Internet-Draft                   ta-link                   December 2026
    on which the T-ACK arrived; in link-assisted mode, L-ACK successes
    not confirmed by a T-ACK and late losses; DATA frames received,
    duplicates, and RSSI minimum, mean, and maximum; the number and last
-   time of PEER_UNRESPONSIVE; the number of restarts detected; and, with
-   SEC, handshakes started, completed, and failed, authentication
-   failures, protected frames discarded for lack of a session, and
-   frames discarded because they were not protected.  It SHOULD also
-
-
-
-Kodama                    Expires 27 June 2027                 [Page 32]
-
-Internet-Draft                   ta-link                   December 2026
-
-
-   keep, for the entity, the number of frames discarded because of a
-   different wire version, and the number of sends ended by the window
-   rule of Section 7.  Retransmission hides degradation (the delivery
-   ratio stays at 100% while the first-attempt ratio falls); these
-   counters make it visible.
+   time of PEER_UNRESPONSIVE; and the number of restarts detected.  It
+   SHOULD also keep, for the entity, the number of frames discarded
+   because of a different wire version, and the number of sends ended by
+   the window rule of Section 7.  Retransmission hides degradation (the
+   delivery ratio stays at 100% while the first-attempt ratio falls);
+   these counters make it visible.
 
    A TLE SHOULD keep the most recent events (time, event, peer, value)
    in a fixed-size ring, so that the upper layer can read the state of
    devices without a wired console.
 
-13.  Protocol Constants
+
+
+
+
+
+
+
+
+
+Kodama                    Expires 30 June 2027                 [Page 24]
+
+Internet-Draft                   ta-link                   December 2026
+
+
+12.  Protocol Constants
 
       +==============================+==============================+
       | Name                         | Value                        |
@@ -1812,6 +1354,8 @@ Internet-Draft                   ta-link                   December 2026
       | Wire version (Version field) | 0x01                         |
       +------------------------------+------------------------------+
       | OI                           | 32:22:E5 (provisional)       |
+      +------------------------------+------------------------------+
+      | Protocol Number of ta-link   | 0x01                         |
       +------------------------------+------------------------------+
       | Network ID "any"             | 0xFFFF                       |
       +------------------------------+------------------------------+
@@ -1842,14 +1386,6 @@ Internet-Draft                   ta-link                   December 2026
       | BUSY_MAX                     | 1000 ms                      |
       +------------------------------+------------------------------+
       | W, recommended minimum       | 4                            |
-
-
-
-Kodama                    Expires 27 June 2027                 [Page 33]
-
-Internet-Draft                   ta-link                   December 2026
-
-
       +------------------------------+------------------------------+
       | R default                    | 2                            |
       +------------------------------+------------------------------+
@@ -1858,36 +1394,28 @@ Internet-Draft                   ta-link                   December 2026
       | Channel move repetitions     | 3                            |
       | default                      |                              |
       +------------------------------+------------------------------+
-      | SEC suite, mandatory to      | 0x01 (Ascon-AEAD128, 8-octet |
-      | implement                    | tag)                         |
-      +------------------------------+------------------------------+
-      | SEC field                    | 3 octets                     |
-      +------------------------------+------------------------------+
-      | HS_WAIT                      | 10 ms                        |
-      +------------------------------+------------------------------+
-      | HS_TRIES                     | 4                            |
-      +------------------------------+------------------------------+
-      | FIN_REP                      | 2                            |
-      +------------------------------+------------------------------+
-      | HS_PENDING                   | 1 s                          |
-      +------------------------------+------------------------------+
-      | PREV_HOLD                    | 1 s                          |
-      +------------------------------+------------------------------+
-      | Key derivation customization | "ta-link session"            |
-      | string                       |                              |
-      +------------------------------+------------------------------+
+
+
+
+Kodama                    Expires 30 June 2027                 [Page 25]
+
+Internet-Draft                   ta-link                   December 2026
+
+
       | Transmit refusal time        | 1 s                          |
       | default                      |                              |
       +------------------------------+------------------------------+
 
-                      Table 6: Constants and Defaults
+                      Table 5: Constants and Defaults
 
-   The OI applies to 802.11.  The defaults of T_ack, ACK_DELAY,
-   E2E_WAIT, and T_BACKSTOP, and the maximum data length, are chosen for
-   802.11 at 6 Mbit/s or faster; a specification for another lower layer
-   may define other values.
+   The fields that carry the OI and the Protocol Number (Section 4.4)
+   are defined for 802.11; the value of the Protocol Number is the same
+   over any lower layer.  The defaults of T_ack, ACK_DELAY, E2E_WAIT,
+   and T_BACKSTOP, and the maximum data length, are chosen for 802.11 at
+   6 Mbit/s or faster; a specification for another lower layer may
+   define other values.
 
-14.  Implementation Status
+13.  Implementation Status
 
    This section is to be removed before publishing as an RFC.
 
@@ -1896,23 +1424,15 @@ Internet-Draft                   ta-link                   December 2026
    described in [RFC7942].
 
    Reference implementation:  Available at <https://github.com/tadfmac/
-
-
-
-
-
-Kodama                    Expires 27 June 2027                 [Page 34]
-
-Internet-Draft                   ta-link                   December 2026
-
-
-      ta-link> under the Apache License 2.0.  Version 0.1.1 implements
-      this specification version; release 0.1.0 implements 0.1.6, whose
-      frame format is different.  The measurements in this section were
-      made with the earlier frame format, unless stated otherwise.  With
-      the frame format of this version, frames were exchanged between
-      two ESP32-C6 and between an ESP32-C6 and Linux (MT7612U), in both
-      directions, with and without SEC (2026-12-24).  The implementation
+      ta-link> under the Apache License 2.0.  Release 0.1.2 implements
+      this version (0.1.10).  It has been checked with unit tests, which
+      include the example frames in Appendix A, but not yet over the
+      air.  Release 0.1.1 implements 0.1.8, whose frames have no
+      Protocol Number (Section 4.4); frames in that format were
+      exchanged between two ESP32-C6 and between an ESP32-C6 and Linux
+      (MT7612U), in both directions (2026-12-24).  Release 0.1.0
+      implements 0.1.6.  The measurements in this section were made with
+      the format of 0.1.6, unless stated otherwise.  The implementation
       consists of a C99 core with no operating system dependency, with
       two hardware abstraction layers.  The ESP32 layer supports
       ESP32-C6 and ESP32-S3 (ESP-IDF 5.5.4; Arduino esp32 core 3.3.8);
@@ -1922,7 +1442,7 @@ Internet-Draft                   ta-link                   December 2026
       adapter in monitor mode with frame injection (mac80211).
 
    Linux:  Tested on a Raspberry Pi 4 (Linux 6.12) with the Wi-Fi
-      adapters in Table 7.  These are the only adapters tried; others
+      adapters in Table 6.  These are the only adapters tried; others
       may also be usable.  An adapter is usable if its hardware returns
       the link-layer acknowledgement required by Section 3.1 to frames
       addressed to it while ta-link frames are injected in monitor mode;
@@ -1930,37 +1450,17 @@ Internet-Draft                   ta-link                   December 2026
       of the tested adapters reports the transmit status, so only the
       immediate mode is used.  With MT7612U, a client of [MIMUZ-LINK] on
       Linux connected to an unchanged ESP32-S3 bridge with an
-      application-level ping round trip of 0.98 ms (median), against
-      0.80 ms for an ESP32-C6 client, and a bridge on Linux served three
-      ESP32-C6 clients.
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-Kodama                    Expires 27 June 2027                 [Page 35]
+Kodama                    Expires 30 June 2027                 [Page 26]
 
 Internet-Draft                   ta-link                   December 2026
 
+
+      application-level ping round trip of 0.98 ms (median), against
+      0.80 ms for an ESP32-C6 client, and a bridge on Linux served three
+      ESP32-C6 clients.
 
    +========================+=================+=======================+
    | Chip (driver)          | Acknowledgement | Result                |
@@ -1989,7 +1489,7 @@ Internet-Draft                   ta-link                   December 2026
    | (brcmfmac)             |                 | cannot be injected    |
    +------------------------+-----------------+-----------------------+
 
-     Table 7: Wi-Fi Adapters Tried on Linux (ping round trip: median,
+     Table 6: Wi-Fi Adapters Tried on Linux (ping round trip: median,
                  mimuz-link client to an ESP32-S3 bridge)
 
    Findings on Linux:  The MT7612U answers more slowly than an ESP32, so
@@ -2000,59 +1500,38 @@ Internet-Draft                   ta-link                   December 2026
       transport's retransmissions; and changing the channel took 0.9 to
       1.8 s.
 
-   SEC:  Implemented in the core (both suites, the handshake, rekeying,
-      and replay protection).  Unit tests between two instances
-      reproduce the protected frames of Appendix A octet for octet.
-      Between Linux (MT7612U) and an ESP32-C6 (2026-12-23, ch 13, 6
-      Mbit/s), in two alternating rounds of 1,000 echo exchanges per
-      direction and configuration, every reply arrived and no
-      authentication failure occurred; with SEC (suite 0x01), the median
-      application round trip rose by 0.12 to 0.16 ms (1.30 to 1.42 ms
-      from Linux, 1.31 to 1.33 against 1.45 to 1.49 ms from the ESP32).
-      Suite 0x02, a wrong key (the handshake fails and nothing is sent),
-
-
-
-Kodama                    Expires 27 June 2027                 [Page 36]
-
-Internet-Draft                   ta-link                   December 2026
-
-
-      and three rekeyings during traffic were also tested.  The rekeying
-      test showed that retransmissions of frames sent before a rekeying
-      were lost; the previous session is now kept for PREV_HOLD
-      (Section 10.6).  An earlier prototype with a fixed key and no
-      handshake, inside the ESP32 adaptation of [MIMUZ-LINK], raised the
-      median radio round trip between an ESP32-S3 and an ESP32-C6 from
-      810 to 970 microseconds (ESP-NOW with hardware CCMP: 810 to 830);
-      protecting a frame took 19.5 microseconds and verifying it 20.0
-      microseconds on the ESP32-S3.
-
    Upper layer:  A MIDI link protocol [MIMUZ-LINK] runs on the reference
       implementation as an alternative to [ESPNOW].  In four alternating
       runs within 15 minutes (one channel, one bridge and three nearby
       clients, application-level ping round trip; ta-link 26,799 pings
       in 5 windows, ESP-NOW 42,789 pings in 8 windows), the mean of the
       window medians was 1.578 to 1.579 ms against 1.593 to 1.595 ms for
+
+
+
+Kodama                    Expires 30 June 2027                 [Page 27]
+
+Internet-Draft                   ta-link                   December 2026
+
+
       ESP-NOW, and of the 95th percentiles 2.06 to 2.12 ms against 2.19
       to 2.30 ms, with no lost pings in either.  These are measurements
       of one setup, not a general comparison.
 
    Conformance:  The reference implementation sends and accepts Version
-      0x01 only, implements SEC with suites 0x01 and 0x02, applies the
-      reception checks of Section 5, and always uses the 0.1.4
-      addressing (Address 1 = destination; Address 3 = sender or
-      broadcast).
+      0x01 only, applies the reception checks of Section 5, and always
+      uses the 0.1.4 addressing (Address 1 = destination; Address 3 =
+      sender or broadcast).
 
    Maturity:  Experimental.  One implementation of the core on two
       platforms; the tests between them cover different chips, drivers,
       and processors, but not independently written code.
 
-15.  Security Considerations
+14.  Security Considerations
 
-   Frames without SEC have no authentication, integrity protection, or
-   confidentiality.  Any station in radio range can read them and can
-   transmit frames that receivers accept.  In particular:
+   This document defines no authentication, integrity protection, or
+   confidentiality.  Any station in radio range can read the frames and
+   can transmit frames that receivers accept.  In particular:
 
    *  Injection: forged DATA frames are delivered to the upper layer.
       For a MIDI application this means an attacker can play or stop
@@ -2060,19 +1539,6 @@ Internet-Draft                   ta-link                   December 2026
 
    *  Forged T-ACKs: a forged ACK makes the sender report DELIVERED for
       data that was not received, hiding loss.
-
-
-
-
-
-
-
-
-
-Kodama                    Expires 27 June 2027                 [Page 37]
-
-Internet-Draft                   ta-link                   December 2026
-
 
    *  Forged control: a forged Channel move can move receivers that
       follow it automatically to another channel; a forged Busy can make
@@ -2087,87 +1553,54 @@ Internet-Draft                   ta-link                   December 2026
    *  Replay: recorded DATA frames are accepted again once they fall out
       of the duplicate window or after an epoch change.
 
-   SEC (Section 10) prevents these attacks for the individually
-   addressed frames between two TLEs that require it: their data cannot
-   be read, and forged, modified, or replayed frames, including T-ACKs,
-   Busy, Channel move, and epoch changes, are discarded.  The following
-   remain:
-
-   *  Unprotected frames: group addressed frames (including discovery
-      with Network ID 0xFFFF), SEC Init, and SEC Resp are not protected.
-      Group addressed DATA from a peer that requires protection is
-      delivered marked as not protected, and the upper layer MUST NOT
-      treat it as coming from that peer.
-
-   *  Link-layer acknowledgements: the 802.11 Ack is not authenticated.
-      With early result (Section 6.4.3), a forged or misdirected L-ACK
-      makes the sender report DELIVERED before the protected T-ACK; the
-      send is still completed by the T-ACK or counted as a late loss.
-      An upper layer that needs authenticated delivery results disables
-      early result.
+   *  Link-layer acknowledgements: the 802.11 Ack is not authenticated
+      either.  With early result (Section 6.4.3), a forged or
+      misdirected L-ACK makes the sender report DELIVERED before the
+      T-ACK.
 
    *  Denial of service: jamming and congestion of the shared 2.4 GHz
-      band cannot be prevented by any protocol at this layer.  Forged
-      protected frames cost the receiver one verification each and count
-      towards the failure limit of the key.  Forged SEC Init messages
-      cost the responder one key derivation each and can replace a
-      pending session, delaying a handshake in progress, but they do not
-      affect the current session.  Implementations MAY limit the rate at
-      which they answer SEC Init.
-
-   *  Traffic analysis: addresses, Network ID, frame sizes and timing,
-      and the Key ID in SEC Init and SEC Resp remain visible.
-
-   *  Long-term keys: the protection is no better than the handling of
-      the long-term key by the upper layer.  A key shared by more than
-      two devices lets any of them impersonate the others
-      (Section 10.2).  Session keys are derived from the long-term key
+      band cannot be prevented by any protocol at this layer.
 
 
 
-Kodama                    Expires 27 June 2027                 [Page 38]
+
+
+Kodama                    Expires 30 June 2027                 [Page 28]
 
 Internet-Draft                   ta-link                   December 2026
 
 
-      and values sent in the clear, so a disclosed long-term key exposes
-      all recorded sessions (there is no forward secrecy).  An upper
-      layer that needs forward secrecy replaces the long-term key by a
-      new key agreement.
+   *  Traffic analysis: addresses, Network ID, and the size and timing
+      of frames are visible.
 
-   *  Random numbers: nonces are unique because every session has new
-      keys, which depend on the random values of both TLEs.  A TLE with
-      a weak random number generator weakens this guarantee; requirement
-      8 of Section 3 applies.
+   The Network ID only separates networks that share a channel.  It is
+   sent in the clear and MUST NOT be relied on for access control.
 
-   *  Tag length: with suite 0x01, a forged frame is accepted with
-      probability 2^-64 per attempt, and a key is retired after 2^32
-      authentication failures (Section 10.5).
+   ta-link leaves these mechanisms out to stay small and to achieve the
+   lowest latency on constrained devices such as microcontrollers.  On
+   such hardware, encrypting and authenticating every frame in software
+   adds octets and processing time to every frame, which directly
+   increases the round-trip time.  An upper layer can protect its own
+   data end to end, with data origin authentication and replay
+   protection, but it cannot protect T-ACKs, Busy, Channel move, and the
+   Epoch field, which are not visible to it.
 
-   Protection is optional, and off by default, so that ta-link can
-   achieve the lowest latency on constrained devices such as
-   microcontrollers.  On such hardware, encrypting and authenticating
-   every frame in software adds octets and processing time to every
-   frame, which directly increases the round-trip time.  An upper layer
-   chooses per peer which matters more.
+   Applicability: ta-link MUST NOT be used where loss or delay of data
+   can cause harm to people or property, for example safety-related
+   control, because no protocol at this layer can guarantee delivery on
+   a shared band.  ta-link MUST NOT carry data whose disclosure or
+   forgery can cause harm, for example access control, payment, or
+   personal data, unless the upper layer protects that data end to end.
 
-   Applicability: ta-link MUST NOT be used, with or without SEC, where
-   loss or delay of data can cause harm to people or property, for
-   example safety-related control, because no protocol at this layer can
-   guarantee delivery on a shared band.  Without SEC, ta-link MUST NOT
-   carry data whose disclosure or forgery can cause harm, for example
-   access control, payment, or personal data; an upper layer that does
-   not use SEC and needs protection has to provide it end to end itself.
-
-16.  Privacy Considerations
+15.  Privacy Considerations
 
    This section follows the guidance of [RFC6973].  ta-link is not
    designed to resist fingerprinting.  What an observer in radio range
    learns:
 
    *  The MAC addresses of the sender and the receiver.  Any 802.11
-      frame exposes them, with or without SEC; how they are chosen does
-      not prevent an observer present during use from seeing them.
+      frame exposes them; how they are chosen does not prevent an
+      observer present during use from seeing them.
 
    *  The Network ID and the wire version, which reveal that ta-link,
       and possibly which upper layer, is in use.
@@ -2176,30 +1609,26 @@ Internet-Draft                   ta-link                   December 2026
       device is in use (for example, when an instrument is being
       played).
 
-   *  With SEC, the Key ID in SEC Init and SEC Resp, which links
-      sessions of the same pair of devices.
-
-
-
-Kodama                    Expires 27 June 2027                 [Page 39]
-
-Internet-Draft                   ta-link                   December 2026
-
+   *  The content of every frame, unless the upper layer encrypts it.
 
    Upper layers may send identifiers that mean something to people, such
    as a device name, a model name, or a label chosen by the user.  These
    identify a device, and possibly its owner, far more directly than a
    MAC address, and allow it to be recognized across sessions and
    places.  For example, [MIMUZ-LINK] sends a user-assigned label, a
-   device name, and a model name after each connection.  Without SEC,
-   such identifiers are visible to anyone nearby.  With SEC they are
-   hidden when they are sent in protected frames, but not when they are
-   sent in group addressed frames, for example for discovery.
+   device name, and a model name after each connection.  Such
+   identifiers are visible to anyone nearby.
 
-   Beyond SEC, ta-link does not attempt to prevent recognition by
-   technical means.  It is intended for use under the following
-   operating assumptions, which upper-layer specifications and products
-   SHOULD state to users:
+
+
+Kodama                    Expires 30 June 2027                 [Page 29]
+
+Internet-Draft                   ta-link                   December 2026
+
+
+   ta-link does not attempt to prevent recognition by technical means.
+   It is intended for use under the following operating assumptions,
+   which upper-layer specifications and products SHOULD state to users:
 
    *  Devices, including the device that others connect to (for example
       a bridge), are powered on only while they are in use.  A device
@@ -2210,11 +1639,10 @@ Internet-Draft                   ta-link                   December 2026
 
    *  Only trusted devices are paired or registered.
 
-   *  Names and labels sent without protection do not contain personal
-      information, unless the user accepts that anyone nearby can read
-      them.
+   *  Names and labels do not contain personal information, unless the
+      user accepts that anyone nearby can read them.
 
-17.  Regulatory and Coexistence Considerations
+16.  Regulatory and Coexistence Considerations
 
    ta-link transmits in unlicensed bands shared with Wi-Fi and other
    users.  Implementations MUST follow local regulations (permitted
@@ -2222,25 +1650,15 @@ Internet-Draft                   ta-link                   December 2026
    load: immediate mode with many senders and high rates can collapse
    under its own retransmissions.
 
-18.  IANA Considerations
+17.  IANA Considerations
 
    This document has no IANA actions.  The Organization Identifier is a
    locally administered IEEE value (Section 4.4) and is not managed by
-   IANA.
+   IANA.  Protocol Numbers are assigned by the holder of the OI.
 
-19.  References
+18.  References
 
-19.1.  Normative References
-
-
-
-
-
-
-Kodama                    Expires 27 June 2027                 [Page 40]
-
-Internet-Draft                   ta-link                   December 2026
-
+18.1.  Normative References
 
    [IEEE802.11]
               IEEE, "IEEE Standard for Information Technology--
@@ -2255,6 +1673,15 @@ Internet-Draft                   ta-link                   December 2026
               Medium Access Control (MAC) Address Usage", IEEE Std 802c-
               2017, 2017.
 
+
+
+
+
+Kodama                    Expires 30 June 2027                 [Page 30]
+
+Internet-Draft                   ta-link                   December 2026
+
+
    [RFC2119]  Bradner, S., "Key words for use in RFCs to Indicate
               Requirement Levels", BCP 14, RFC 2119,
               DOI 10.17487/RFC2119, March 1997,
@@ -2264,13 +1691,7 @@ Internet-Draft                   ta-link                   December 2026
               2119 Key Words", BCP 14, RFC 8174, DOI 10.17487/RFC8174,
               May 2017, <https://www.rfc-editor.org/rfc/rfc8174>.
 
-   [SP800-232]
-              National Institute of Standards and Technology, "Ascon-
-              Based Lightweight Cryptography Standards for Constrained
-              Devices", NIST Special Publication 800-232, August 2025,
-              <https://doi.org/10.6028/NIST.SP.800-232>.
-
-19.2.  Informative References
+18.2.  Informative References
 
    [BLE-MIDI] MIDI Manufacturers Association, "Specification for MIDI
               over Bluetooth Low Energy (BLE-MIDI), Version 1.0", 2015.
@@ -2291,13 +1712,6 @@ Internet-Draft                   ta-link                   December 2026
               IEEE, "IEEE Standard for Low-Rate Wireless Networks", IEEE
               Std 802.15.4-2020, 2020.
 
-
-
-Kodama                    Expires 27 June 2027                 [Page 41]
-
-Internet-Draft                   ta-link                   December 2026
-
-
    [KARN]     Karn, P. and C. Partridge, "Improving Round-Trip Time
               Estimates in Reliable Transport Protocols", ACM
               SIGCOMM Computer Communication Review, vol. 17, no. 5,
@@ -2314,16 +1728,21 @@ Internet-Draft                   ta-link                   December 2026
               DOI 10.17487/RFC1982, August 1996,
               <https://www.rfc-editor.org/rfc/rfc1982>.
 
+
+
+
+
+
+Kodama                    Expires 30 June 2027                 [Page 31]
+
+Internet-Draft                   ta-link                   December 2026
+
+
    [RFC3758]  Stewart, R., Ramalho, M., Xie, Q., Tuexen, M., and P.
               Conrad, "Stream Control Transmission Protocol (SCTP)
               Partial Reliability Extension", RFC 3758,
               DOI 10.17487/RFC3758, May 2004,
               <https://www.rfc-editor.org/rfc/rfc3758>.
-
-   [RFC4086]  Eastlake 3rd, D., Schiller, J., and S. Crocker,
-              "Randomness Requirements for Security", BCP 106, RFC 4086,
-              DOI 10.17487/RFC4086, June 2005,
-              <https://www.rfc-editor.org/rfc/rfc4086>.
 
    [RFC6295]  Lazzaro, J. and J. Wawrzynek, "RTP Payload Format for
               MIDI", RFC 6295, DOI 10.17487/RFC6295, June 2011,
@@ -2343,16 +1762,6 @@ Internet-Draft                   ta-link                   December 2026
    [RFC768]   Postel, J., "User Datagram Protocol", STD 6, RFC 768,
               DOI 10.17487/RFC768, August 1980,
               <https://www.rfc-editor.org/rfc/rfc768>.
-
-
-
-
-
-
-Kodama                    Expires 27 June 2027                 [Page 42]
-
-Internet-Draft                   ta-link                   December 2026
-
 
    [RFC791]   Postel, J., "Internet Protocol", STD 5, RFC 791,
               DOI 10.17487/RFC791, September 1981,
@@ -2377,6 +1786,14 @@ Internet-Draft                   ta-link                   December 2026
               STD 7, RFC 9293, DOI 10.17487/RFC9293, August 2022,
               <https://www.rfc-editor.org/rfc/rfc9293>.
 
+
+
+
+Kodama                    Expires 30 June 2027                 [Page 32]
+
+Internet-Draft                   ta-link                   December 2026
+
+
    [WFB-NG]   "wfb-ng Data Transport Standard (Draft)", 2026,
               <https://github.com/svpcom/wfb-ng/blob/master/doc/wfb-ng-
               std-draft.md>.
@@ -2392,7 +1809,7 @@ Appendix A.  Example Frames
    02 00 00 00 00 01        Address 2 = sender
    02 00 00 00 00 01        Address 3 = sender
    xx xx                    Sequence Control
-   7F 32 22 E5              Category 127, OI
+   7F 32 22 E5 01           Category 127, OI, Protocol Number
    01 01 41 4C 4D 34 12     Version, DATA, AR|HA, Net, Seq
    5A                       Epoch
    90 3C 64                 Data
@@ -2400,220 +1817,152 @@ Appendix A.  Example Frames
    Deferred ACK for two DATA frames (Address 1 = 02:00:00:00:00:01,
    Address 2 = Address 3 = 02:00:00:00:00:02):
 
-
-
-
-
-
-Kodama                    Expires 27 June 2027                 [Page 43]
-
-Internet-Draft                   ta-link                   December 2026
-
-
-   7F 32 22 E5
+   7F 32 22 E5 01
    01 02 00 4C 4D 34 12     Version, ACK, no flags, Net, 0x1234
    35 12                    0x1235
 
    Group addressed Busy of 14 ms (Address 1 = Address 3 = broadcast):
 
-   7F 32 22 E5
+   7F 32 22 E5 01
    01 03 00 4C 4D 36 12     Version, CTRL, no flags, Net, Seq 0x1236
    5A 02 0E 00              Epoch, Busy, 14 ms
 
-   Protected DATA frame, the same as the first example but with SEC:
-   suite 0x01, Session ID 0x01, Counter High 0x0001 (counter
-   0x00011234), and the key of the sending direction 00 01 02 ... 0F.
-   The nonce is 01 01 51 4C 4D 34 12 01 01 00 00 00 00 00 00 00, and the
-   plaintext is the Epoch and the data (5A 90 3C 64):
-
-   7F 32 22 E5
-   01 01 51 4C 4D 34 12     Version, DATA, AR|SEC|HA, Net, Seq
-   01 01 00                 Session ID, Counter High
-   5D CB D1 FB              Epoch and data, encrypted
-   D5 CA D6 3B D0 9D 54 C3  Tag (leftmost 8 octets)
-
-   Protected immediate ACK of that frame in the other direction, with
-   the key 10 11 12 ... 1F, ACK counter 0 (nonce 01 02 10 4C 4D 00 00 01
-   00 00 00 00 00 00 00 00):
-
-   7F 32 22 E5
-   01 02 10 4C 4D 00 00     Version, ACK, SEC, Net, ACK counter
-   01 00 00                 Session ID, Counter High
-   06 FD                    0x1234, encrypted
-   5F 1C 97 06 F6 90 52 57  Tag
-
-   These values were computed with an implementation of Ascon-AEAD128
-   that matches the known-answer tests of [SP800-232].
-
 Appendix B.  Design Rationale and Impact on the Upper Layer
 
-   +===============+=============================+====================+
-   | Decision      | Benefit to the upper layer  | Cost or caution    |
-   +===============+=============================+====================+
-   | Destination   | 6 octets (8 microseconds at | Not interoperable  |
-   | only in       | 6 Mbit/s) shorter; round-   | with 0.1.3; all    |
-   | Address 1     | trip median about 15 to 20  | devices must be    |
-   | (new in       | microseconds lower          | updated together   |
-   | 0.1.4)        |                             |                    |
-   +---------------+-----------------------------+--------------------+
-   | All           | The link layer recovers     | Link-layer retries |
-   | individually  | lost frames within          | use airtime that   |
+   +================+=============================+====================+
+   | Decision       | Benefit to the upper        | Cost or caution    |
+   |                | layer                       |                    |
+   +================+=============================+====================+
+   | Destination    | 6 octets (8                 | Not interoperable  |
+   | only in        | microseconds at 6 Mbit/     | with 0.1.3; all    |
+   | Address 1 (new | s) shorter; round-trip      | devices must be    |
+   | in 0.1.4)      | median about 15 to 20       | updated together   |
+   |                | microseconds lower          |                    |
+   +----------------+-----------------------------+--------------------+
+   | All            | The link layer recovers     | Link-layer retries |
+   | individually   | lost frames within          | use airtime that   |
+   | addressed      | microseconds                | the transport does |
 
 
 
-Kodama                    Expires 27 June 2027                 [Page 44]
+Kodama                    Expires 30 June 2027                 [Page 33]
 
 Internet-Draft                   ta-link                   December 2026
 
 
-   | addressed     | microseconds                | the transport does |
-   | frames use    |                             | not count          |
-   | Address 1 =   |                             |                    |
-   | destination   |                             |                    |
-   | (new in       |                             |                    |
-   | 0.1.4)        |                             |                    |
-   +---------------+-----------------------------+--------------------+
-   | Address 3 =   | Matches what common 802.11  | Receivers must not |
-   | sender        | implementations expect:     | use Address 3      |
-   | (individual), | some drop group addressed   |                    |
-   | broadcast     | Action frames whose Address |                    |
-   | (group)       | 3 is not the wildcard, some |                    |
-   |               | handle individual frames    |                    |
-   |               | faster when Address 3 is    |                    |
-   |               | the sender                  |                    |
-   +---------------+-----------------------------+--------------------+
-   | Link-assisted | Same timing as link-layer-  | One extra ACK      |
-   | mode with     | only transports; does not   | frame about 2 ms   |
-   | deferred      | collapse under load; in a   | later; false link  |
-   | T-ACK (new in | stress test (two senders,   | successes cause    |
-   | 0.1.4)        | about 4,000 frames per      | retransmissions (2 |
-   |               | second), the delivered      | to 3% of sends at  |
-   |               | count matched the received  | about 1,000 frames |
-   |               | count                       | per second, about  |
-   |               |                             | 7% at about 4,000) |
-   +---------------+-----------------------------+--------------------+
-   | T-ACK         | Losses after the link layer | With early result, |
-   | required      | are recovered               | recovery is        |
-   | after L-ACK   |                             | internal;          |
-   | success       |                             | unrecovered cases  |
-   |               |                             | are only counted   |
-   +---------------+-----------------------------+--------------------+
-   | Immediate     | Works without transmit      | Can collapse under |
-   | mode kept     | status                      | heavy load         |
-   +---------------+-----------------------------+--------------------+
-   | T_ack 800     | Fast recovery (about 0.8 ms | The upper layer    |
-   | microseconds, | per retry)                  | limits load        |
-   | interval not  |                             |                    |
-   | increased     |                             |                    |
-   +---------------+-----------------------------+--------------------+
-   | Jitter        | Senders that failed         | +0.1 ms average on |
-   |               | together do not collide     | retries            |
-   |               | again                       |                    |
-   +---------------+-----------------------------+--------------------+
-   | NO_ACK means  | -                           | Resending after    |
-   | unknown       |                             | NO_ACK may create  |
-   |               |                             | a duplicate        |
-   |               |                             | (discarded)        |
+   | frames use     |                             | not count          |
+   | Address 1 =    |                             |                    |
+   | destination    |                             |                    |
+   | (new in 0.1.4) |                             |                    |
+   +----------------+-----------------------------+--------------------+
+   | Address 3 =    | Matches what common         | Receivers must not |
+   | sender         | 802.11 implementations      | use Address 3      |
+   | (individual),  | expect: some drop group     |                    |
+   | broadcast      | addressed Action frames     |                    |
+   | (group)        | whose Address 3 is not      |                    |
+   |                | the wildcard, some          |                    |
+   |                | handle individual           |                    |
+   |                | frames faster when          |                    |
+   |                | Address 3 is the sender     |                    |
+   +----------------+-----------------------------+--------------------+
+   | Link-assisted  | Same timing as link-        | One extra ACK      |
+   | mode with      | layer-only transports;      | frame about 2 ms   |
+   | deferred T-ACK | does not collapse under     | later; false link  |
+   | (new in 0.1.4) | load; in a stress test      | successes cause    |
+   |                | (two senders, about         | retransmissions (2 |
+   |                | 4,000 frames per            | to 3% of sends at  |
+   |                | second), the delivered      | about 1,000 frames |
+   |                | count matched the           | per second, about  |
+   |                | received count              | 7% at about 4,000) |
+   +----------------+-----------------------------+--------------------+
+   | T-ACK required | Losses after the link       | With early result, |
+   | after L-ACK    | layer are recovered         | recovery is        |
+   | success        |                             | internal;          |
+   |                |                             | unrecovered cases  |
+   |                |                             | are only counted   |
+   +----------------+-----------------------------+--------------------+
+   | Immediate mode | Works without transmit      | Can collapse under |
+   | kept           | status                      | heavy load         |
+   +----------------+-----------------------------+--------------------+
+   | T_ack 800      | Fast recovery (about        | The upper layer    |
+   | microseconds,  | 0.8 ms per retry)           | limits load        |
+   | interval not   |                             |                    |
+   | increased      |                             |                    |
+   +----------------+-----------------------------+--------------------+
+   | Jitter         | Senders that failed         | +0.1 ms average on |
+   |                | together do not collide     | retries            |
+   |                | again                       |                    |
+   +----------------+-----------------------------+--------------------+
+   | NO_ACK means   | -                           | Resending after    |
+   | unknown        |                             | NO_ACK may create  |
+   |                |                             | a duplicate        |
+   |                |                             | (discarded)        |
+   +----------------+-----------------------------+--------------------+
 
 
 
-Kodama                    Expires 27 June 2027                 [Page 45]
+Kodama                    Expires 30 June 2027                 [Page 34]
 
 Internet-Draft                   ta-link                   December 2026
 
 
-   +---------------+-----------------------------+--------------------+
-   | SEC optional, | Shortest frames and lowest  | With SEC, about    |
-   | off by        | latency when not needed;    | +160 microseconds  |
-   | default,      | protection where needed     | per radio round    |
-   | chosen per    | without changing the upper  | trip measured on   |
-   | peer (new in  | layer's data                | ESP32 (two         |
-   | 0.1.5)        |                             | protections and    |
-   |               |                             | two                |
-   |               |                             | verifications); 11 |
-   |               |                             | octets per frame   |
-   +---------------+-----------------------------+--------------------+
-   | Ascon-AEAD128 | Works on any processor;     | Slower than        |
-   | in software   | designed for constrained    | hardware CCMP      |
-   | (new in       | devices; standardized in    | where a chip has   |
-   | 0.1.5)        | [SP800-232]                 | it (+20            |
-   |               |                             | microseconds for   |
-   |               |                             | ESP-NOW with CCMP) |
-   +---------------+-----------------------------+--------------------+
-   | 64-bit tag    | 8 octets shorter than a     | Forgery            |
-   | (new in       | full tag                    | probability 2^-64  |
-   | 0.1.5)        |                             | per attempt; key   |
-   |               |                             | retired after 2^32 |
-   |               |                             | failures           |
-   +---------------+-----------------------------+--------------------+
-   | Header bound  | One permutation call less   | Retransmissions    |
-   | through the   | per frame; initialization   | must be identical  |
-   | nonce, no     | can be computed in advance  | except RT          |
-   | associated    |                             |                    |
-   | data (new in  |                             |                    |
-   | 0.1.5)        |                             |                    |
-   +---------------+-----------------------------+--------------------+
-   | Session keys  | No non-volatile state; no   | One handshake      |
-   | from a        | nonce reuse after restarts; | (about 1 round     |
-   | handshake     | no replay across sessions;  | trip) after each   |
-   | (new in       | no public-key operations    | start before       |
-   | 0.1.5)        |                             | protected data can |
-   |               |                             | be sent            |
-   +---------------+-----------------------------+--------------------+
-   | T-ACKs        | Loss cannot be hidden by    | In immediate mode  |
-   | protected     | forged T-ACKs               | the sender learns  |
-   | under SEC     |                             | the result about   |
-   | (new in       |                             | 50 microseconds    |
-   | 0.1.5)        |                             | later (measured);  |
-   |               |                             | in link-assisted   |
-   |               |                             | mode with early    |
-   |               |                             | result no change   |
-   +---------------+-----------------------------+--------------------+
-   | Group         | No group keys to manage     | Busy and Channel   |
+   | No encryption  | Shortest frames, lowest     | Anyone in range    |
+   | or             | latency, and a small        | can read and forge |
+   | authentication | implementation; the         | frames             |
+   | (0.1.10)       | upper layer can protect     | (Section 14)       |
+   |                | its data end to end         |                    |
+   +----------------+-----------------------------+--------------------+
+   | No ordering    | A retry does not delay      | The upper layer    |
+   |                | later data                  | reorders if needed |
+   +----------------+-----------------------------+--------------------+
+   | W per peer, R  | Fixed memory;               | "Full" refusals    |
+   | reserved slots | unresponsive peers do       | when many peers    |
+   |                | not block others            | are slow           |
+   +----------------+-----------------------------+--------------------+
+   | 7-octet        | T-ACK for one DATA 4        | The lower layer    |
+   | header, no     | octets shorter (84 to       | has to identify    |
+   | Magic field    | 76 microseconds at 6        | ta-link frames and |
+   | (new in 0.1.8) | Mbit/s); DATA 1 octet       | report exact       |
+   |                | shorter                     | lengths.  Not      |
+   |                |                             | interoperable with |
+   |                |                             | 0.1.7 and earlier  |
+   +----------------+-----------------------------+--------------------+
+   | Protocol       | None directly; another      | 1 octet per frame: |
+   | Number         | protocol can use the        | 0 or 4             |
+   | separate from  | same OI, and each           | microseconds at 6  |
+   | the Version    | protocol numbers its        | Mbit/s (T-ACK for  |
+   | field (new in  | versions without            | one DATA: 76 to    |
+   | 0.1.9)         | consulting the others       | 80).  Not          |
+   |                |                             | interoperable with |
+   |                |                             | 0.1.8              |
+   +----------------+-----------------------------+--------------------+
+   | Sender epoch   | No loss after a peer        | 1 octet per DATA   |
+   |                | restart; restarts are       | and CTRL           |
+   |                | signalled                   |                    |
+   +----------------+-----------------------------+--------------------+
+   | Busy           | Sends during a              | Only peers that    |
+   | announcement   | suspension are              | hear it benefit    |
+   |                | deferred, not wasted        |                    |
+   +----------------+-----------------------------+--------------------+
+   | Clock treated  | Operation continues         | Internal time      |
+   | as stopped     | after a time-source         | differs from the   |
+   | when it goes   | fault                       | source             |
+   | back           |                             |                    |
+   +----------------+-----------------------------+--------------------+
+   | Statistics and | Hidden degradation and      | About 3 KB for 16  |
+   | event log      | remote state become         | peers              |
+   |                | visible                     |                    |
+   +----------------+-----------------------------+--------------------+
 
 
 
-Kodama                    Expires 27 June 2027                 [Page 46]
+
+Kodama                    Expires 30 June 2027                 [Page 35]
 
 Internet-Draft                   ta-link                   December 2026
 
 
-   | addressed     |                             | move are sent per  |
-   | frames not    |                             | peer to peers      |
-   | protected     |                             | using SEC          |
-   +---------------+-----------------------------+--------------------+
-   | No ordering   | A retry does not delay      | The upper layer    |
-   |               | later data                  | reorders if needed |
-   +---------------+-----------------------------+--------------------+
-   | W per peer, R | Fixed memory; unresponsive  | "Full" refusals    |
-   | reserved      | peers do not block others   | when many peers    |
-   | slots         |                             | are slow           |
-   +---------------+-----------------------------+--------------------+
-   | 7-octet       | T-ACK for one DATA 4 octets | The lower layer    |
-   | header, no    | shorter without SEC (84 to  | has to identify    |
-   | Magic field   | 76 microseconds at 6 Mbit/  | ta-link frames and |
-   | (new in       | s); DATA 1 octet shorter    | report exact       |
-   | 0.1.8)        |                             | lengths.  Not      |
-   |               |                             | interoperable with |
-   |               |                             | 0.1.7 and earlier  |
-   +---------------+-----------------------------+--------------------+
-   | Sender epoch  | No loss after a peer        | 1 octet per DATA   |
-   |               | restart; restarts are       | and CTRL           |
-   |               | signalled                   |                    |
-   +---------------+-----------------------------+--------------------+
-   | Busy          | Sends during a suspension   | Only peers that    |
-   | announcement  | are deferred, not wasted    | hear it benefit    |
-   +---------------+-----------------------------+--------------------+
-   | Clock treated | Operation continues after a | Internal time      |
-   | as stopped    | time-source fault           | differs from the   |
-   | when it goes  |                             | source             |
-   | back          |                             |                    |
-   +---------------+-----------------------------+--------------------+
-   | Statistics    | Hidden degradation and      | About 3 KB for 16  |
-   | and event log | remote state become visible | peers              |
-   +---------------+-----------------------------+--------------------+
-
-                        Table 8: Design Decisions
+                         Table 7: Design Decisions
 
 Appendix C.  Alternatives Not Adopted
 
@@ -2622,17 +1971,6 @@ Appendix C.  Alternatives Not Adopted
    *  Group addressing for all frames with transport ACKs only (0.1.1 to
       0.1.3): spurious retransmissions accumulated under congestion and
       throughput collapsed.
-
-
-
-
-
-
-
-Kodama                    Expires 27 June 2027                 [Page 47]
-
-Internet-Draft                   ta-link                   December 2026
-
 
    *  Trusting L-ACK success alone: undetected losses were measured (0.2
       to 0.4% on a MIDI link at about 200 frames per second; about 11%
@@ -2654,25 +1992,17 @@ Internet-Draft                   ta-link                   December 2026
 
    *  ACK_DELAY near 0: more ACK frames, collapse under load.
 
-   *  AES-CCM (as in 802.11 CCMP) as the mandatory suite: fast only
-      where the chip provides AES hardware that the transport can use
-      per frame; in software on small processors, Ascon-AEAD128 needs
-      fewer operations.  It can be added as another suite (Open Issues).
+   *  Authenticated encryption in the transport (0.1.5 to 0.1.9): it
+      added a handshake, key handling, and about 160 microseconds per
+      radio round trip on an ESP32.  It was removed to keep the protocol
+      small; an extension can be defined separately (Section 4.6).
 
-   *  Using the long-term key directly with a counter stored in non-
-      volatile memory: wears the memory, and a lost update reuses
-      nonces.
+   *  Assigning values of the Version field to other protocols that use
+      the same OI: one octet shorter, but every new version of each
+      protocol would have to be coordinated with all the others, and a
+      missed check would give two formats the same value.
 
-   *  A random value per start in every frame instead of a handshake:
-      more octets per frame, and frames from an earlier session can be
-      replayed.
-
-   *  32-bit tags: [SP800-232] then allows a single verification failure
-      per key, so one forged frame would end a session.
-
-   *  Protecting group addressed frames with a group key: key
-      distribution for groups is policy, and most traffic in the target
-      use is individually addressed.
+   *  A separate OI for each protocol: an OI identifies an organization.
 
 Appendix D.  Open Issues
 
@@ -2681,14 +2011,14 @@ Appendix D.  Open Issues
         Company ID from the IEEE Registration Authority.  Until then the
         value is for experiments only.
 
-   2.   Power saving (wake windows) and retries to sleeping peers.
 
 
-
-Kodama                    Expires 27 June 2027                 [Page 48]
+Kodama                    Expires 30 June 2027                 [Page 36]
 
 Internet-Draft                   ta-link                   December 2026
 
+
+   2.   Power saving (wake windows) and retries to sleeping peers.
 
    3.   Per-peer PHY rate.
 
@@ -2718,33 +2048,15 @@ Internet-Draft                   ta-link                   December 2026
 
    11.  Retransmission budget and back-off under congestion ([RFC8085]).
 
-   12.  SEC: the keyed use of Ascon-CXOF128 for key derivation is not
-        itself specified by [SP800-232] and needs review.  Test vectors
-        for the handshake.  An AES-CCM suite for chips with AES
-        hardware.  Protection of group addressed frames.  Interaction
-        with link-layer retransmissions and the precomputation of nonces
-        when flags vary.
-
-   13.  Other lower layers: only 802.11 is defined.  Link addresses are
+   12.  Other lower layers: only 802.11 is defined.  Link addresses are
         kept at 48 bits so that a device attached to two lower layers
         could relay frames between them; a lower layer whose stations
         have only 64-bit addresses needs a mapping.  Whether such
-        relaying belongs in ta-link or in the upper layer is open.  A
-        SEC Resp is 44 octets from the ta-link header on, so a lower
-        layer with shorter frames would need fragmentation for the
-        handshake, or could not use SEC.
+        relaying belongs in ta-link or in the upper layer is open.
 
 Appendix E.  Change Log
 
    This section is to be removed before publishing as an RFC.
-
-
-
-
-Kodama                    Expires 27 June 2027                 [Page 49]
-
-Internet-Draft                   ta-link                   December 2026
-
 
    0.1.1 (2026-12-20):  First private draft.
 
@@ -2753,6 +2065,14 @@ Internet-Draft                   ta-link                   December 2026
 
    0.1.3 (2026-12-20):  Destination moved from Address 3 to a field
       after the OI.
+
+
+
+
+Kodama                    Expires 30 June 2027                 [Page 37]
+
+Internet-Draft                   ta-link                   December 2026
+
 
    0.1.4 (2026-12-21, draft-00):  Destination field removed; destination
       is Address 1.  All individually addressed frames use Address 1 =
@@ -2790,18 +2110,10 @@ Internet-Draft                   ta-link                   December 2026
       procedures are unchanged; the wire version is unchanged.
 
    0.1.7 (2026-12-24):  Editorial: the location, release, and license of
-      the reference implementation added to Section 14.  Frames and
+      the reference implementation added to Section 13.  Frames and
       procedures are unchanged; the wire version is unchanged.
 
    0.1.8 (2026-12-24):  New frame format, not interoperable with 0.1.7
-
-
-
-Kodama                    Expires 27 June 2027                 [Page 50]
-
-Internet-Draft                   ta-link                   December 2026
-
-
       and earlier.  The ta-link header is 7 octets instead of 8: the
       Magic field (0x7A) is removed, because the lower layer identifies
       ta-link frames.  The EP flag (0x20) is removed and reserved; the
@@ -2810,12 +2122,36 @@ Internet-Draft                   ta-link                   December 2026
       SEC carries the first acknowledged sequence number in the Sequence
       field, which was 0.  The SEC nonce changes with the header (10
       octets and 6 zero octets).  The wire version is numbered again
+
+
+
+Kodama                    Expires 30 June 2027                 [Page 38]
+
+Internet-Draft                   ta-link                   December 2026
+
+
       from 1 (0x01); earlier versions of this document used the values
       0x01 to 0x04 with the previous formats and reserved some values,
       and those reservations are removed.  The lower layer is required
       to report the exact frame length.  A session is replaced before
       its counter has advanced by 2^31 instead of 2^32, because counters
       are compared as signed values.  The example frames are updated.
+
+   0.1.9 (2026-12-25):  New frame format, not interoperable with 0.1.8
+      and earlier.  A Protocol Number (1 octet, 0x01 for ta-link) is
+      added between the OI and the ta-link header, so that other
+      protocols can use the same OI and each protocol numbers its
+      versions independently.  The ta-link header, the procedures, and
+      the SEC computation (nonce and tag) are unchanged, and the wire
+      version remains 1.  The example frames are updated.
+
+   0.1.10 (2026-12-27):  The optional authenticated encryption (SEC)
+      added in 0.1.5 is removed, with its section, CTRL subtypes,
+      events, constants, and example frames.  Busy and Channel move are
+      always group addressed.  The SEC flag (0x10) is reserved, and
+      frames in which it is set are discarded.  Security and Privacy
+      Considerations are rewritten.  Frames and procedures without SEC
+      are unchanged; the wire version is unchanged.
 
 Acknowledgments
 
@@ -2845,12 +2181,4 @@ Author's Address
 
 
 
-
-
-
-
-
-
-
-
-Kodama                    Expires 27 June 2027                 [Page 51]
+Kodama                    Expires 30 June 2027                 [Page 39]
