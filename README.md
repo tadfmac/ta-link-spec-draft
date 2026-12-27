@@ -32,13 +32,14 @@ Each specification version is tagged in this repository (for example `v0.1.5`). 
 | [`out/draft-kodama-talink-00.txt`](out/draft-kodama-talink-00.txt), [`.html`](out/draft-kodama-talink-00.html), [`.xml`](out/draft-kodama-talink-00.xml) | Rendered draft |
 | [`draft-kodama-talink-00.ja.md`](draft-kodama-talink-00.ja.md), [`out/draft-kodama-talink-00.ja.html`](out/draft-kodama-talink-00.ja.html) | Unofficial Japanese translation |
 | [`tools/render_ja.py`](tools/render_ja.py) | Renders the Japanese translation to HTML with the same style |
+| [`CONTRIBUTING.md`](CONTRIBUTING.md), [`CONTRIBUTING.ja.md`](CONTRIBUTING.ja.md) | How to contribute, and the terms (English is authoritative) |
 | [`index.html`](index.html) | Top page of the GitHub Pages site |
 
 ## License and patents
 
 - The text of this specification (the drafts, the translation, and the rendered files in `out/`) is licensed under the [Creative Commons Attribution 4.0 International License (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/). See [LICENSE](LICENSE). Copyright (c) 2026 Hideyuki Kodama (TripArts Music).
 - `tools/render_ja.py` is licensed under the MIT License. See [tools/LICENSE](tools/LICENSE).
-- **The author does not assert any patent rights against implementations of this specification.** Anyone may implement it without fee or membership. (CC BY 4.0 itself does not cover patents, so this is stated separately.)
+- **The author does not assert any patent rights against implementations of this specification.** Anyone may implement it without fee or membership. (CC BY 4.0 itself does not cover patents, so this is stated separately.) The full promise, and the one asked of contributors, is in [CONTRIBUTING.md](CONTRIBUTING.md).
 - When the document is submitted as an Internet-Draft, the IETF Trust provisions (BCP 78, BCP 79) also apply to that submission. The author keeps the copyright, so the CC BY 4.0 license of this copy is not affected.
 
 ## Rendering
@@ -92,12 +93,13 @@ ta-link はフレームの暗号化も認証もしません。守りが要る上
 - `out/`：清書（テキスト、HTML、XML）と、日本語訳の HTML
 - `draft-kodama-talink-00.ja.md`：日本語訳（非公式）
 - `tools/render_ja.py`：日本語訳を、英語版と同じ見た目の HTML にする
+- [`CONTRIBUTING.ja.md`](CONTRIBUTING.ja.md)：貢献のしかたと条件（[英語版](CONTRIBUTING.md)が正）
 
 ### 許諾と特許
 
 - この仕様の文書（原稿、日本語訳、`out/` の清書）は、[クリエイティブ・コモンズ 表示 4.0 国際（CC BY 4.0）](https://creativecommons.org/licenses/by/4.0/deed.ja)で提供します。[LICENSE](LICENSE) を見てください。Copyright (c) 2026 Hideyuki Kodama (TripArts Music)。
 - `tools/render_ja.py` は MIT ライセンスです。[tools/LICENSE](tools/LICENSE) を見てください。
-- **著者は、この仕様の実装に対して特許の権利を主張しません。** 誰でも、費用も会員の資格もなしに実装できます（CC BY 4.0 は特許を扱わないので、別に書いています）。
+- **著者は、この仕様の実装に対して特許の権利を主張しません。** 誰でも、費用も会員の資格もなしに実装できます（CC BY 4.0 は特許を扱わないので、別に書いています）。約束の全文と、貢献者にお願いする約束は [CONTRIBUTING.ja.md](CONTRIBUTING.ja.md) にあります。
 - Internet-Draft として提出するときは、その提出に IETF Trust の条件（BCP 78、BCP 79）も付きます。著作権は著者に残るので、この版の CC BY 4.0 には影響しません。
 
 ### 意見
