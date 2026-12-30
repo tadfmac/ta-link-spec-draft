@@ -10,9 +10,10 @@
        This document specifies ta-link, a thin connectionless transport that
 carries small datagrams between nearby devices over a short-range
 radio link with low latency.  This document defines its operation
-over IEEE 802.11, using Action frames of the Vendor Specific category
-without association to an access point; other lower layers may be
-defined later.  It defines the frame format,
+over two lower layers: IEEE 802.11, using Action frames of the Vendor
+Specific category without association to an access point, and IEEE
+802.15.4 at 2.4 GHz, using Data frames without a coordinator.  Other
+lower layers may be defined later.  It defines the frame format,
 addressing, transport-level acknowledgement and retransmission with a
 per-send retry limit and lifetime, duplicate detection across sender
 restarts, channel move and receiver busy announcements, and an
@@ -22,6 +23,7 @@ lower layer is stated as a set of requirements.
     " name="description">
 <meta content="xml2rfc 3.31.0" name="generator">
 <meta content="802.11" name="keyword">
+<meta content="802.15.4" name="keyword">
 <meta content="action frame" name="keyword">
 <meta content="low latency" name="keyword">
 <meta content="MIDI" name="keyword">
@@ -1234,7 +1236,7 @@ li > p:last-of-type:only-child {
 </tr></thead>
 <tfoot><tr>
 <td class="left">Kodama</td>
-<td class="center">Expires 30 June 2027</td>
+<td class="center">Expires 3 July 2027</td>
 <td class="right">[Page]</td>
 </tr></tfoot>
 </table>
@@ -1247,12 +1249,12 @@ li > p:last-of-type:only-child {
 <dd class="internet-draft">draft-kodama-talink-00</dd>
 <dt class="label-published">Published:</dt>
 <dd class="published">
-<time datetime="2026-12-27" class="published">27 December 2026</time>
+<time datetime="2026-12-30" class="published">30 December 2026</time>
     </dd>
 <dt class="label-intended-status">Intended Status:</dt>
 <dd class="intended-status">Experimental</dd>
 <dt class="label-expires">Expires:</dt>
-<dd class="expires"><time datetime="2027-06-30">30 June 2027</time></dd>
+<dd class="expires"><time datetime="2027-07-03">3 July 2027</time></dd>
 <dt class="label-authors">Author:</dt>
 <dd class="authors">
 <div class="author">
@@ -1268,9 +1270,10 @@ li > p:last-of-type:only-child {
 <p id="section-abstract-1">This document specifies ta-link, a thin connectionless transport that
 carries small datagrams between nearby devices over a short-range
 radio link with low latency.  This document defines its operation
-over IEEE 802.11, using Action frames of the Vendor Specific category
-without association to an access point; other lower layers may be
-defined later.  It defines the frame format,
+over two lower layers: IEEE 802.11, using Action frames of the Vendor
+Specific category without association to an access point, and IEEE
+802.15.4 at 2.4 GHz, using Data frames without a coordinator.  Other
+lower layers may be defined later.  It defines the frame format,
 addressing, transport-level acknowledgement and retransmission with a
 per-send retry limit and lifetime, duplicate detection across sender
 restarts, channel move and receiver busy announcements, and an
@@ -1308,7 +1311,7 @@ lower layer is stated as a set of requirements.<a href="#section-abstract-1" cla
         time. It is inappropriate to use Internet-Drafts as reference
         material or to cite them other than as "work in progress."<a href="#section-boilerplate.1-3" class="pilcrow">¶</a></p>
 <p id="section-boilerplate.1-4">
-        This Internet-Draft will expire on 30 June 2027.<a href="#section-boilerplate.1-4" class="pilcrow">¶</a></p>
+        This Internet-Draft will expire on 3 July 2027.<a href="#section-boilerplate.1-4" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="copyright">
@@ -1498,51 +1501,77 @@ lower layer is stated as a set of requirements.<a href="#section-abstract-1" cla
             <p id="section-toc.1-1.12.1"><a href="#section-12" class="auto internal xref">12</a>. <a href="#name-protocol-constants" class="internal xref">Protocol Constants</a></p>
 </li>
           <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.13">
-            <p id="section-toc.1-1.13.1"><a href="#section-13" class="auto internal xref">13</a>. <a href="#name-implementation-status" class="internal xref">Implementation Status</a></p>
-</li>
-          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.14">
-            <p id="section-toc.1-1.14.1"><a href="#section-14" class="auto internal xref">14</a>. <a href="#name-security-considerations" class="internal xref">Security Considerations</a></p>
-</li>
-          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.15">
-            <p id="section-toc.1-1.15.1"><a href="#section-15" class="auto internal xref">15</a>. <a href="#name-privacy-considerations" class="internal xref">Privacy Considerations</a></p>
-</li>
-          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.16">
-            <p id="section-toc.1-1.16.1"><a href="#section-16" class="auto internal xref">16</a>. <a href="#name-regulatory-and-coexistence-" class="internal xref">Regulatory and Coexistence Considerations</a></p>
-</li>
-          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.17">
-            <p id="section-toc.1-1.17.1"><a href="#section-17" class="auto internal xref">17</a>. <a href="#name-iana-considerations" class="internal xref">IANA Considerations</a></p>
-</li>
-          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.18">
-            <p id="section-toc.1-1.18.1"><a href="#section-18" class="auto internal xref">18</a>. <a href="#name-references" class="internal xref">References</a></p>
+            <p id="section-toc.1-1.13.1"><a href="#section-13" class="auto internal xref">13</a>. <a href="#name-ta-link-over-ieee-802154" class="internal xref">ta-link over IEEE 802.15.4</a></p>
 <ul class="compact toc ulBare ulEmpty">
-<li class="compact toc ulBare ulEmpty" id="section-toc.1-1.18.2.1">
-                <p id="section-toc.1-1.18.2.1.1"><a href="#section-18.1" class="auto internal xref">18.1</a>.  <a href="#name-normative-references" class="internal xref">Normative References</a></p>
+<li class="compact toc ulBare ulEmpty" id="section-toc.1-1.13.2.1">
+                <p id="section-toc.1-1.13.2.1.1"><a href="#section-13.1" class="auto internal xref">13.1</a>.  <a href="#name-frame" class="internal xref">Frame</a></p>
 </li>
-              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.18.2.2">
-                <p id="section-toc.1-1.18.2.2.1"><a href="#section-18.2" class="auto internal xref">18.2</a>.  <a href="#name-informative-references" class="internal xref">Informative References</a></p>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.13.2.2">
+                <p id="section-toc.1-1.13.2.2.1"><a href="#section-13.2" class="auto internal xref">13.2</a>.  <a href="#name-addresses" class="internal xref">Addresses</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.13.2.3">
+                <p id="section-toc.1-1.13.2.3.1"><a href="#section-13.3" class="auto internal xref">13.3</a>.  <a href="#name-reception-2" class="internal xref">Reception</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.13.2.4">
+                <p id="section-toc.1-1.13.2.4.1"><a href="#section-13.4" class="auto internal xref">13.4</a>.  <a href="#name-length-2" class="internal xref">Length</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.13.2.5">
+                <p id="section-toc.1-1.13.2.5.1"><a href="#section-13.5" class="auto internal xref">13.5</a>.  <a href="#name-channel-access" class="internal xref">Channel Access</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.13.2.6">
+                <p id="section-toc.1-1.13.2.6.1"><a href="#section-13.6" class="auto internal xref">13.6</a>.  <a href="#name-acknowledgement" class="internal xref">Acknowledgement</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.13.2.7">
+                <p id="section-toc.1-1.13.2.7.1"><a href="#section-13.7" class="auto internal xref">13.7</a>.  <a href="#name-values" class="internal xref">Values</a></p>
 </li>
             </ul>
 </li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.14">
+            <p id="section-toc.1-1.14.1"><a href="#section-14" class="auto internal xref">14</a>. <a href="#name-implementation-status" class="internal xref">Implementation Status</a></p>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.15">
+            <p id="section-toc.1-1.15.1"><a href="#section-15" class="auto internal xref">15</a>. <a href="#name-security-considerations" class="internal xref">Security Considerations</a></p>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.16">
+            <p id="section-toc.1-1.16.1"><a href="#section-16" class="auto internal xref">16</a>. <a href="#name-privacy-considerations" class="internal xref">Privacy Considerations</a></p>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.17">
+            <p id="section-toc.1-1.17.1"><a href="#section-17" class="auto internal xref">17</a>. <a href="#name-regulatory-and-coexistence-" class="internal xref">Regulatory and Coexistence Considerations</a></p>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.18">
+            <p id="section-toc.1-1.18.1"><a href="#section-18" class="auto internal xref">18</a>. <a href="#name-iana-considerations" class="internal xref">IANA Considerations</a></p>
+</li>
           <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.19">
-            <p id="section-toc.1-1.19.1"><a href="#appendix-A" class="auto internal xref">Appendix A</a>.  <a href="#name-example-frames" class="internal xref">Example Frames</a></p>
+            <p id="section-toc.1-1.19.1"><a href="#section-19" class="auto internal xref">19</a>. <a href="#name-references" class="internal xref">References</a></p>
+<ul class="compact toc ulBare ulEmpty">
+<li class="compact toc ulBare ulEmpty" id="section-toc.1-1.19.2.1">
+                <p id="section-toc.1-1.19.2.1.1"><a href="#section-19.1" class="auto internal xref">19.1</a>.  <a href="#name-normative-references" class="internal xref">Normative References</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.19.2.2">
+                <p id="section-toc.1-1.19.2.2.1"><a href="#section-19.2" class="auto internal xref">19.2</a>.  <a href="#name-informative-references" class="internal xref">Informative References</a></p>
+</li>
+            </ul>
 </li>
           <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.20">
-            <p id="section-toc.1-1.20.1"><a href="#appendix-B" class="auto internal xref">Appendix B</a>.  <a href="#name-design-rationale-and-impact" class="internal xref">Design Rationale and Impact on the Upper Layer</a></p>
+            <p id="section-toc.1-1.20.1"><a href="#appendix-A" class="auto internal xref">Appendix A</a>.  <a href="#name-example-frames" class="internal xref">Example Frames</a></p>
 </li>
           <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.21">
-            <p id="section-toc.1-1.21.1"><a href="#appendix-C" class="auto internal xref">Appendix C</a>.  <a href="#name-alternatives-not-adopted" class="internal xref">Alternatives Not Adopted</a></p>
+            <p id="section-toc.1-1.21.1"><a href="#appendix-B" class="auto internal xref">Appendix B</a>.  <a href="#name-design-rationale-and-impact" class="internal xref">Design Rationale and Impact on the Upper Layer</a></p>
 </li>
           <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.22">
-            <p id="section-toc.1-1.22.1"><a href="#appendix-D" class="auto internal xref">Appendix D</a>.  <a href="#name-open-issues" class="internal xref">Open Issues</a></p>
+            <p id="section-toc.1-1.22.1"><a href="#appendix-C" class="auto internal xref">Appendix C</a>.  <a href="#name-alternatives-not-adopted" class="internal xref">Alternatives Not Adopted</a></p>
 </li>
           <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.23">
-            <p id="section-toc.1-1.23.1"><a href="#appendix-E" class="auto internal xref">Appendix E</a>.  <a href="#name-change-log" class="internal xref">Change Log</a></p>
+            <p id="section-toc.1-1.23.1"><a href="#appendix-D" class="auto internal xref">Appendix D</a>.  <a href="#name-open-issues" class="internal xref">Open Issues</a></p>
 </li>
           <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.24">
-            <p id="section-toc.1-1.24.1"><a href="#appendix-F" class="auto internal xref"></a><a href="#name-acknowledgments" class="internal xref">Acknowledgments</a></p>
+            <p id="section-toc.1-1.24.1"><a href="#appendix-E" class="auto internal xref">Appendix E</a>.  <a href="#name-change-log" class="internal xref">Change Log</a></p>
 </li>
           <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.25">
-            <p id="section-toc.1-1.25.1"><a href="#appendix-G" class="auto internal xref"></a><a href="#name-authors-address" class="internal xref">Author's Address</a></p>
+            <p id="section-toc.1-1.25.1"><a href="#appendix-F" class="auto internal xref"></a><a href="#name-acknowledgments" class="internal xref">Acknowledgments</a></p>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.26">
+            <p id="section-toc.1-1.26.1"><a href="#appendix-G" class="auto internal xref"></a><a href="#name-authors-address" class="internal xref">Author's Address</a></p>
 </li>
         </ul>
 </nav>
@@ -1557,7 +1586,7 @@ lower layer is stated as a set of requirements.<a href="#section-abstract-1" cla
 transport over 802.11, for example <span>[<a href="#ESPNOW" class="cite xref">ESPNOW</a>]</span>.  Such transports are
 used for wireless musical instruments and controllers; with them, an
 application-level round trip between two devices takes about 1.6 ms
-(<a href="#impl-status" class="auto internal xref">Section 13</a>).  Their frame format and behaviour are defined and
+(<a href="#impl-status" class="auto internal xref">Section 14</a>).  Their frame format and behaviour are defined and
 changed by one vendor, which publishes neither an interoperability
 specification nor terms under which others may implement them.<a href="#section-1-1" class="pilcrow">¶</a></p>
 <p id="section-1-2">ta-link aims to provide the same class of service with an open
@@ -1565,8 +1594,8 @@ specification, so that independent implementations on different chips
 and operating systems can interoperate.  Its first user is a MIDI link
 protocol <span>[<a href="#MIMUZ-LINK" class="cite xref">MIMUZ-LINK</a>]</span>.<a href="#section-1-2" class="pilcrow">¶</a></p>
 <p id="section-1-3">ta-link is meant for short-range radio links in general, not only for
-802.11.  This document defines it over IEEE 802.11, the only lower
-layer defined so far, and identifies the parts that depend on 802.11
+802.11.  This document defines it over IEEE 802.11 and over
+IEEE 802.15.4.  It identifies the parts that depend on the lower layer
 (<a href="#scope" class="auto internal xref">Section 2</a>), so that other lower layers can be defined later without
 changing the rest.<a href="#section-1-3" class="pilcrow">¶</a></p>
 <p id="section-1-4">Anyone may implement this specification without fee or membership.
@@ -1603,7 +1632,7 @@ layer, not a transport: it has no per-message lifetime and no
 duplicate detection across restarts, and it leaves key management
 to upper layers.  The protocols commonly used above it for device
 control, Thread and Zigbee, are licensed to their members.
-ta-link could use it as a lower layer (<a href="#scope" class="auto internal xref">Section 2</a>).<a href="#section-1.1-2.2.1" class="pilcrow">¶</a></p>
+ta-link can use it as a lower layer (<a href="#over-154" class="auto internal xref">Section 13</a>).<a href="#section-1.1-2.2.1" class="pilcrow">¶</a></p>
 </li>
           <li class="normal" id="section-1.1-2.3">
             <p id="section-1.1-2.3.1">Low latency, but closed or restricted: Bluetooth Low Energy (used by
@@ -1664,7 +1693,7 @@ which is small compared with the preamble and channel access.<a href="#section-1
 </li>
         </ol>
 <p id="section-1.1-6">ta-link therefore sits directly on the link layer (in this document,
-the 802.11 MAC) and provides only
+the MAC of 802.11 or 802.15.4) and provides only
 what this use case needs.  Where devices are already on an IP
 network and the latency of that network is acceptable, IP-based
 protocols such as RTP-MIDI or Network MIDI 2.0 remain the better
@@ -1701,14 +1730,14 @@ appear in all capitals, as shown here.<a href="#section-1.2-1" class="pilcrow">�
 <dt id="section-1.3-1.5">Lower layer:</dt>
           <dd style="margin-left: 1.5em" id="section-1.3-1.6">
             <p id="section-1.3-1.6.1">The link layer and physical layer that transmit and receive the
-frames.  In this document, the IEEE 802.11 MAC and PHY
-<span>[<a href="#IEEE802.11" class="cite xref">IEEE802.11</a>]</span>.<a href="#section-1.3-1.6.1" class="pilcrow">¶</a></p>
+frames.  In this document, the MAC and PHY of IEEE 802.11
+<span>[<a href="#IEEE802.11" class="cite xref">IEEE802.11</a>]</span> or of IEEE 802.15.4 <span>[<a href="#IEEE802.15.4" class="cite xref">IEEE802.15.4</a>]</span>.<a href="#section-1.3-1.6.1" class="pilcrow">¶</a></p>
 </dd>
           <dd class="break"></dd>
 <dt id="section-1.3-1.7">Link address:</dt>
           <dd style="margin-left: 1.5em" id="section-1.3-1.8">
             <p id="section-1.3-1.8.1">A 48-bit address that identifies a station on the lower layer.  Over
-802.11, it is the MAC address.<a href="#section-1.3-1.8.1" class="pilcrow">¶</a></p>
+802.11, it is the MAC address; for 802.15.4, see <a href="#addr-154" class="auto internal xref">Section 13.2</a>.<a href="#section-1.3-1.8.1" class="pilcrow">¶</a></p>
 </dd>
           <dd class="break"></dd>
 <dt id="section-1.3-1.9">Peer:</dt>
@@ -1731,7 +1760,8 @@ FF:FF:FF:FF:FF:FF.<a href="#section-1.3-1.14.1" class="pilcrow">¶</a></p>
 <dt id="section-1.3-1.15">Link-layer acknowledgement (L-ACK):</dt>
           <dd style="margin-left: 1.5em" id="section-1.3-1.16">
             <p id="section-1.3-1.16.1">An acknowledgement returned by the receiving station's link layer
-for an individually addressed frame; over 802.11, the Ack frame.<a href="#section-1.3-1.16.1" class="pilcrow">¶</a></p>
+for an individually addressed frame; over 802.11 and 802.15.4, the
+Ack frame.<a href="#section-1.3-1.16.1" class="pilcrow">¶</a></p>
 </dd>
           <dd class="break"></dd>
 <dt id="section-1.3-1.17">Transport acknowledgement (T-ACK):</dt>
@@ -1769,7 +1799,8 @@ same channel.<a href="#section-1.3-1.28.1" class="pilcrow">¶</a></p>
           <dd class="break"></dd>
 <dt id="section-1.3-1.29">Lifetime:</dt>
           <dd style="margin-left: 1.5em" id="section-1.3-1.30">
-            <p id="section-1.3-1.30.1">The time after which an acknowledged send is not attempted again.<a href="#section-1.3-1.30.1" class="pilcrow">¶</a></p>
+            <p id="section-1.3-1.30.1">The time, counted from the request to send, after which an
+acknowledged send is not attempted again.<a href="#section-1.3-1.30.1" class="pilcrow">¶</a></p>
 </dd>
         <dd class="break"></dd>
 </dl>
@@ -1785,7 +1816,7 @@ same channel.<a href="#section-1.3-1.28.1" class="pilcrow">¶</a></p>
           <dt id="section-1.4-2.1">Specification version:</dt>
           <dd style="margin-left: 1.5em" id="section-1.4-2.2">
             <p id="section-1.4-2.2.1">The version of this specification as a document.  This document is
-specification version 0.1.10.  Earlier private drafts called "v0.1"
+specification version 0.1.11.  Earlier private drafts called "v0.1"
 to "v0.3" are 0.1.1 to 0.1.3.<a href="#section-1.4-2.2.1" class="pilcrow">¶</a></p>
 </dd>
           <dd class="break"></dd>
@@ -1840,15 +1871,16 @@ versions may be defined in a later specification.<a href="#section-1.4-5" class=
 | (this document)               |  channel, events
 +-------------------------------+
 | lower layer                   |  requirements in Section 3;
-| (this document: IEEE 802.11)  |  this document defines 802.11
+| (this document: IEEE 802.11   |  802.11 in Sections 3.1 and 4,
+| or IEEE 802.15.4)             |  802.15.4 in Section 13
 +-------------------------------+
 </pre>
 </div>
 <figcaption><a href="#figure-1" class="selfRef">Figure 1</a>:
 <a href="#name-layering" class="selfRef">Layering</a>
         </figcaption></figure>
-<p id="section-2-2">Only the following parts of this document depend on 802.11: the
-requirements of <a href="#lower-80211" class="auto internal xref">Section 3.1</a>; the MAC header (<a href="#machdr" class="auto internal xref">Section 4.3</a>) and the
+<p id="section-2-2">Sections 1 to 12 describe ta-link over 802.11.  In them, only the
+following parts depend on 802.11: the requirements of <a href="#lower-80211" class="auto internal xref">Section 3.1</a>; the MAC header (<a href="#machdr" class="auto internal xref">Section 4.3</a>) and the
 Category, OI, and Protocol Number fields (<a href="#oi" class="auto internal xref">Section 4.4</a>); the form of reception checks 1 and 6
 (<a href="#rx" class="auto internal xref">Section 5</a>); channel numbers; the defaults in <a href="#constants" class="auto internal xref">Section 12</a> that depend
 on the PHY rate (T_ack and the values derived from it) and the
@@ -1856,8 +1888,8 @@ maximum data length; and the example frames (<a href="#examples" class="auto int
 ta-link header and everything that follows it in a frame, and the
 procedures for acknowledgement, retransmission, duplicate detection,
 timing, channel moves, and busy announcements, do not depend on
-802.11.<a href="#section-2-2" class="pilcrow">¶</a></p>
-<p id="section-2-3">A specification of ta-link over another lower layer would state: how
+802.11.  <a href="#over-154" class="auto internal xref">Section 13</a> gives the corresponding parts for 802.15.4.<a href="#section-2-2" class="pilcrow">¶</a></p>
+<p id="section-2-3">A specification of ta-link over a further lower layer would state: how
 ta-link frames are carried and distinguished from other traffic,
 including where the Protocol Number (<a href="#oi" class="auto internal xref">Section 4.4</a>) is placed; how
 the 48-bit link addresses of the sender and the destination are
@@ -1904,7 +1936,7 @@ the lower layer refuses transmission.<a href="#section-2-8" class="pilcrow">¶</
 frame can arrive after a later one.  An upper layer that needs order
 uses the sequence number in the receive indication.<a href="#section-2-9" class="pilcrow">¶</a></p>
 <p id="section-2-10">Out of scope: peer discovery and pairing, channel selection policy,
-and encryption and authentication (<a href="#security" class="auto internal xref">Section 14</a>).<a href="#section-2-10" class="pilcrow">¶</a></p>
+and encryption and authentication (<a href="#security" class="auto internal xref">Section 15</a>).<a href="#section-2-10" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="lower">
@@ -2084,17 +2116,11 @@ decision.<a href="#section-4.3-2" class="pilcrow">¶</a></p>
 <a href="#section-4.4" class="section-number selfRef">4.4. </a><a href="#name-category-organization-ident" class="section-name selfRef">Category, Organization Identifier, and Protocol Number</a>
         </h3>
 <p id="section-4.4-1">Category is 127 (Vendor Specific).  The Organization Identifier (OI)
-is 32:22:E5 (provisional).  It is a value from the Administratively
-Assigned Identifier (AAI) quadrant of the local address space of
-<span>[<a href="#IEEE802c" class="cite xref">IEEE802c</a>]</span> (the low four bits of the first octet are 0x2); the other
-bits were chosen at random.  It is not registered, so uniqueness is
-not guaranteed; frames of another protocol that happens to use the same
-value are discarded only if they fail the checks of <a href="#rx" class="auto internal xref">Section 5</a>.
-If a Company ID is obtained from the IEEE Registration Authority, it
-will replace this value.  Until then, this value is for experiments
-only and <span class="bcp14">MUST NOT</span> be used in products.<a href="#section-4.4-1" class="pilcrow">¶</a></p>
+is EA:2D:31, a Company ID (CID) assigned by the IEEE Registration
+Authority.  Versions of this document before 0.1.11 used the provisional
+value 32:22:E5; frames with it are discarded (<a href="#rx" class="auto internal xref">Section 5</a>).<a href="#section-4.4-1" class="pilcrow">¶</a></p>
 <p id="section-4.4-2">An OI identifies an organization, not a protocol.  The Protocol
-Number, the octet that follows the OI, identifies the protocol among
+Number, an octet placed next to the OI, identifies the protocol among
 those that use the same OI.  For ta-link it is 0x01.<a href="#section-4.4-2" class="pilcrow">¶</a></p>
 <ul class="normal">
 <li class="normal" id="section-4.4-3.1">
@@ -2107,13 +2133,14 @@ version.  Versions are given only by the Version field of the ta-link
 header (<a href="#header" class="auto internal xref">Section 4.5</a>).<a href="#section-4.4-3.2.1" class="pilcrow">¶</a></p>
 </li>
           <li class="normal" id="section-4.4-3.3">
-            <p id="section-4.4-3.3.1">The format of the octets after the Protocol Number, including how
-versions are expressed, is defined by each protocol.<a href="#section-4.4-3.3.1" class="pilcrow">¶</a></p>
+            <p id="section-4.4-3.3.1">The format of the octets after the OI and the Protocol Number,
+including how versions are expressed, is defined by each protocol.<a href="#section-4.4-3.3.1" class="pilcrow">¶</a></p>
 </li>
           <li class="normal" id="section-4.4-3.4">
             <p id="section-4.4-3.4.1">The Protocol Number of ta-link is the same over any lower layer.  The
-specification for a lower layer states where it is placed; over
-802.11, it follows the OI.<a href="#section-4.4-3.4.1" class="pilcrow">¶</a></p>
+specification for a lower layer states where it is placed: over
+802.11, it follows the OI; over 802.15.4, it precedes the OI
+(<a href="#frame-154" class="auto internal xref">Section 13.1</a>).<a href="#section-4.4-3.4.1" class="pilcrow">¶</a></p>
 </li>
         </ul>
 <p id="section-4.4-4">A later wire version may change the Category (for example to the
@@ -2143,8 +2170,8 @@ stations are not reliably delivered (see Open Issues).<a href="#section-4.4-4" c
 <a href="#name-ta-link-header-2" class="selfRef">ta-link Header</a>
           </figcaption></figure>
 <p id="section-4.5-2">The header is 7 octets long.  It has no field that identifies ta-link:
-the lower layer does that (over 802.11, the OI and the Protocol
-Number, <a href="#oi" class="auto internal xref">Section 4.4</a>).<a href="#section-4.5-2" class="pilcrow">¶</a></p>
+the lower layer does that, by the OI and the Protocol Number
+(<a href="#oi" class="auto internal xref">Section 4.4</a>).<a href="#section-4.5-2" class="pilcrow">¶</a></p>
 <span class="break"></span><dl class="dlParallel" id="section-4.5-3">
           <dt id="section-4.5-3.1">Version:</dt>
           <dd style="margin-left: 1.5em" id="section-4.5-3.2">
@@ -2368,10 +2395,13 @@ accept n up to at least 8.<a href="#section-4.8.2-3" class="pilcrow">¶</a></p>
         <h3 id="name-length">
 <a href="#section-4.9" class="section-number selfRef">4.9. </a><a href="#name-length" class="section-name selfRef">Length</a>
         </h3>
-<p id="section-4.9-1">The maximum upper-layer data length is 1400 octets.  An implementation
+<p id="section-4.9-1">The maximum upper-layer data length is 1400 octets over 802.11, and 92
+octets over 802.15.4 (<a href="#const-154" class="auto internal xref">Section 13.7</a>).  An implementation
 <span class="bcp14">MAY</span> support a smaller maximum and <span class="bcp14">MUST</span> report it through the service
 interface.  For compatibility with transports limited to 250 octets,
-upper layers <span class="bcp14">SHOULD</span> keep data at 250 octets or less.<a href="#section-4.9-1" class="pilcrow">¶</a></p>
+upper layers <span class="bcp14">SHOULD</span> keep data at 250 octets or less.  An upper layer
+that is to work over any lower layer takes the maximum from the service
+interface.<a href="#section-4.9-1" class="pilcrow">¶</a></p>
 </section>
 </div>
 </section>
@@ -2387,7 +2417,7 @@ checked in this order:<a href="#section-5-1" class="pilcrow">¶</a></p>
 <li id="section-5-2.1">
           <p id="section-5-2.1.1">It is a ta-link frame of the lower layer: over 802.11, a
 Management Action frame with Category 127 and the OI and Protocol
-Number of <a href="#oi" class="auto internal xref">Section 4.4</a>.<a href="#section-5-2.1.1" class="pilcrow">¶</a></p>
+Number of <a href="#oi" class="auto internal xref">Section 4.4</a>; for 802.15.4, see <a href="#rx-154" class="auto internal xref">Section 13.3</a>.<a href="#section-5-2.1.1" class="pilcrow">¶</a></p>
 </li>
         <li id="section-5-2.2">
           <p id="section-5-2.2.1">Version equals the receiver's wire version.  Frames discarded for
@@ -2410,7 +2440,8 @@ address or the broadcast address.<a href="#section-5-2.6.1" class="pilcrow">¶</
         <li id="section-5-2.7">
           <p id="section-5-2.7.1">The frame is long enough for the header, the optional fields
 indicated by the flags, the Epoch field of DATA and CTRL, and the
-minimum body of its type.  For ACK, the list has a valid length (<a href="#ack-body" class="auto internal xref">Section 4.8.2</a>).<a href="#section-5-2.7.1" class="pilcrow">¶</a></p>
+minimum body of its type.  For ACK, the list has a valid length (<a href="#ack-body" class="auto internal xref">Section 4.8.2</a>).
+For CTRL, the minimum body is the Subtype octet.<a href="#section-5-2.7.1" class="pilcrow">¶</a></p>
 </li>
       </ol>
 <p id="section-5-3">The following are not errors and are handled as stated:<a href="#section-5-3" class="pilcrow">¶</a></p>
@@ -2426,9 +2457,13 @@ ID 0xFFFF: no T-ACK is sent.<a href="#section-5-4.1.1" class="pilcrow">¶</a></p
           <p id="section-5-4.3.1">The reserved flags 0x20 and 0x80 and reserved CTRL subtypes: ignored.<a href="#section-5-4.3.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="section-5-4.4">
-          <p id="section-5-4.4.1">DATA from a sender that is not a configured peer: delivered without
+          <p id="section-5-4.4.1">A CTRL frame that is too short for the body of its subtype: the
+Epoch field is processed, the rest is ignored.<a href="#section-5-4.4.1" class="pilcrow">¶</a></p>
+</li>
+        <li class="normal" id="section-5-4.5">
+          <p id="section-5-4.5.1">DATA from a sender that is not a configured peer: delivered without
 duplicate detection, and, if AR is set, acknowledged immediately
-(deferred acknowledgement needs per-peer state).<a href="#section-5-4.4.1" class="pilcrow">¶</a></p>
+(deferred acknowledgement needs per-peer state).<a href="#section-5-4.5.1" class="pilcrow">¶</a></p>
 </li>
       </ul>
 <p id="section-5-5">Then, by type:<a href="#section-5-5" class="pilcrow">¶</a></p>
@@ -2775,8 +2810,8 @@ return NEW
 sender whose sequence numbers jumped back for an unknown reason is not
 silenced for up to 32768 frames.  It would also accept an old
 retransmission as new.  To prevent that, a sender <span class="bcp14">MUST NOT</span> make an
-attempt after the first for a DATA frame once it has assigned more
-than 32 newer sequence numbers (to any destination); the send then
+attempt after the first for a DATA frame once it has assigned 32 or
+more newer sequence numbers (to any destination); the send then
 ends with NO_ACK.  Since the receiver has seen no number newer than
 the sender's latest, every retransmission falls inside the window.
 With the default T_ack, a retransmission is due within about 1 ms,
@@ -2809,6 +2844,8 @@ without restarting the device has to wait.<a href="#section-7-6" class="pilcrow"
       <h2 id="name-timing">
 <a href="#section-8" class="section-number selfRef">8. </a><a href="#name-timing" class="section-name selfRef">Timing</a>
       </h2>
+<p id="section-8-1">The values in this section are those for 802.11.  <a href="#const-154" class="auto internal xref">Section 13.7</a> gives
+those for 802.15.4.<a href="#section-8-1" class="pilcrow">¶</a></p>
 <div id="clock">
 <section id="section-8.1">
         <h3 id="name-clock">
@@ -2898,8 +2935,8 @@ channel.  Channel numbers are those of the lower layer (over 802.11,
 <a href="#section-9.1" class="section-number selfRef">9.1. </a><a href="#name-channel-move" class="section-name selfRef">Channel Move</a>
         </h3>
 <p id="section-9.1-1">On request, a TLE sends a group addressed Channel move with the new
-channel and the delay, repeated a number of times chosen by the upper
-layer (default 3) with the same sequence number, and moves itself
+channel and the delay, a number of times in total chosen by the upper layer (default 3), with
+the same sequence number, and moves itself
 after the delay.  A receiving TLE signals CH_MOVE_ANNOUNCED.  Whether
 to move is decided by the upper layer; by default the receiver moves
 after the delay, and the upper layer can disable this.<a href="#section-9.1-1" class="pilcrow">¶</a></p>
@@ -3014,7 +3051,7 @@ devices without a wired console.<a href="#section-11-2" class="pilcrow">¶</a></
           </tr>
           <tr>
             <td class="text-left" rowspan="1" colspan="1">OI</td>
-            <td class="text-left" rowspan="1" colspan="1">32:22:E5 (provisional)</td>
+            <td class="text-left" rowspan="1" colspan="1">EA:2D:31</td>
           </tr>
           <tr>
             <td class="text-left" rowspan="1" colspan="1">Protocol Number of ta-link</td>
@@ -3090,50 +3127,354 @@ devices without a wired console.<a href="#section-11-2" class="pilcrow">¶</a></
           </tr>
         </tbody>
       </table>
-<p id="section-12-2">The fields that carry the OI and the Protocol Number (<a href="#oi" class="auto internal xref">Section 4.4</a>) are
-defined for 802.11; the value of the Protocol Number is the same over
-any lower layer.  The defaults of T_ack, ACK_DELAY, E2E_WAIT,
+<p id="section-12-2">The Protocol Number is the same over any lower layer.  The defaults of T_ack, ACK_DELAY, E2E_WAIT,
 and T_BACKSTOP, and the maximum data length, are chosen for 802.11 at
-6 Mbit/s or faster; a specification for another lower layer may
-define other values.<a href="#section-12-2" class="pilcrow">¶</a></p>
+6 Mbit/s or faster; <a href="#const-154" class="auto internal xref">Section 13.7</a> gives the values for 802.15.4, and a
+specification for a further lower layer may define others.<a href="#section-12-2" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="over-154">
+<section id="section-13">
+      <h2 id="name-ta-link-over-ieee-802154">
+<a href="#section-13" class="section-number selfRef">13. </a><a href="#name-ta-link-over-ieee-802154" class="section-name selfRef">ta-link over IEEE 802.15.4</a>
+      </h2>
+<p id="section-13-1">This section defines ta-link over the 2.4 GHz O-QPSK PHY of
+<span>[<a href="#IEEE802.15.4" class="cite xref">IEEE802.15.4</a>]</span>, which transmits at 250 kbit/s.  Everything in this
+document that is not identified as specific to 802.11 (<a href="#scope" class="auto internal xref">Section 2</a>)
+applies unchanged, including the ta-link header, with the additions
+and values given here.  Devices on 802.11 and devices on 802.15.4 do
+not hear each other; a network uses one of them.<a href="#section-13-1" class="pilcrow">¶</a></p>
+<p id="section-13-2">Channels are the channel numbers 11 to 26 of this PHY.  Devices do not
+form or join a PAN: there is no coordinator, no beacon, and no
+association.<a href="#section-13-2" class="pilcrow">¶</a></p>
+<div id="frame-154">
+<section id="section-13.1">
+        <h3 id="name-frame">
+<a href="#section-13.1" class="section-number selfRef">13.1. </a><a href="#name-frame" class="section-name selfRef">Frame</a>
+        </h3>
+<p id="section-13.1-1">A ta-link frame is an 802.15.4 Data frame.  Its MAC payload starts
+with the Protocol Number and the OI (<a href="#oi" class="auto internal xref">Section 4.4</a>), followed by the ta-link
+header.<a href="#section-13.1-1" class="pilcrow">¶</a></p>
+<span id="name-frame-layout-over-802154-le"></span><figure id="figure-5">
+          <div class="alignLeft art-ascii-art art-text artwork" id="section-13.1-2.1">
+<pre>
++----+-----+-----+-------+--------+-------+----+---------+------+-----+
+| FC | Seq | PAN | Dest. | Source | Proto.| OI | ta-link | rest | FCS |
+|    |     | ID  |       |        | No.   |    | hdr     |      |     |
+| 2  |  1  |  2  | 8 / 2 |   8    |   1   | 3  |    7    | 0..  |  2  |
++----+-----+-----+-------+--------+-------+----+---------+------+-----+
+</pre>
+</div>
+<figcaption><a href="#figure-5" class="selfRef">Figure 5</a>:
+<a href="#name-frame-layout-over-802154-le" class="selfRef">Frame Layout over 802.15.4 (lengths in octets)</a>
+          </figcaption></figure>
+<span id="name-mac-header-fields-over-8021"></span><table class="center" id="table-6">
+          <caption>
+<a href="#table-6" class="selfRef">Table 6</a>:
+<a href="#name-mac-header-fields-over-8021" class="selfRef">MAC Header Fields over 802.15.4</a>
+          </caption>
+<thead>
+            <tr>
+              <th class="text-left" rowspan="1" colspan="1">Field</th>
+              <th class="text-left" rowspan="1" colspan="1">Value</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="text-left" rowspan="1" colspan="1">Frame Control (FC)</td>
+              <td class="text-left" rowspan="1" colspan="1">Data frame, frame version 0b01, PAN ID compression, no MAC security, no frame pending. Acknowledgement request (AR): see below</td>
+            </tr>
+            <tr>
+              <td class="text-left" rowspan="1" colspan="1">Sequence Number (Seq)</td>
+              <td class="text-left" rowspan="1" colspan="1">Starts at a random value and is incremented by one for each frame that the TLE hands to the lower layer, also for a further attempt. A retransmission by the link layer keeps the value. Not used by ta-link</td>
+            </tr>
+            <tr>
+              <td class="text-left" rowspan="1" colspan="1">PAN ID</td>
+              <td class="text-left" rowspan="1" colspan="1">The value of the Network ID field of the ta-link header. Only this one PAN ID is present, also when it is 0xFFFF</td>
+            </tr>
+            <tr>
+              <td class="text-left" rowspan="1" colspan="1">Destination</td>
+              <td class="text-left" rowspan="1" colspan="1">Individually addressed: extended address of the peer. Group addressed: short address 0xFFFF</td>
+            </tr>
+            <tr>
+              <td class="text-left" rowspan="1" colspan="1">Source</td>
+              <td class="text-left" rowspan="1" colspan="1">Extended address of the sending TLE</td>
+            </tr>
+          </tbody>
+        </table>
+<p id="section-13.1-4">The AR bit of the Frame Control field asks the link layer of the
+receiver for an L-ACK.  It is not the AR flag of ta-link.  It <span class="bcp14">MUST</span> be 1
+in individually addressed DATA frames, and <span class="bcp14">MUST</span> be 0 in ACK
+frames and in group addressed frames.  L-ACKs for ACK frames would only
+use airtime, because a lost T-ACK is recovered by a retransmission of
+the DATA frame.<a href="#section-13.1-4" class="pilcrow">¶</a></p>
+<p id="section-13.1-5">The Protocol Number is placed before the OI, unlike over 802.11,
+because its value, 0x01, is in the range that <span>[<a href="#RFC4944" class="cite xref">RFC4944</a>]</span> reserves for
+frames that are not 6LoWPAN frames.  A 6LoWPAN node on the same PAN ID
+therefore discards ta-link frames.<a href="#section-13.1-5" class="pilcrow">¶</a></p>
+<p id="section-13.1-6">A TLE sets the PAN ID of its radio to its own Network ID; otherwise the
+radio may discard frames for it and return no L-ACK.  A frame with the
+PAN ID 0xFFFF contains no Source PAN ID field either; a MAC service that
+adds one cannot be used for these frames.<a href="#section-13.1-6" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="addr-154">
+<section id="section-13.2">
+        <h3 id="name-addresses">
+<a href="#section-13.2" class="section-number selfRef">13.2. </a><a href="#name-addresses" class="section-name selfRef">Addresses</a>
+        </h3>
+<p id="section-13.2-1">Link addresses are 48 bits long, as over 802.11.  In the MAC header, a
+link address is carried as an extended (64-bit) address with the octets
+0xFF and 0xFE inserted after its third octet: 02:00:00:00:00:01 becomes
+02:00:00:FF:FE:00:00:01.  Like the other fields of the MAC header, it is transmitted with the least
+significant octet first.<a href="#section-13.2-1" class="pilcrow">¶</a></p>
+<p id="section-13.2-2">A TLE sets the extended address of its radio to this form of its own
+link address.  If the device has no 48-bit address assigned to it, it
+chooses one at random with the "locally administered" bit set and the
+"group" bit clear, and keeps it.  A receiver <span class="bcp14">MUST</span> discard frames whose
+source address does not have this form, and otherwise removes the two
+octets.<a href="#section-13.2-2" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="rx-154">
+<section id="section-13.3">
+        <h3 id="name-reception-2">
+<a href="#section-13.3" class="section-number selfRef">13.3. </a><a href="#name-reception-2" class="section-name selfRef">Reception</a>
+        </h3>
+<p id="section-13.3-1">The checks of <a href="#rx" class="auto internal xref">Section 5</a> apply, with these forms of checks 1 and 6:<a href="#section-13.3-1" class="pilcrow">¶</a></p>
+<ul class="normal">
+<li class="normal" id="section-13.3-2.1">
+            <p id="section-13.3-2.1.1">Check 1: the frame is a Data frame with frame version 0b01, with PAN ID
+compression, without MAC security, with an extended source address of the form in
+<a href="#addr-154" class="auto internal xref">Section 13.2</a>, and its MAC payload starts with the Protocol Number and
+the OI of <a href="#oi" class="auto internal xref">Section 4.4</a>, in this order.<a href="#section-13.3-2.1.1" class="pilcrow">¶</a></p>
+</li>
+          <li class="normal" id="section-13.3-2.2">
+            <p id="section-13.3-2.2.1">Check 6: the destination address is the extended address of the
+receiver or the short address 0xFFFF.<a href="#section-13.3-2.2.1" class="pilcrow">¶</a></p>
+</li>
+        </ul>
+<p id="section-13.3-3">The PAN ID allows the radio to discard frames of other networks before
+the TLE sees them.  The decision is made with the Network ID field
+(check 5).  The PAN ID 0xFFFF is received by all devices, as the
+Network ID 0xFFFF requires.<a href="#section-13.3-3" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="length-1">
+<section id="section-13.4">
+        <h3 id="name-length-2">
+<a href="#section-13.4" class="section-number selfRef">13.4. </a><a href="#name-length-2" class="section-name selfRef">Length</a>
+        </h3>
+<p id="section-13.4-1">A frame has at most 127 octets from the Frame Control field to the FCS.
+The maximum upper-layer data length is therefore 92 octets, or 88 when
+the Timestamp field is present.  A sender uses the Piggybacked ACK field
+only if the frame stays within the limit.  ta-link does not divide data
+into several frames.<a href="#section-13.4-1" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="channel-access">
+<section id="section-13.5">
+        <h3 id="name-channel-access">
+<a href="#section-13.5" class="section-number selfRef">13.5. </a><a href="#name-channel-access" class="section-name selfRef">Channel Access</a>
+        </h3>
+<p id="section-13.5-1">A TLE <span class="bcp14">SHOULD</span> check that the channel is clear before it transmits a
+frame, by the clear channel assessment of <span>[<a href="#IEEE802.15.4" class="cite xref">IEEE802.15.4</a>]</span>.  This
+applies to all frames of ta-link, but not to L-ACKs, which the radio
+sends by itself.<a href="#section-13.5-1" class="pilcrow">¶</a></p>
+<ul class="normal">
+<li class="normal" id="section-13.5-2.1">
+            <p id="section-13.5-2.1.1">The channel is checked at once, without a random delay, before the
+first attempt of a send and before every frame that is not a further
+attempt: ACK frames, each repetition of a CTRL frame, and DATA frames
+without the AR flag of ta-link.<a href="#section-13.5-2.1.1" class="pilcrow">¶</a></p>
+</li>
+          <li class="normal" id="section-13.5-2.2">
+            <p id="section-13.5-2.2.1">A further attempt of a send starts with a random delay, also after an
+L-ACK failure.<a href="#section-13.5-2.2.1" class="pilcrow">¶</a></p>
+</li>
+          <li class="normal" id="section-13.5-2.3">
+            <p id="section-13.5-2.3.1">When the channel is busy, the TLE waits for a random delay and checks
+again.<a href="#section-13.5-2.3.1" class="pilcrow">¶</a></p>
+</li>
+          <li class="normal" id="section-13.5-2.4">
+            <p id="section-13.5-2.4.1">A random delay is a random number of backoff periods, between 0 and
+2^BE - 1.  A backoff period is 320 microseconds.  BE is 2 for the
+first random delay of each transmission, and increases by one for each further
+one, up to 4.<a href="#section-13.5-2.4.1" class="pilcrow">¶</a></p>
+</li>
+          <li class="normal" id="section-13.5-2.5">
+            <p id="section-13.5-2.5.1">When the channel was busy five times for one transmission, the frame
+is not transmitted.
+For an attempt of an acknowledged send, this counts as a failed
+attempt, and the next attempt follows without waiting for an
+acknowledgement; it is not reported as TX_FAIL.  Other frames are
+dropped; the result of a DATA frame without the AR flag of ta-link
+is still SENT.<a href="#section-13.5-2.5.1" class="pilcrow">¶</a></p>
+</li>
+        </ul>
+<p id="section-13.5-3">Leaving out the delay before the first attempt lowers the latency by
+about 1 ms on average compared with the default of <span>[<a href="#IEEE802.15.4" class="cite xref">IEEE802.15.4</a>]</span>.
+Senders that start at the same moment collide on their first attempt;
+the delay before the next one usually separates them.<a href="#section-13.5-3" class="pilcrow">¶</a></p>
+<p id="section-13.5-4">Between two frames that it transmits, a TLE keeps the interframe space
+that <span>[<a href="#IEEE802.15.4" class="cite xref">IEEE802.15.4</a>]</span> requires.  It is 640 microseconds after a frame of
+more than 18 octets for which no L-ACK is requested.<a href="#section-13.5-4" class="pilcrow">¶</a></p>
+<p id="section-13.5-5">Some radios cannot receive while they check the channel, and miss a
+frame that starts at that moment.  Frequent checks therefore cost frames
+of the peer.<a href="#section-13.5-5" class="pilcrow">¶</a></p>
+<p id="section-13.5-6">The lower layer <span class="bcp14">MUST</span> complete each frame, or give it up, within
+T_BACKSTOP after the TLE has handed it over.  A TLE therefore hands over
+a frame only when the previous one is complete.  When several frames
+wait, ACK frames <span class="bcp14">SHOULD</span> be handed over first; an ACK frame that waits
+behind long DATA frames arrives after E2E_WAIT and causes a
+retransmission.  With the values above,
+one transmission takes at most about 23 ms, so the link layer <span class="bcp14">SHOULD</span>
+make at most one retransmission of its own per attempt.<a href="#section-13.5-6" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="ack-154">
+<section id="section-13.6">
+        <h3 id="name-acknowledgement">
+<a href="#section-13.6" class="section-number selfRef">13.6. </a><a href="#name-acknowledgement" class="section-name selfRef">Acknowledgement</a>
+        </h3>
+<p id="section-13.6-1">The radio of the receiver returns the L-ACK by itself.  Radios of this
+kind usually report whether it arrived, so link-assisted mode is the
+usual mode (<a href="#modes" class="auto internal xref">Section 6.2</a>).<a href="#section-13.6-1" class="pilcrow">¶</a></p>
+<p id="section-13.6-2">The L-ACK contains only the 8-bit sequence number of the MAC header and
+no address.  A sender can therefore take an L-ACK for a frame of another
+sender for its own.  The rules of <a href="#la-result" class="auto internal xref">Section 6.4.3</a> cover this case.<a href="#section-13.6-2" class="pilcrow">¶</a></p>
+<p id="section-13.6-3">A frame of maximum length occupies the channel for several
+milliseconds, and an ACK frame can be delayed by that time or by other
+networks.  Waits that are too short cause retransmissions of data that
+has arrived; these occupy the channel further and can keep it congested.
+Two rules therefore apply in both modes:<a href="#section-13.6-3" class="pilcrow">¶</a></p>
+<ul class="normal">
+<li class="normal" id="section-13.6-4.1">
+            <p id="section-13.6-4.1.1">E2E_WAIT and T_ack use the values of <a href="#const-154" class="auto internal xref">Section 13.7</a>.<a href="#section-13.6-4.1.1" class="pilcrow">¶</a></p>
+</li>
+          <li class="normal" id="section-13.6-4.2">
+            <p id="section-13.6-4.2.1">The wait for a T-ACK <span class="bcp14">SHOULD</span> be doubled with each further attempt of
+the same send, up to 8 times the value for the first attempt.<a href="#section-13.6-4.2.1" class="pilcrow">¶</a></p>
+</li>
+        </ul>
+<p id="section-13.6-5">In immediate mode, the following applies in addition:<a href="#section-13.6-5" class="pilcrow">¶</a></p>
+<ul class="normal">
+<li class="normal" id="section-13.6-6.1">
+            <p id="section-13.6-6.1.1">The receiver sends the T-ACK after its radio has finished sending the
+L-ACK.<a href="#section-13.6-6.1.1" class="pilcrow">¶</a></p>
+</li>
+          <li class="normal" id="section-13.6-6.2">
+            <p id="section-13.6-6.2.1">The sender counts T_ack from the end of its last transmission of the
+DATA frame, not from the request, because a frame of maximum length
+alone occupies the channel for 4.3 ms.  If the lower layer reports
+completion only after the L-ACK or its timeout, the sender <span class="bcp14">MAY</span> count
+from that report.  Round-trip samples for T_ack (<a href="#tack" class="auto internal xref">Section 8.2</a>) are
+measured from the same point.<a href="#section-13.6-6.2.1" class="pilcrow">¶</a></p>
+</li>
+          <li class="normal" id="section-13.6-6.3">
+            <p id="section-13.6-6.3.1">If the lower layer reports nothing within T_BACKSTOP, the attempt has
+failed.<a href="#section-13.6-6.3.1" class="pilcrow">¶</a></p>
+</li>
+          <li class="normal" id="section-13.6-6.4">
+            <p id="section-13.6-6.4.1">A sender <span class="bcp14">SHOULD NOT</span> send another DATA frame to a peer while it waits
+for a T-ACK from that peer, because the T-ACK could not be sent in
+time.  Sending to another peer meanwhile can also cause an unnecessary
+retransmission; whether to wait for that reason is a local choice.<a href="#section-13.6-6.4.1" class="pilcrow">¶</a></p>
+</li>
+        </ul>
+</section>
+</div>
+<div id="const-154">
+<section id="section-13.7">
+        <h3 id="name-values">
+<a href="#section-13.7" class="section-number selfRef">13.7. </a><a href="#name-values" class="section-name selfRef">Values</a>
+        </h3>
+<p id="section-13.7-1">These values replace those of <a href="#timing" class="auto internal xref">Section 8</a> and <a href="#constants" class="auto internal xref">Section 12</a>.  The other
+values are the same as over 802.11.<a href="#section-13.7-1" class="pilcrow">¶</a></p>
+<span id="name-constants-and-defaults-over"></span><table class="center" id="table-7">
+          <caption>
+<a href="#table-7" class="selfRef">Table 7</a>:
+<a href="#name-constants-and-defaults-over" class="selfRef">Constants and Defaults over 802.15.4</a>
+          </caption>
+<thead>
+            <tr>
+              <th class="text-left" rowspan="1" colspan="1">Name</th>
+              <th class="text-left" rowspan="1" colspan="1">Value over 802.15.4</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="text-left" rowspan="1" colspan="1">Maximum data length</td>
+              <td class="text-left" rowspan="1" colspan="1">92 octets (88 with Timestamp)</td>
+            </tr>
+            <tr>
+              <td class="text-left" rowspan="1" colspan="1">T_ack default</td>
+              <td class="text-left" rowspan="1" colspan="1">3500 microseconds, counted as in <a href="#ack-154" class="auto internal xref">Section 13.6</a>
+</td>
+            </tr>
+            <tr>
+              <td class="text-left" rowspan="1" colspan="1">ACK_DELAY</td>
+              <td class="text-left" rowspan="1" colspan="1">8 ms</td>
+            </tr>
+            <tr>
+              <td class="text-left" rowspan="1" colspan="1">E2E_WAIT initial</td>
+              <td class="text-left" rowspan="1" colspan="1">ACK_DELAY + 22 ms</td>
+            </tr>
+            <tr>
+              <td class="text-left" rowspan="1" colspan="1">E2E_WAIT bounds</td>
+              <td class="text-left" rowspan="1" colspan="1">ACK_DELAY + 15 ms to 90 ms, before doubling</td>
+            </tr>
+            <tr>
+              <td class="text-left" rowspan="1" colspan="1">T_BACKSTOP</td>
+              <td class="text-left" rowspan="1" colspan="1">60 ms</td>
+            </tr>
+          </tbody>
+        </table>
+<p id="section-13.7-3">They were derived from the airtime of the frames and checked with two
+devices on the same desk (<a href="#impl-status" class="auto internal xref">Section 14</a>).  They have not been checked
+with more devices or over longer distances.<a href="#section-13.7-3" class="pilcrow">¶</a></p>
+</section>
+</div>
 </section>
 </div>
 <div id="impl-status">
-<section id="section-13">
+<section id="section-14">
       <h2 id="name-implementation-status">
-<a href="#section-13" class="section-number selfRef">13. </a><a href="#name-implementation-status" class="section-name selfRef">Implementation Status</a>
+<a href="#section-14" class="section-number selfRef">14. </a><a href="#name-implementation-status" class="section-name selfRef">Implementation Status</a>
       </h2>
-<p id="section-13-1">This section is to be removed before publishing as an RFC.<a href="#section-13-1" class="pilcrow">¶</a></p>
-<p id="section-13-2">This section records the status of known implementations of the
+<p id="section-14-1">This section is to be removed before publishing as an RFC.<a href="#section-14-1" class="pilcrow">¶</a></p>
+<p id="section-14-2">This section records the status of known implementations of the
 protocol defined by this specification at the time of posting, as
-described in <span>[<a href="#RFC7942" class="cite xref">RFC7942</a>]</span>.<a href="#section-13-2" class="pilcrow">¶</a></p>
-<span class="break"></span><dl class="dlParallel" id="section-13-3">
-        <dt id="section-13-3.1">Reference implementation:</dt>
-        <dd style="margin-left: 1.5em" id="section-13-3.2">
-          <p id="section-13-3.2.1">Available at
+described in <span>[<a href="#RFC7942" class="cite xref">RFC7942</a>]</span>.<a href="#section-14-2" class="pilcrow">¶</a></p>
+<span class="break"></span><dl class="dlParallel" id="section-14-3">
+        <dt id="section-14-3.1">Reference implementation:</dt>
+        <dd style="margin-left: 1.5em" id="section-14-3.2">
+          <p id="section-14-3.2.1">Available at
 <span>&lt;<a href="https://github.com/tadfmac/ta-link">https://github.com/tadfmac/ta-link</a>&gt;</span>
-under the Apache License 2.0.  Release 0.1.2 implements this
-version (0.1.10).  It has been checked with unit tests, which
-include the example frames in <a href="#examples" class="auto internal xref">Appendix A</a>, but not yet over the
-air.  Release 0.1.1 implements 0.1.8, whose frames have no Protocol
+under the Apache License 2.0.  Releases 0.1.2 and 0.1.3
+implement 0.1.10, whose frames over 802.11 differ from this version only
+in the value of the OI.  They have been checked with unit tests, which include the
+802.11 example frames in <a href="#examples" class="auto internal xref">Appendix A</a>; release 0.1.3 has also been
+tested over the air between an ESP32-S3 and an ESP32-C6 and an
+ESP32-C3, but not on Linux.  Release 0.1.1 implements 0.1.8, whose frames have no Protocol
 Number (<a href="#oi" class="auto internal xref">Section 4.4</a>); frames in that format were exchanged between two
 ESP32-C6 and between an ESP32-C6 and Linux (MT7612U), in both
 directions (2026-12-24).  Release 0.1.0 implements 0.1.6.  The
 measurements in this section were made with the format of 0.1.6,
 unless stated otherwise.  The implementation consists of a C99 core
 with no operating system dependency, with two hardware
-abstraction layers.  The ESP32 layer supports ESP32-C6 and ESP32-S3
+abstraction layers.  The ESP32 layer supports ESP32-C6, ESP32-S3, and ESP32-C3
 (ESP-IDF 5.5.4; Arduino esp32 core 3.3.8); it uses non-public Wi-Fi
 driver functions for reception and is therefore pinned to that
 ESP-IDF version and those chips; this does not affect the protocol.
 The Linux layer uses a USB Wi-Fi adapter in monitor mode with frame
-injection (mac80211).<a href="#section-13-3.2.1" class="pilcrow">¶</a></p>
+injection (mac80211).<a href="#section-14-3.2.1" class="pilcrow">¶</a></p>
 </dd>
         <dd class="break"></dd>
-<dt id="section-13-3.3">Linux:</dt>
-        <dd style="margin-left: 1.5em" id="section-13-3.4">
-          <p id="section-13-3.4.1">Tested on a Raspberry Pi 4 (Linux 6.12) with the Wi-Fi adapters in
-<a href="#tab-linux" class="auto internal xref">Table 6</a>.  These are the only adapters tried; others may also
+<dt id="section-14-3.3">Linux:</dt>
+        <dd style="margin-left: 1.5em" id="section-14-3.4">
+          <p id="section-14-3.4.1">Tested on a Raspberry Pi 4 (Linux 6.12) with the Wi-Fi adapters in
+<a href="#tab-linux" class="auto internal xref">Table 8</a>.  These are the only adapters tried; others may also
 be usable.  An adapter is usable if its hardware returns the
 link-layer acknowledgement required by <a href="#lower-80211" class="auto internal xref">Section 3.1</a> to frames
 addressed to it while ta-link frames are injected in monitor mode;
@@ -3143,14 +3484,14 @@ immediate mode is used.  With MT7612U, a client of <span>[<a href="#MIMUZ-LINK" 
 on Linux connected to an unchanged ESP32-S3 bridge with an
 application-level ping round trip of 0.98 ms (median), against
 0.80 ms for an ESP32-C6 client, and a bridge on Linux served three
-ESP32-C6 clients.<a href="#section-13-3.4.1" class="pilcrow">¶</a></p>
+ESP32-C6 clients.<a href="#section-14-3.4.1" class="pilcrow">¶</a></p>
 </dd>
       <dd class="break"></dd>
 </dl>
 <span id="name-wi-fi-adapters-tried-on-lin"></span><div id="tab-linux">
-<table class="center" id="table-6">
+<table class="center" id="table-8">
         <caption>
-<a href="#table-6" class="selfRef">Table 6</a>:
+<a href="#table-8" class="selfRef">Table 8</a>:
 <a href="#name-wi-fi-adapters-tried-on-lin" class="selfRef">Wi-Fi Adapters Tried on Linux (ping round trip: median, mimuz-link client to an ESP32-S3 bridge)</a>
         </caption>
 <thead>
@@ -3194,21 +3535,21 @@ ESP32-C6 clients.<a href="#section-13-3.4.1" class="pilcrow">¶</a></p>
         </tbody>
       </table>
 </div>
-<span class="break"></span><dl class="dlParallel" id="section-13-5">
-        <dt id="section-13-5.1">Findings on Linux:</dt>
-        <dd style="margin-left: 1.5em" id="section-13-5.2">
-          <p id="section-13-5.2.1">The MT7612U answers more slowly than an ESP32, so T_ack was set to
+<span class="break"></span><dl class="dlParallel" id="section-14-5">
+        <dt id="section-14-5.1">Findings on Linux:</dt>
+        <dd style="margin-left: 1.5em" id="section-14-5.2">
+          <p id="section-14-5.2.1">The MT7612U answers more slowly than an ESP32, so T_ack was set to
 2 ms; its own link-layer
 retries to a peer with a weak signal filled the driver queue and
 delayed every frame by about 1 s, so the Linux layer requests no
 link-layer acknowledgement for its own frames by default and relies
 on the transport's retransmissions; and changing the channel took
-0.9 to 1.8 s.<a href="#section-13-5.2.1" class="pilcrow">¶</a></p>
+0.9 to 1.8 s.<a href="#section-14-5.2.1" class="pilcrow">¶</a></p>
 </dd>
         <dd class="break"></dd>
-<dt id="section-13-5.3">Upper layer:</dt>
-        <dd style="margin-left: 1.5em" id="section-13-5.4">
-          <p id="section-13-5.4.1">A MIDI link protocol <span>[<a href="#MIMUZ-LINK" class="cite xref">MIMUZ-LINK</a>]</span> runs on the reference
+<dt id="section-14-5.3">Upper layer:</dt>
+        <dd style="margin-left: 1.5em" id="section-14-5.4">
+          <p id="section-14-5.4.1">A MIDI link protocol <span>[<a href="#MIMUZ-LINK" class="cite xref">MIMUZ-LINK</a>]</span> runs on the reference
 implementation as an alternative to <span>[<a href="#ESPNOW" class="cite xref">ESPNOW</a>]</span>.  In four
 alternating runs within 15 minutes (one channel, one bridge and
 three nearby clients, application-level ping round trip;
@@ -3217,188 +3558,204 @@ windows), the mean of the window medians was 1.578 to 1.579 ms
 against 1.593 to 1.595 ms for ESP-NOW, and of the 95th percentiles
 2.06 to 2.12 ms against 2.19 to 2.30 ms, with no lost pings in
 either.  These are measurements of one setup, not a general
-comparison.<a href="#section-13-5.4.1" class="pilcrow">¶</a></p>
+comparison.<a href="#section-14-5.4.1" class="pilcrow">¶</a></p>
 </dd>
         <dd class="break"></dd>
-<dt id="section-13-5.5">Conformance:</dt>
-        <dd style="margin-left: 1.5em" id="section-13-5.6">
-          <p id="section-13-5.6.1">The reference implementation sends and accepts Version 0x01 only,
+<dt id="section-14-5.5">802.15.4:</dt>
+        <dd style="margin-left: 1.5em" id="section-14-5.6">
+          <p id="section-14-5.6.1">An experimental version of the reference implementation, not released,
+runs <a href="#over-154" class="auto internal xref">Section 13</a> on an ESP32-C6 and an EFR32MG24: the same core with a
+lower layer for each radio.  The two were tested on the same desk, in
+both modes (2026-12-30).  With 10 octets of data every 25 ms, the round
+trip of a message and its reply was 5.5 ms in the median measured at the
+ESP32-C6 and 4.8 ms measured at the EFR32MG24, which reports reception
+earlier; with 92 octets, 10.7 ms and 10.2 ms.  Without added loss, the
+loads tested up to 92 octets every 25 ms from both sides were delivered
+completely; 10 octets every 7 ms from both sides exceeded what the
+channel carried.  With 10 % and 30 % of the received frames discarded on
+purpose, no data was delivered twice.<a href="#section-14-5.6.1" class="pilcrow">¶</a></p>
+</dd>
+        <dd class="break"></dd>
+<dt id="section-14-5.7">Conformance:</dt>
+        <dd style="margin-left: 1.5em" id="section-14-5.8">
+          <p id="section-14-5.8.1">The reference implementation sends and accepts Version 0x01 only,
 applies the reception
 checks of <a href="#rx" class="auto internal xref">Section 5</a>, and always uses the 0.1.4 addressing (Address 1 =
-destination; Address 3 = sender or broadcast).<a href="#section-13-5.6.1" class="pilcrow">¶</a></p>
+destination; Address 3 = sender or broadcast).<a href="#section-14-5.8.1" class="pilcrow">¶</a></p>
 </dd>
         <dd class="break"></dd>
-<dt id="section-13-5.7">Maturity:</dt>
-        <dd style="margin-left: 1.5em" id="section-13-5.8">
-          <p id="section-13-5.8.1">Experimental.  One implementation of the core on two platforms; the
+<dt id="section-14-5.9">Maturity:</dt>
+        <dd style="margin-left: 1.5em" id="section-14-5.10">
+          <p id="section-14-5.10.1">Experimental.  One implementation of the core on two platforms; the
 tests between them cover different chips, drivers, and processors,
-but not independently written code.<a href="#section-13-5.8.1" class="pilcrow">¶</a></p>
+but not independently written code.<a href="#section-14-5.10.1" class="pilcrow">¶</a></p>
 </dd>
       <dd class="break"></dd>
 </dl>
 </section>
 </div>
 <div id="security">
-<section id="section-14">
+<section id="section-15">
       <h2 id="name-security-considerations">
-<a href="#section-14" class="section-number selfRef">14. </a><a href="#name-security-considerations" class="section-name selfRef">Security Considerations</a>
+<a href="#section-15" class="section-number selfRef">15. </a><a href="#name-security-considerations" class="section-name selfRef">Security Considerations</a>
       </h2>
-<p id="section-14-1">This document defines no authentication, integrity protection, or
+<p id="section-15-1">This document defines no authentication, integrity protection, or
 confidentiality.  Any station in radio range can read the frames and
-can transmit frames that receivers accept.  In particular:<a href="#section-14-1" class="pilcrow">¶</a></p>
+can transmit frames that receivers accept.  In particular:<a href="#section-15-1" class="pilcrow">¶</a></p>
 <ul class="normal">
-<li class="normal" id="section-14-2.1">
-          <p id="section-14-2.1.1">Injection: forged DATA frames are delivered to the upper layer.  For
-a MIDI application this means an attacker can play or stop notes.<a href="#section-14-2.1.1" class="pilcrow">¶</a></p>
+<li class="normal" id="section-15-2.1">
+          <p id="section-15-2.1.1">Injection: forged DATA frames are delivered to the upper layer.  For
+a MIDI application this means an attacker can play or stop notes.<a href="#section-15-2.1.1" class="pilcrow">¶</a></p>
 </li>
-        <li class="normal" id="section-14-2.2">
-          <p id="section-14-2.2.1">Forged T-ACKs: a forged ACK makes the sender report DELIVERED for
-data that was not received, hiding loss.<a href="#section-14-2.2.1" class="pilcrow">¶</a></p>
+        <li class="normal" id="section-15-2.2">
+          <p id="section-15-2.2.1">Forged T-ACKs: a forged ACK makes the sender report DELIVERED for
+data that was not received, hiding loss.<a href="#section-15-2.2.1" class="pilcrow">¶</a></p>
 </li>
-        <li class="normal" id="section-14-2.3">
-          <p id="section-14-2.3.1">Forged control: a forged Channel move can move receivers that follow
+        <li class="normal" id="section-15-2.3">
+          <p id="section-15-2.3.1">Forged control: a forged Channel move can move receivers that follow
 it automatically to another channel; a forged Busy can make senders
 defer traffic to a peer for up to 1 second per frame (BUSY_MAX).
 CTRL frames are not accepted across Network IDs.  Both are
 denial-of-service vectors.  Upper layers <span class="bcp14">SHOULD</span> disable automatic
-channel following where this matters.<a href="#section-14-2.3.1" class="pilcrow">¶</a></p>
+channel following where this matters.<a href="#section-15-2.3.1" class="pilcrow">¶</a></p>
 </li>
-        <li class="normal" id="section-14-2.4">
-          <p id="section-14-2.4.1">Forged epoch: a frame with a sender's address and a new epoch resets
-that sender's duplicate record.<a href="#section-14-2.4.1" class="pilcrow">¶</a></p>
+        <li class="normal" id="section-15-2.4">
+          <p id="section-15-2.4.1">Forged epoch: a frame with a sender's address and a new epoch resets
+that sender's duplicate record.<a href="#section-15-2.4.1" class="pilcrow">¶</a></p>
 </li>
-        <li class="normal" id="section-14-2.5">
-          <p id="section-14-2.5.1">Replay: recorded DATA frames are accepted again once they fall out of
-the duplicate window or after an epoch change.<a href="#section-14-2.5.1" class="pilcrow">¶</a></p>
+        <li class="normal" id="section-15-2.5">
+          <p id="section-15-2.5.1">Replay: recorded DATA frames are accepted again once they fall out of
+the duplicate window or after an epoch change.<a href="#section-15-2.5.1" class="pilcrow">¶</a></p>
 </li>
-        <li class="normal" id="section-14-2.6">
-          <p id="section-14-2.6.1">Link-layer acknowledgements: the 802.11 Ack is not authenticated
+        <li class="normal" id="section-15-2.6">
+          <p id="section-15-2.6.1">Link-layer acknowledgements: the 802.11 Ack is not authenticated
 either.  With early result (<a href="#la-result" class="auto internal xref">Section 6.4.3</a>), a forged or misdirected
-L-ACK makes the sender report DELIVERED before the T-ACK.<a href="#section-14-2.6.1" class="pilcrow">¶</a></p>
+L-ACK makes the sender report DELIVERED before the T-ACK.  The same
+holds for the Ack of 802.15.4, which does not even contain an address.<a href="#section-15-2.6.1" class="pilcrow">¶</a></p>
 </li>
-        <li class="normal" id="section-14-2.7">
-          <p id="section-14-2.7.1">Denial of service: jamming and congestion of the shared 2.4 GHz band
-cannot be prevented by any protocol at this layer.<a href="#section-14-2.7.1" class="pilcrow">¶</a></p>
+        <li class="normal" id="section-15-2.7">
+          <p id="section-15-2.7.1">Denial of service: jamming and congestion of the shared 2.4 GHz band
+cannot be prevented by any protocol at this layer.<a href="#section-15-2.7.1" class="pilcrow">¶</a></p>
 </li>
-        <li class="normal" id="section-14-2.8">
-          <p id="section-14-2.8.1">Traffic analysis: addresses, Network ID, and the size and timing of
-frames are visible.<a href="#section-14-2.8.1" class="pilcrow">¶</a></p>
+        <li class="normal" id="section-15-2.8">
+          <p id="section-15-2.8.1">Traffic analysis: addresses, Network ID, and the size and timing of
+frames are visible.<a href="#section-15-2.8.1" class="pilcrow">¶</a></p>
 </li>
       </ul>
-<p id="section-14-3">The Network ID only separates networks that share a channel.  It is
-sent in the clear and <span class="bcp14">MUST NOT</span> be relied on for access control.<a href="#section-14-3" class="pilcrow">¶</a></p>
-<p id="section-14-4">ta-link leaves these mechanisms out to stay small and to achieve the
+<p id="section-15-3">The Network ID only separates networks that share a channel.  It is
+sent in the clear and <span class="bcp14">MUST NOT</span> be relied on for access control.<a href="#section-15-3" class="pilcrow">¶</a></p>
+<p id="section-15-4">ta-link leaves these mechanisms out to stay small and to achieve the
 lowest latency on constrained devices such as microcontrollers.  On
 such hardware, encrypting and authenticating every frame in software
 adds octets and processing time to every frame, which directly
 increases the round-trip time.  An upper layer can protect its own
 data end to end, with data origin authentication and replay
 protection, but it cannot protect T-ACKs, Busy, Channel move, and the
-Epoch field, which are not visible to it.<a href="#section-14-4" class="pilcrow">¶</a></p>
-<p id="section-14-5">Applicability: ta-link <span class="bcp14">MUST NOT</span> be used where loss or delay of data
+Epoch field, which are not visible to it.<a href="#section-15-4" class="pilcrow">¶</a></p>
+<p id="section-15-5">Applicability: ta-link <span class="bcp14">MUST NOT</span> be used where loss or delay of data
 can cause harm to people or property, for example safety-related
 control, because no protocol at this layer can guarantee delivery on a
 shared band.  ta-link <span class="bcp14">MUST NOT</span> carry data whose disclosure or forgery
 can cause harm, for example access control, payment, or personal data,
-unless the upper layer protects that data end to end.<a href="#section-14-5" class="pilcrow">¶</a></p>
+unless the upper layer protects that data end to end.<a href="#section-15-5" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="privacy">
-<section id="section-15">
+<section id="section-16">
       <h2 id="name-privacy-considerations">
-<a href="#section-15" class="section-number selfRef">15. </a><a href="#name-privacy-considerations" class="section-name selfRef">Privacy Considerations</a>
+<a href="#section-16" class="section-number selfRef">16. </a><a href="#name-privacy-considerations" class="section-name selfRef">Privacy Considerations</a>
       </h2>
-<p id="section-15-1">This section follows the guidance of <span>[<a href="#RFC6973" class="cite xref">RFC6973</a>]</span>.  ta-link is not
+<p id="section-16-1">This section follows the guidance of <span>[<a href="#RFC6973" class="cite xref">RFC6973</a>]</span>.  ta-link is not
 designed to resist fingerprinting.  What an observer in radio range
-learns:<a href="#section-15-1" class="pilcrow">¶</a></p>
+learns:<a href="#section-16-1" class="pilcrow">¶</a></p>
 <ul class="normal">
-<li class="normal" id="section-15-2.1">
-          <p id="section-15-2.1.1">The MAC addresses of the sender and the receiver.  Any 802.11 frame
-exposes them; how they are chosen does not
-prevent an observer present during use from seeing them.<a href="#section-15-2.1.1" class="pilcrow">¶</a></p>
+<li class="normal" id="section-16-2.1">
+          <p id="section-16-2.1.1">The MAC addresses of the sender and the receiver.  Any 802.11 frame
+exposes them, and so does any ta-link frame over 802.15.4; how they are chosen does not
+prevent an observer present during use from seeing them.<a href="#section-16-2.1.1" class="pilcrow">¶</a></p>
 </li>
-        <li class="normal" id="section-15-2.2">
-          <p id="section-15-2.2.1">The Network ID and the wire version, which reveal that ta-link, and
-possibly which upper layer, is in use.<a href="#section-15-2.2.1" class="pilcrow">¶</a></p>
+        <li class="normal" id="section-16-2.2">
+          <p id="section-16-2.2.1">The Network ID and the wire version, which reveal that ta-link, and
+possibly which upper layer, is in use.<a href="#section-16-2.2.1" class="pilcrow">¶</a></p>
 </li>
-        <li class="normal" id="section-15-2.3">
-          <p id="section-15-2.3.1">The timing, size, and volume of traffic, which can reveal when a
-device is in use (for example, when an instrument is being played).<a href="#section-15-2.3.1" class="pilcrow">¶</a></p>
+        <li class="normal" id="section-16-2.3">
+          <p id="section-16-2.3.1">The timing, size, and volume of traffic, which can reveal when a
+device is in use (for example, when an instrument is being played).<a href="#section-16-2.3.1" class="pilcrow">¶</a></p>
 </li>
-        <li class="normal" id="section-15-2.4">
-          <p id="section-15-2.4.1">The content of every frame, unless the upper layer encrypts it.<a href="#section-15-2.4.1" class="pilcrow">¶</a></p>
+        <li class="normal" id="section-16-2.4">
+          <p id="section-16-2.4.1">The content of every frame, unless the upper layer encrypts it.<a href="#section-16-2.4.1" class="pilcrow">¶</a></p>
 </li>
       </ul>
-<p id="section-15-3">Upper layers may send identifiers that mean something to people, such
+<p id="section-16-3">Upper layers may send identifiers that mean something to people, such
 as a device name, a model name, or a label chosen by the user.  These
 identify a device, and possibly its owner, far more directly than a
 MAC address, and allow it to be recognized across sessions and places.
 For example, <span>[<a href="#MIMUZ-LINK" class="cite xref">MIMUZ-LINK</a>]</span> sends a user-assigned label, a device
 name, and a model name after each connection.  Such identifiers are
-visible to anyone nearby.<a href="#section-15-3" class="pilcrow">¶</a></p>
-<p id="section-15-4">ta-link does not attempt to prevent recognition by technical means.  It is intended for use under the following
+visible to anyone nearby.<a href="#section-16-3" class="pilcrow">¶</a></p>
+<p id="section-16-4">ta-link does not attempt to prevent recognition by technical means.  It is intended for use under the following
 operating assumptions, which upper-layer specifications and products
-<span class="bcp14">SHOULD</span> state to users:<a href="#section-15-4" class="pilcrow">¶</a></p>
+<span class="bcp14">SHOULD</span> state to users:<a href="#section-16-4" class="pilcrow">¶</a></p>
 <ul class="normal">
-<li class="normal" id="section-15-5.1">
-          <p id="section-15-5.1.1">Devices, including the device that others connect to (for example
+<li class="normal" id="section-16-5.1">
+          <p id="section-16-5.1.1">Devices, including the device that others connect to (for example
 a bridge), are powered on only while they are in use.  A device
 that is powered on keeps transmitting (acknowledgements, keep-alive
 messages, and replies) even when no application data flows, so
 leaving it on allows an observer to detect and track it outside its
-period of use.<a href="#section-15-5.1.1" class="pilcrow">¶</a></p>
+period of use.<a href="#section-16-5.1.1" class="pilcrow">¶</a></p>
 </li>
-        <li class="normal" id="section-15-5.2">
-          <p id="section-15-5.2.1">Only trusted devices are paired or registered.<a href="#section-15-5.2.1" class="pilcrow">¶</a></p>
+        <li class="normal" id="section-16-5.2">
+          <p id="section-16-5.2.1">Only trusted devices are paired or registered.<a href="#section-16-5.2.1" class="pilcrow">¶</a></p>
 </li>
-        <li class="normal" id="section-15-5.3">
-          <p id="section-15-5.3.1">Names and labels do not contain personal
+        <li class="normal" id="section-16-5.3">
+          <p id="section-16-5.3.1">Names and labels do not contain personal
 information, unless the user accepts that anyone nearby can read
-them.<a href="#section-15-5.3.1" class="pilcrow">¶</a></p>
+them.<a href="#section-16-5.3.1" class="pilcrow">¶</a></p>
 </li>
       </ul>
 </section>
 </div>
 <div id="regulatory-and-coexistence-considerations">
-<section id="section-16">
+<section id="section-17">
       <h2 id="name-regulatory-and-coexistence-">
-<a href="#section-16" class="section-number selfRef">16. </a><a href="#name-regulatory-and-coexistence-" class="section-name selfRef">Regulatory and Coexistence Considerations</a>
+<a href="#section-17" class="section-number selfRef">17. </a><a href="#name-regulatory-and-coexistence-" class="section-name selfRef">Regulatory and Coexistence Considerations</a>
       </h2>
-<p id="section-16-1">ta-link transmits in unlicensed bands shared with Wi-Fi and other
+<p id="section-17-1">ta-link transmits in unlicensed bands shared with Wi-Fi and other
 users.  Implementations <span class="bcp14">MUST</span> follow local regulations (permitted
 channels and power), and upper layers <span class="bcp14">SHOULD</span> limit their offered load:
 immediate mode with many senders and high rates can collapse under its
-own retransmissions.<a href="#section-16-1" class="pilcrow">¶</a></p>
+own retransmissions.<a href="#section-17-1" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="iana-considerations">
-<section id="section-17">
+<section id="section-18">
       <h2 id="name-iana-considerations">
-<a href="#section-17" class="section-number selfRef">17. </a><a href="#name-iana-considerations" class="section-name selfRef">IANA Considerations</a>
+<a href="#section-18" class="section-number selfRef">18. </a><a href="#name-iana-considerations" class="section-name selfRef">IANA Considerations</a>
       </h2>
-<p id="section-17-1">This document has no IANA actions.  The Organization Identifier is a
+<p id="section-18-1">This document has no IANA actions.  The Organization Identifier is a
 locally administered IEEE value (<a href="#oi" class="auto internal xref">Section 4.4</a>) and is not managed by IANA.
-Protocol Numbers are assigned by the holder of the OI.<a href="#section-17-1" class="pilcrow">¶</a></p>
+Protocol Numbers are assigned by the holder of the OI.<a href="#section-18-1" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="sec-combined-references">
-<section id="section-18">
+<section id="section-19">
       <h2 id="name-references">
-<a href="#section-18" class="section-number selfRef">18. </a><a href="#name-references" class="section-name selfRef">References</a>
+<a href="#section-19" class="section-number selfRef">19. </a><a href="#name-references" class="section-name selfRef">References</a>
       </h2>
 <div id="sec-normative-references">
-<section id="section-18.1">
+<section id="section-19.1">
         <h3 id="name-normative-references">
-<a href="#section-18.1" class="section-number selfRef">18.1. </a><a href="#name-normative-references" class="section-name selfRef">Normative References</a>
+<a href="#section-19.1" class="section-number selfRef">19.1. </a><a href="#name-normative-references" class="section-name selfRef">Normative References</a>
         </h3>
 <dl class="references">
 <dt id="IEEE802.11">[IEEE802.11]</dt>
         <dd>
 <span class="refAuthor">IEEE</span>, <span class="refTitle">"IEEE Standard for Information Technology--Telecommunications and Information Exchange between Systems Local and Metropolitan Area Networks--Specific Requirements - Part 11: Wireless LAN Medium Access Control (MAC) and Physical Layer (PHY) Specifications"</span>, <span class="seriesInfo">IEEE Std 802.11-2020</span>, <time datetime="2021" class="refDate">2021</time>. </dd>
 <dd class="break"></dd>
-<dt id="IEEE802c">[IEEE802c]</dt>
+<dt id="IEEE802.15.4">[IEEE802.15.4]</dt>
         <dd>
-<span class="refAuthor">IEEE</span>, <span class="refTitle">"IEEE Standard for Local and Metropolitan Area Networks: Overview and Architecture--Amendment 2: Local Medium Access Control (MAC) Address Usage"</span>, <span class="seriesInfo">IEEE Std 802c-2017</span>, <time datetime="2017" class="refDate">2017</time>. </dd>
+<span class="refAuthor">IEEE</span>, <span class="refTitle">"IEEE Standard for Low-Rate Wireless Networks"</span>, <span class="seriesInfo">IEEE Std 802.15.4-2024</span>, <time datetime="2024" class="refDate">2024</time>. </dd>
 <dd class="break"></dd>
 <dt id="RFC2119">[RFC2119]</dt>
         <dd>
@@ -3412,9 +3769,9 @@ Protocol Numbers are assigned by the holder of the OI.<a href="#section-17-1" cl
 </section>
 </div>
 <div id="sec-informative-references">
-<section id="section-18.2">
+<section id="section-19.2">
         <h3 id="name-informative-references">
-<a href="#section-18.2" class="section-number selfRef">18.2. </a><a href="#name-informative-references" class="section-name selfRef">Informative References</a>
+<a href="#section-19.2" class="section-number selfRef">19.2. </a><a href="#name-informative-references" class="section-name selfRef">Informative References</a>
         </h3>
 <dl class="references">
 <dt id="BLE-MIDI">[BLE-MIDI]</dt>
@@ -3437,10 +3794,6 @@ Protocol Numbers are assigned by the holder of the OI.<a href="#section-17-1" cl
         <dd>
 <span class="refAuthor">Espressif Systems</span>, <span class="refTitle">"ESP-NOW"</span>, <span>n.d.</span>, <span>&lt;<a href="https://docs.espressif.com/projects/esp-idf/en/stable/esp32/api-reference/network/esp_now.html">https://docs.espressif.com/projects/esp-idf/en/stable/esp32/api-reference/network/esp_now.html</a>&gt;</span>. </dd>
 <dd class="break"></dd>
-<dt id="IEEE802.15.4">[IEEE802.15.4]</dt>
-        <dd>
-<span class="refAuthor">IEEE</span>, <span class="refTitle">"IEEE Standard for Low-Rate Wireless Networks"</span>, <span class="seriesInfo">IEEE Std 802.15.4-2020</span>, <time datetime="2020" class="refDate">2020</time>. </dd>
-<dd class="break"></dd>
 <dt id="KARN">[KARN]</dt>
         <dd>
 <span class="refAuthor">Karn, P.</span> and <span class="refAuthor">C. Partridge</span>, <span class="refTitle">"Improving Round-Trip Time Estimates in Reliable Transport Protocols"</span>, <span class="seriesInfo">ACM SIGCOMM Computer Communication Review, vol. 17, no. 5</span>, <time datetime="1987" class="refDate">1987</time>. </dd>
@@ -3460,6 +3813,10 @@ Protocol Numbers are assigned by the holder of the OI.<a href="#section-17-1" cl
 <dt id="RFC3758">[RFC3758]</dt>
         <dd>
 <span class="refAuthor">Stewart, R.</span>, <span class="refAuthor">Ramalho, M.</span>, <span class="refAuthor">Xie, Q.</span>, <span class="refAuthor">Tuexen, M.</span>, and <span class="refAuthor">P. Conrad</span>, <span class="refTitle">"Stream Control Transmission Protocol (SCTP) Partial Reliability Extension"</span>, <span class="seriesInfo">RFC 3758</span>, <span class="seriesInfo">DOI 10.17487/RFC3758</span>, <time datetime="2004-05" class="refDate">May 2004</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc3758">https://www.rfc-editor.org/rfc/rfc3758</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="RFC4944">[RFC4944]</dt>
+        <dd>
+<span class="refAuthor">Montenegro, G.</span>, <span class="refAuthor">Kushalnagar, N.</span>, <span class="refAuthor">Hui, J.</span>, and <span class="refAuthor">D. Culler</span>, <span class="refTitle">"Transmission of IPv6 Packets over IEEE 802.15.4 Networks"</span>, <span class="seriesInfo">RFC 4944</span>, <span class="seriesInfo">DOI 10.17487/RFC4944</span>, <time datetime="2007-09" class="refDate">September 2007</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc4944">https://www.rfc-editor.org/rfc/rfc4944</a>&gt;</span>. </dd>
 <dd class="break"></dd>
 <dt id="RFC6295">[RFC6295]</dt>
         <dd>
@@ -3521,7 +3878,7 @@ D0 00 00 00              Frame Control, Duration
 02 00 00 00 00 01        Address 2 = sender
 02 00 00 00 00 01        Address 3 = sender
 xx xx                    Sequence Control
-7F 32 22 E5 01           Category 127, OI, Protocol Number
+7F EA 2D 31 01           Category 127, OI, Protocol Number
 01 01 41 4C 4D 34 12     Version, DATA, AR|HA, Net, Seq
 5A                       Epoch
 90 3C 64                 Data
@@ -3531,7 +3888,7 @@ xx xx                    Sequence Control
 Address 2 = Address 3 = 02:00:00:00:00:02):<a href="#appendix-A-3" class="pilcrow">¶</a></p>
 <div class="alignLeft art-text artwork" id="appendix-A-4">
 <pre>
-7F 32 22 E5 01
+7F EA 2D 31 01
 01 02 00 4C 4D 34 12     Version, ACK, no flags, Net, 0x1234
 35 12                    0x1235
 </pre><a href="#appendix-A-4" class="pilcrow">¶</a>
@@ -3539,10 +3896,39 @@ Address 2 = Address 3 = 02:00:00:00:00:02):<a href="#appendix-A-3" class="pilcro
 <p id="appendix-A-5">Group addressed Busy of 14 ms (Address 1 = Address 3 = broadcast):<a href="#appendix-A-5" class="pilcrow">¶</a></p>
 <div class="alignLeft art-text artwork" id="appendix-A-6">
 <pre>
-7F 32 22 E5 01
+7F EA 2D 31 01
 01 03 00 4C 4D 36 12     Version, CTRL, no flags, Net, Seq 0x1236
 5A 02 0E 00              Epoch, Busy, 14 ms
 </pre><a href="#appendix-A-6" class="pilcrow">¶</a>
+</div>
+<p id="appendix-A-7">The DATA frame above over 802.15.4, with MAC sequence number 0x10
+(<a href="#frame-154" class="auto internal xref">Section 13.1</a>):<a href="#appendix-A-7" class="pilcrow">¶</a></p>
+<div class="alignLeft art-text artwork" id="appendix-A-8">
+<pre>
+61 DC 10                 Frame Control, MAC Sequence Number
+4C 4D                    PAN ID
+02 00 00 FE FF 00 00 02  Destination
+01 00 00 FE FF 00 00 02  Source
+01 EA 2D 31              Protocol Number, OI
+01 01 41 4C 4D 34 12     Version, DATA, AR|HA, Net, Seq
+5A                       Epoch
+90 3C 64                 Data
+2D C3                    FCS
+</pre><a href="#appendix-A-8" class="pilcrow">¶</a>
+</div>
+<p id="appendix-A-9">The group addressed Busy above over 802.15.4, with MAC sequence number
+0x11:<a href="#appendix-A-9" class="pilcrow">¶</a></p>
+<div class="alignLeft art-text artwork" id="appendix-A-10">
+<pre>
+41 D8 11                 Frame Control, MAC Sequence Number
+4C 4D                    PAN ID
+FF FF                    Destination
+01 00 00 FE FF 00 00 02  Source
+01 EA 2D 31              Protocol Number, OI
+01 03 00 4C 4D 36 12     Version, CTRL, no flags, Net, Seq 0x1236
+5A 02 0E 00              Epoch, Busy, 14 ms
+C6 4F                    FCS
+</pre><a href="#appendix-A-10" class="pilcrow">¶</a>
 </div>
 </section>
 </div>
@@ -3551,9 +3937,9 @@ Address 2 = Address 3 = 02:00:00:00:00:02):<a href="#appendix-A-3" class="pilcro
       <h2 id="name-design-rationale-and-impact">
 <a href="#appendix-B" class="section-number selfRef">Appendix B. </a><a href="#name-design-rationale-and-impact" class="section-name selfRef">Design Rationale and Impact on the Upper Layer</a>
       </h2>
-<span id="name-design-decisions"></span><table class="center" id="table-7">
+<span id="name-design-decisions"></span><table class="center" id="table-9">
         <caption>
-<a href="#table-7" class="selfRef">Table 7</a>:
+<a href="#table-9" class="selfRef">Table 9</a>:
 <a href="#name-design-decisions" class="selfRef">Design Decisions</a>
         </caption>
 <thead>
@@ -3612,7 +3998,7 @@ Address 2 = Address 3 = 02:00:00:00:00:02):<a href="#appendix-A-3" class="pilcro
           <tr>
             <td class="text-left" rowspan="1" colspan="1">No encryption or authentication (0.1.10)</td>
             <td class="text-left" rowspan="1" colspan="1">Shortest frames, lowest latency, and a small implementation; the upper layer can protect its data end to end</td>
-            <td class="text-left" rowspan="1" colspan="1">Anyone in range can read and forge frames (<a href="#security" class="auto internal xref">Section 14</a>)</td>
+            <td class="text-left" rowspan="1" colspan="1">Anyone in range can read and forge frames (<a href="#security" class="auto internal xref">Section 15</a>)</td>
           </tr>
           <tr>
             <td class="text-left" rowspan="1" colspan="1">No ordering</td>
@@ -3633,6 +4019,21 @@ Address 2 = Address 3 = 02:00:00:00:00:02):<a href="#appendix-A-3" class="pilcro
             <td class="text-left" rowspan="1" colspan="1">Protocol Number separate from the Version field (new in 0.1.9)</td>
             <td class="text-left" rowspan="1" colspan="1">None directly; another protocol can use the same OI, and each protocol numbers its versions without consulting the others</td>
             <td class="text-left" rowspan="1" colspan="1">1 octet per frame: 0 or 4 microseconds at 6 Mbit/s (T-ACK for one DATA: 76 to 80). Not interoperable with 0.1.8</td>
+          </tr>
+          <tr>
+            <td class="text-left" rowspan="1" colspan="1">802.15.4: Protocol Number and OI at the start of the payload, not in an Information Element (new in 0.1.11)</td>
+            <td class="text-left" rowspan="1" colspan="1">Radios return the L-ACK in hardware, and the frame is 4 octets shorter</td>
+            <td class="text-left" rowspan="1" colspan="1">A frame of another protocol that starts with the same 4 octets cannot be told apart</td>
+          </tr>
+          <tr>
+            <td class="text-left" rowspan="1" colspan="1">802.15.4: no random delay before the first attempt (new in 0.1.11)</td>
+            <td class="text-left" rowspan="1" colspan="1">About 1 ms less latency</td>
+            <td class="text-left" rowspan="1" colspan="1">Senders that start together collide once</td>
+          </tr>
+          <tr>
+            <td class="text-left" rowspan="1" colspan="1">802.15.4: data of at most 92 octets (new in 0.1.11)</td>
+            <td class="text-left" rowspan="1" colspan="1">-</td>
+            <td class="text-left" rowspan="1" colspan="1">The upper layer has to split or shorten longer messages</td>
           </tr>
           <tr>
             <td class="text-left" rowspan="1" colspan="1">Sender epoch</td>
@@ -3702,8 +4103,8 @@ up after 3 retries; kept as an option.<a href="#appendix-C-1.7.1" class="pilcrow
         <li class="normal" id="appendix-C-1.10">
           <p id="appendix-C-1.10.1">Authenticated encryption in the transport (0.1.5 to 0.1.9): it added
 a handshake, key handling, and about 160 microseconds per radio round
-trip on an ESP32.  It was removed to keep the protocol small; an
-extension can be defined separately (<a href="#flags" class="auto internal xref">Section 4.6</a>).<a href="#appendix-C-1.10.1" class="pilcrow">¶</a></p>
+trip on an ESP32.  It was removed, among other reasons, to keep the
+protocol small; an extension can be defined separately (<a href="#flags" class="auto internal xref">Section 4.6</a>).<a href="#appendix-C-1.10.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-C-1.11">
           <p id="appendix-C-1.11.1">Assigning values of the Version field to other protocols that use
@@ -3724,10 +4125,7 @@ missed check would give two formats the same value.<a href="#appendix-C-1.11.1" 
       </h2>
 <ol start="1" type="1" class="normal type-1" id="appendix-D-1">
 <li id="appendix-D-1.1">
-          <p id="appendix-D-1.1.1">The Organization Identifier: a locally administered value is not
-sanctioned by <span>[<a href="#IEEE802c" class="cite xref">IEEE802c</a>]</span> as an OI.  It is to be
-replaced by a Company ID from the IEEE Registration Authority.
-Until then the value is for experiments only.<a href="#appendix-D-1.1.1" class="pilcrow">¶</a></p>
+          <p id="appendix-D-1.1.1">(Resolved in 0.1.11: the Organization Identifier is a Company ID.)<a href="#appendix-D-1.1.1" class="pilcrow">¶</a></p>
 </li>
         <li id="appendix-D-1.2">
           <p id="appendix-D-1.2.1">Power saving (wake windows) and retries to sleeping peers.<a href="#appendix-D-1.2.1" class="pilcrow">¶</a></p>
@@ -3770,11 +4168,15 @@ version (<a href="#oi" class="auto internal xref">Section 4.4</a>).<a href="#app
           <p id="appendix-D-1.11.1">Retransmission budget and back-off under congestion (<span>[<a href="#RFC8085" class="cite xref">RFC8085</a>]</span>).<a href="#appendix-D-1.11.1" class="pilcrow">¶</a></p>
 </li>
         <li id="appendix-D-1.12">
-          <p id="appendix-D-1.12.1">Other lower layers: only 802.11 is defined.  Link addresses are
-kept at 48 bits so that a device attached to two lower layers
-could relay frames between them; a lower layer whose stations have
-only 64-bit addresses needs a mapping.  Whether such relaying
-belongs in ta-link or in the upper layer is open.<a href="#appendix-D-1.12.1" class="pilcrow">¶</a></p>
+          <p id="appendix-D-1.12.1">802.15.4: the values of <a href="#const-154" class="auto internal xref">Section 13.7</a> and the rules for channel
+access need tests with more than two devices, over longer distances,
+and near Zigbee and Thread networks.  A faster PHY may be added later.<a href="#appendix-D-1.12.1" class="pilcrow">¶</a></p>
+</li>
+        <li id="appendix-D-1.13">
+          <p id="appendix-D-1.13.1">Other lower layers: link addresses are kept at 48 bits so that a
+device attached to two lower layers could relay frames between
+them.  Whether such relaying belongs in ta-link or in the upper
+layer is open.<a href="#appendix-D-1.13.1" class="pilcrow">¶</a></p>
 </li>
       </ol>
 </section>
@@ -3848,7 +4250,7 @@ procedures are unchanged; the wire version is unchanged.<a href="#appendix-E-2.1
 <dt id="appendix-E-2.13">0.1.7 (2026-12-24):</dt>
         <dd style="margin-left: 1.5em" id="appendix-E-2.14">
           <p id="appendix-E-2.14.1">Editorial: the location, release, and license of the reference
-implementation added to <a href="#impl-status" class="auto internal xref">Section 13</a>.  Frames and procedures are
+implementation added to <a href="#impl-status" class="auto internal xref">Section 14</a>.  Frames and procedures are
 unchanged; the wire version is unchanged.<a href="#appendix-E-2.14.1" class="pilcrow">¶</a></p>
 </dd>
         <dd class="break"></dd>
@@ -3891,6 +4293,20 @@ The SEC flag (0x10) is reserved, and frames in which it is set are
 discarded.  Security and Privacy Considerations are rewritten.
 Frames and procedures without SEC are unchanged; the wire version is
 unchanged.<a href="#appendix-E-2.20.1" class="pilcrow">¶</a></p>
+</dd>
+        <dd class="break"></dd>
+<dt id="appendix-E-2.21">0.1.11 (2026-12-30):</dt>
+        <dd style="margin-left: 1.5em" id="appendix-E-2.22">
+          <p id="appendix-E-2.22.1">ta-link over IEEE 802.15.4 added (<a href="#over-154" class="auto internal xref">Section 13</a>), with example frames
+and design decisions.  Corrected the window rule of <a href="#dup" class="auto internal xref">Section 7</a>: a
+retransmission is not allowed after 32 or more newer sequence numbers;
+the text said more than 32, with which a receiver could deliver a frame
+twice.  Clarified that the lifetime is counted from the request, that
+the number of Channel move frames is the total, and how short CTRL
+frames are handled.  The OI is now the Company ID EA:2D:31 instead of the
+provisional 32:22:E5, so frames do not interoperate with 0.1.10 and
+earlier.  Nothing else changes in frames over 802.11; the wire version is
+unchanged.<a href="#appendix-E-2.22.1" class="pilcrow">¶</a></p>
 </dd>
       <dd class="break"></dd>
 </dl>

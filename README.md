@@ -4,7 +4,7 @@
 
 [日本語は下にあります](#日本語)
 
-ta-link is a thin transport that carries small datagrams (for example MIDI messages) between nearby devices with low latency (round trips of about 1 ms over 802.11 in the author's measurements), directly over the link layer, without an access point and without IP. This specification defines it over IEEE 802.11 (Vendor-Specific Action frames); the parts that depend on 802.11 are identified, so that other lower layers can be added later. It aims to be an open alternative to vendor-specific transports such as ESP-NOW: anyone may implement it without fee or membership.
+ta-link is a thin transport that carries small datagrams (for example MIDI messages) between nearby devices with low latency (round trips of about 1 ms over 802.11 in the author's measurements), directly over the link layer, without an access point and without IP. This specification defines it over IEEE 802.11 (Vendor-Specific Action frames) and over IEEE 802.15.4 at 2.4 GHz (Data frames, with round trips of about 5 ms); the parts that depend on the lower layer are identified, so that others can be added later. It aims to be an open alternative to vendor-specific transports such as ESP-NOW: anyone may implement it without fee or membership.
 
 ta-link does not encrypt or authenticate frames; an upper layer that needs protection has to provide it. The optional encryption of versions 0.1.5 to 0.1.9 was removed in 0.1.10.
 
@@ -18,11 +18,11 @@ This is the **editor's copy** of an individual Internet-Draft, written in the IE
 
 | | |
 |---|---|
-| Specification version | 0.1.10 |
+| Specification version | 0.1.11 |
 | Wire version (Version field) | 1 (0x01) |
 | Intended status | Experimental |
 
-Each specification version is tagged in this repository (for example `v0.1.5`). The wire version changes only when frames become incompatible (Section 1.4). In 0.1.8 the frame format changed and the wire version was numbered again from 1. In 0.1.9 (not published here) a Protocol Number was added to each frame, so 0.1.10 does not interoperate with 0.1.8 and earlier, although the wire version is still 1 (see the Change Log).
+Each specification version is tagged in this repository (for example `v0.1.5`). The wire version changes only when frames become incompatible (Section 1.4). In 0.1.8 the frame format changed and the wire version was numbered again from 1. In 0.1.9 (not published here) a Protocol Number was added to each frame, so 0.1.10 does not interoperate with 0.1.8 and earlier, although the wire version is still 1. In 0.1.11 the provisional Organization Identifier was replaced by the Company ID EA:2D:31, so 0.1.11 does not interoperate with 0.1.10 and earlier either (see the Change Log). The published releases of the reference implementation still use the provisional identifier.
 
 ## Files
 
@@ -69,7 +69,7 @@ ESP-NOW showed that a connectionless low-latency transport directly over 802.11 
 
 ## 日本語
 
-ta-link は、近くにある機器どうしが、小さなデータグラム（MIDI メッセージなど）を低遅延でやりとりするための、薄いトランスポートです。著者の測定では、802.11 の上で往復約 1 ms です。アクセスポイントも IP も使わず、リンク層の上で直接動きます。この仕様は、IEEE 802.11 の上での動作（ベンダー固有のアクションフレーム）を定めます。802.11 に依存する部分を示してあるので、ほかの下位層を後から追加できます。ESP-NOW のようなベンダー独自のトランスポートに代わる、オープンな選択肢を目指しています。誰でも、費用も会員資格もなしに実装できます。
+ta-link は、近くにある機器どうしが、小さなデータグラム（MIDI メッセージなど）を低遅延でやりとりするための、薄いトランスポートです。著者の測定では、802.11 の上で往復約 1 ms です。アクセスポイントも IP も使わず、リンク層の上で直接動きます。この仕様は、IEEE 802.11 の上での動作（ベンダー固有のアクションフレーム）と、2.4 GHz の IEEE 802.15.4 の上での動作（データフレーム、往復約 5 ms）を定めます。下位層に依存する部分を示してあるので、ほかの下位層を後から追加できます。ESP-NOW のようなベンダー独自のトランスポートに代わる、オープンな選択肢を目指しています。誰でも、費用も会員資格もなしに実装できます。
 
 ta-link は、フレームの暗号化も認証もしません。保護が必要な場合は、上位層で用意する必要があります。0.1.5〜0.1.9 にあったオプションの暗号化は、0.1.10 で削除しました。
 
@@ -81,11 +81,11 @@ ta-link は、フレームの暗号化も認証もしません。保護が必要
 
 これは、個人の Internet-Draft の**編集中の版**で、IETF の形式で書いています。**IETF にはまだ提出していません。** 頻繁に変わります。清書に含まれる定型の文（「This Internet-Draft is submitted ...」や datatracker へのリンク）は、提出した後の文書としての書き方です。
 
-- 仕様バージョン：0.1.10
+- 仕様バージョン：0.1.11
 - ワイヤーバージョン（バージョンフィールド）：1（0x01）
 - 想定する位置付け：Experimental（実験的）
 
-このリポジトリには、仕様バージョンごとにタグ（例：`v0.1.5`）を付けます。ワイヤーバージョンは、フレームの互換性がなくなるときだけ変わります（1.4 節）。0.1.8 でフレームフォーマットを変え、ワイヤーバージョンを 1 から付け直しました。0.1.9（ここでは公開していません）で、フレームにプロトコル番号を追加しました。そのため、ワイヤーバージョンは 1 のままですが、0.1.10 は 0.1.8 以前と相互運用できません（付録 E の変更履歴を参照）。
+このリポジトリには、仕様バージョンごとにタグ（例：`v0.1.5`）を付けます。ワイヤーバージョンは、フレームの互換性がなくなるときだけ変わります（1.4 節）。0.1.8 でフレームフォーマットを変え、ワイヤーバージョンを 1 から付け直しました。0.1.9（ここでは公開していません）で、フレームにプロトコル番号を追加しました。そのため、ワイヤーバージョンは 1 のままですが、0.1.10 は 0.1.8 以前と相互運用できません。0.1.11 では、仮の組織識別子を Company ID の EA:2D:31 に替えました。そのため、0.1.11 も 0.1.10 以前とは相互運用できません（付録 E の変更履歴を参照）。公開中のリファレンス実装は、まだ仮の識別子を使っています。
 
 ### ファイル
 

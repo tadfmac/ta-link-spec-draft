@@ -6,12 +6,13 @@ docname: draft-kodama-talink-00
 submissiontype: IETF
 ipr: trust200902
 v: 3
-date: 2026-12-27
+date: 2026-12-30
 venue:
   github: "tadfmac/ta-link-spec-draft"
   latest: "https://tadfmac.github.io/ta-link-spec-draft/"
 keyword:
   - 802.11
+  - 802.15.4
   - action frame
   - low latency
   - MIDI
@@ -30,19 +31,21 @@ normative:
     date: 2021
     seriesinfo:
       IEEE Std: 802.11-2020
-  IEEE802c:
-    title: "IEEE Standard for Local and Metropolitan Area Networks: Overview and Architecture--Amendment 2: Local Medium Access Control (MAC) Address Usage"
+  IEEE802.15.4:
+    title: "IEEE Standard for Low-Rate Wireless Networks"
     author:
       org: IEEE
-    date: 2017
+    date: 2024
     seriesinfo:
-      IEEE Std: 802c-2017
+      IEEE Std: 802.15.4-2024
 
 informative:
+
   RFC768:
   RFC791:
   RFC1982:
   RFC3758:
+  RFC4944:
   RFC6295:
   RFC6298:
   RFC6973:
@@ -57,13 +60,6 @@ informative:
     date: 2024-11
     seriesinfo:
       "Document": "M2-124-UM"
-  IEEE802.15.4:
-    title: "IEEE Standard for Low-Rate Wireless Networks"
-    author:
-      org: IEEE
-    date: 2020
-    seriesinfo:
-      IEEE Std: 802.15.4-2020
   BT-CORE:
     title: "Bluetooth Core Specification, Version 6.2"
     author:
@@ -112,9 +108,10 @@ informative:
 This document specifies ta-link, a thin connectionless transport that
 carries small datagrams between nearby devices over a short-range
 radio link with low latency.  This document defines its operation
-over IEEE 802.11, using Action frames of the Vendor Specific category
-without association to an access point; other lower layers may be
-defined later.  It defines the frame format,
+over two lower layers: IEEE 802.11, using Action frames of the Vendor
+Specific category without association to an access point, and IEEE
+802.15.4 at 2.4 GHz, using Data frames without a coordinator.  Other
+lower layers may be defined later.  It defines the frame format,
 addressing, transport-level acknowledgement and retransmission with a
 per-send retry limit and lifetime, duplicate detection across sender
 restarts, channel move and receiver busy announcements, and an
@@ -140,8 +137,8 @@ and operating systems can interoperate.  Its first user is a MIDI link
 protocol {{MIMUZ-LINK}}.
 
 ta-link is meant for short-range radio links in general, not only for
-802.11.  This document defines it over IEEE 802.11, the only lower
-layer defined so far, and identifies the parts that depend on 802.11
+802.11.  This document defines it over IEEE 802.11 and over
+IEEE 802.15.4.  It identifies the parts that depend on the lower layer
 ({{scope}}), so that other lower layers can be defined later without
 changing the rest.
 
@@ -175,7 +172,7 @@ existing option misses at least one of these conditions:
   duplicate detection across restarts, and it leaves key management
   to upper layers.  The protocols commonly used above it for device
   control, Thread and Zigbee, are licensed to their members.
-  ta-link could use it as a lower layer ({{scope}}).
+  ta-link can use it as a lower layer ({{over-154}}).
 * Low latency, but closed or restricted: Bluetooth Low Energy (used by
   BLE-MIDI {{BLE-MIDI}}) supports connection intervals down to 375
   microseconds since {{BT-CORE}}, but a product must be qualified by
@@ -226,7 +223,7 @@ reasons:
    which is small compared with the preamble and channel access.
 
 ta-link therefore sits directly on the link layer (in this document,
-the 802.11 MAC) and provides only
+the MAC of 802.11 or 802.15.4) and provides only
 what this use case needs.  Where devices are already on an IP
 network and the latency of that network is acceptable, IP-based
 protocols such as RTP-MIDI or Network MIDI 2.0 remain the better
@@ -246,12 +243,12 @@ Upper layer:
 
 Lower layer:
 : The link layer and physical layer that transmit and receive the
-  frames.  In this document, the IEEE 802.11 MAC and PHY
-  {{IEEE802.11}}.
+  frames.  In this document, the MAC and PHY of IEEE 802.11
+  {{IEEE802.11}} or of IEEE 802.15.4 {{IEEE802.15.4}}.
 
 Link address:
 : A 48-bit address that identifies a station on the lower layer.  Over
-  802.11, it is the MAC address.
+  802.11, it is the MAC address; for 802.15.4, see {{addr-154}}.
 
 Peer:
 : Another TLE, identified by its link address.
@@ -266,7 +263,8 @@ Group addressed frame:
 
 Link-layer acknowledgement (L-ACK):
 : An acknowledgement returned by the receiving station's link layer
-  for an individually addressed frame; over 802.11, the Ack frame.
+  for an individually addressed frame; over 802.11 and 802.15.4, the
+  Ack frame.
 
 Transport acknowledgement (T-ACK):
 : A ta-link ACK frame ({{ack-body}}) or a piggybacked acknowledgement
@@ -290,7 +288,8 @@ Network ID:
   same channel.
 
 Lifetime:
-: The time after which an acknowledged send is not attempted again.
+: The time, counted from the request to send, after which an
+  acknowledged send is not attempted again.
 
 ## Versions {#versions}
 
@@ -298,7 +297,7 @@ Three numbers are used, and they are independent of each other:
 
 Specification version:
 : The version of this specification as a document.  This document is
-  specification version 0.1.10.  Earlier private drafts called "v0.1"
+  specification version 0.1.11.  Earlier private drafts called "v0.1"
   to "v0.3" are 0.1.1 to 0.1.3.
 
 Wire version:
@@ -341,13 +340,14 @@ versions may be defined in a later specification.
 | (this document)               |  channel, events
 +-------------------------------+
 | lower layer                   |  requirements in Section 3;
-| (this document: IEEE 802.11)  |  this document defines 802.11
+| (this document: IEEE 802.11   |  802.11 in Sections 3.1 and 4,
+| or IEEE 802.15.4)             |  802.15.4 in Section 13
 +-------------------------------+
 ~~~
 {: title="Layering"}
 
-Only the following parts of this document depend on 802.11: the
-requirements of {{lower-80211}}; the MAC header ({{machdr}}) and the
+Sections 1 to 12 describe ta-link over 802.11.  In them, only the
+following parts depend on 802.11: the requirements of {{lower-80211}}; the MAC header ({{machdr}}) and the
 Category, OI, and Protocol Number fields ({{oi}}); the form of reception checks 1 and 6
 ({{rx}}); channel numbers; the defaults in {{constants}} that depend
 on the PHY rate (T_ack and the values derived from it) and the
@@ -355,9 +355,9 @@ maximum data length; and the example frames ({{examples}}).  The
 ta-link header and everything that follows it in a frame, and the
 procedures for acknowledgement, retransmission, duplicate detection,
 timing, channel moves, and busy announcements, do not depend on
-802.11.
+802.11.  {{over-154}} gives the corresponding parts for 802.15.4.
 
-A specification of ta-link over another lower layer would state: how
+A specification of ta-link over a further lower layer would state: how
 ta-link frames are carried and distinguished from other traffic,
 including where the Protocol Number ({{oi}}) is placed; how
 the 48-bit link addresses of the sender and the destination are
@@ -493,18 +493,12 @@ decision.
 ## Category, Organization Identifier, and Protocol Number {#oi}
 
 Category is 127 (Vendor Specific).  The Organization Identifier (OI)
-is 32:22:E5 (provisional).  It is a value from the Administratively
-Assigned Identifier (AAI) quadrant of the local address space of
-{{IEEE802c}} (the low four bits of the first octet are 0x2); the other
-bits were chosen at random.  It is not registered, so uniqueness is
-not guaranteed; frames of another protocol that happens to use the same
-value are discarded only if they fail the checks of {{rx}}.
-If a Company ID is obtained from the IEEE Registration Authority, it
-will replace this value.  Until then, this value is for experiments
-only and MUST NOT be used in products.
+is EA:2D:31, a Company ID (CID) assigned by the IEEE Registration
+Authority.  Versions of this document before 0.1.11 used the provisional
+value 32:22:E5; frames with it are discarded ({{rx}}).
 
 An OI identifies an organization, not a protocol.  The Protocol
-Number, the octet that follows the OI, identifies the protocol among
+Number, an octet placed next to the OI, identifies the protocol among
 those that use the same OI.  For ta-link it is 0x01.
 
 * The holder of the OI assigns Protocol Numbers.  A number MUST NOT be
@@ -512,11 +506,12 @@ those that use the same OI.  For ta-link it is 0x01.
 * The Protocol Number of ta-link does not change with the wire
   version.  Versions are given only by the Version field of the ta-link
   header ({{header}}).
-* The format of the octets after the Protocol Number, including how
-  versions are expressed, is defined by each protocol.
+* The format of the octets after the OI and the Protocol Number,
+  including how versions are expressed, is defined by each protocol.
 * The Protocol Number of ta-link is the same over any lower layer.  The
-  specification for a lower layer states where it is placed; over
-  802.11, it follows the OI.
+  specification for a lower layer states where it is placed: over
+  802.11, it follows the OI; over 802.15.4, it precedes the OI
+  ({{frame-154}}).
 
 A later wire version may change the Category (for example to the
 Vendor Specific Public Action frame) if experience with other 802.11
@@ -537,8 +532,8 @@ stations are not reliably delivered (see Open Issues).
 {: title="ta-link Header"}
 
 The header is 7 octets long.  It has no field that identifies ta-link:
-the lower layer does that (over 802.11, the OI and the Protocol
-Number, {{oi}}).
+the lower layer does that, by the OI and the Protocol Number
+({{oi}}).
 
 Version:
 : The wire version ({{versions}}).  This specification: 0x01.  A
@@ -636,10 +631,13 @@ Other subtypes are reserved and ignored on receipt.
 
 ## Length
 
-The maximum upper-layer data length is 1400 octets.  An implementation
+The maximum upper-layer data length is 1400 octets over 802.11, and 92
+octets over 802.15.4 ({{const-154}}).  An implementation
 MAY support a smaller maximum and MUST report it through the service
 interface.  For compatibility with transports limited to 250 octets,
-upper layers SHOULD keep data at 250 octets or less.
+upper layers SHOULD keep data at 250 octets or less.  An upper layer
+that is to work over any lower layer takes the maximum from the service
+interface.
 
 # Reception {#rx}
 
@@ -648,7 +646,7 @@ checked in this order:
 
 1. It is a ta-link frame of the lower layer: over 802.11, a
    Management Action frame with Category 127 and the OI and Protocol
-   Number of {{oi}}.
+   Number of {{oi}}; for 802.15.4, see {{rx-154}}.
 2. Version equals the receiver's wire version.  Frames discarded for
    this reason SHOULD be counted separately ({{mib}}).
 3. Type is DATA, ACK, or CTRL, and the reserved flag 0x10 is clear.
@@ -660,6 +658,7 @@ checked in this order:
 7. The frame is long enough for the header, the optional fields
    indicated by the flags, the Epoch field of DATA and CTRL, and the
    minimum body of its type.  For ACK, the list has a valid length ({{ack-body}}).
+   For CTRL, the minimum body is the Subtype octet.
 
 The following are not errors and are handled as stated:
 
@@ -667,6 +666,8 @@ The following are not errors and are handled as stated:
   ID 0xFFFF: no T-ACK is sent.
 * HA without AR: HA is ignored.
 * The reserved flags 0x20 and 0x80 and reserved CTRL subtypes: ignored.
+* A CTRL frame that is too short for the body of its subtype: the
+  Epoch field is processed, the rest is ignored.
 * DATA from a sender that is not a configured peer: delivered without
   duplicate detection, and, if AR is set, acknowledged immediately
   (deferred acknowledgement needs per-peer state).
@@ -899,8 +900,8 @@ The last case accepts a frame that is far behind as new, so that a
 sender whose sequence numbers jumped back for an unknown reason is not
 silenced for up to 32768 frames.  It would also accept an old
 retransmission as new.  To prevent that, a sender MUST NOT make an
-attempt after the first for a DATA frame once it has assigned more
-than 32 newer sequence numbers (to any destination); the send then
+attempt after the first for a DATA frame once it has assigned 32 or
+more newer sequence numbers (to any destination); the send then
 ends with NO_ACK.  Since the receiver has seen no number newer than
 the sender's latest, every retransmission falls inside the window.
 With the default T_ack, a retransmission is due within about 1 ms,
@@ -930,7 +931,11 @@ cannot match a new send.  Restarting a device normally takes longer
 than T_BACKSTOP; an implementation that can stop and start the TLE
 without restarting the device has to wait.
 
-# Timing
+# Timing {#timing}
+
+The values in this section are those for 802.11.  {{const-154}} gives
+those for 802.15.4.
+
 
 ## Clock {#clock}
 
@@ -996,8 +1001,8 @@ channel.  Channel numbers are those of the lower layer (over 802.11,
 ## Channel Move {#chmove}
 
 On request, a TLE sends a group addressed Channel move with the new
-channel and the delay, repeated a number of times chosen by the upper
-layer (default 3) with the same sequence number, and moves itself
+channel and the delay, a number of times in total chosen by the upper layer (default 3), with
+the same sequence number, and moves itself
 after the delay.  A receiving TLE signals CH_MOVE_ANNOUNCED.  Whether
 to move is decided by the upper layer; by default the receiver moves
 after the delay, and the upper layer can disable this.
@@ -1068,7 +1073,7 @@ devices without a wired console.
 | Name | Value |
 |---|---|
 | Wire version (Version field) | 0x01 |
-| OI | 32:22:E5 (provisional) |
+| OI | EA:2D:31 |
 | Protocol Number of ta-link | 0x01 |
 | Network ID "any" | 0xFFFF |
 | Maximum data length | 1400 octets (implementations may report less) |
@@ -1089,12 +1094,209 @@ devices without a wired console.
 | Transmit refusal time default | 1 s |
 {: title="Constants and Defaults"}
 
-The fields that carry the OI and the Protocol Number ({{oi}}) are
-defined for 802.11; the value of the Protocol Number is the same over
-any lower layer.  The defaults of T_ack, ACK_DELAY, E2E_WAIT,
+The Protocol Number is the same over any lower layer.  The defaults of T_ack, ACK_DELAY, E2E_WAIT,
 and T_BACKSTOP, and the maximum data length, are chosen for 802.11 at
-6 Mbit/s or faster; a specification for another lower layer may
-define other values.
+6 Mbit/s or faster; {{const-154}} gives the values for 802.15.4, and a
+specification for a further lower layer may define others.
+
+
+# ta-link over IEEE 802.15.4 {#over-154}
+
+This section defines ta-link over the 2.4 GHz O-QPSK PHY of
+{{IEEE802.15.4}}, which transmits at 250 kbit/s.  Everything in this
+document that is not identified as specific to 802.11 ({{scope}})
+applies unchanged, including the ta-link header, with the additions
+and values given here.  Devices on 802.11 and devices on 802.15.4 do
+not hear each other; a network uses one of them.
+
+Channels are the channel numbers 11 to 26 of this PHY.  Devices do not
+form or join a PAN: there is no coordinator, no beacon, and no
+association.
+
+## Frame {#frame-154}
+
+A ta-link frame is an 802.15.4 Data frame.  Its MAC payload starts
+with the Protocol Number and the OI ({{oi}}), followed by the ta-link
+header.
+
+~~~ ascii-art
++----+-----+-----+-------+--------+-------+----+---------+------+-----+
+| FC | Seq | PAN | Dest. | Source | Proto.| OI | ta-link | rest | FCS |
+|    |     | ID  |       |        | No.   |    | hdr     |      |     |
+| 2  |  1  |  2  | 8 / 2 |   8    |   1   | 3  |    7    | 0..  |  2  |
++----+-----+-----+-------+--------+-------+----+---------+------+-----+
+~~~
+{: title="Frame Layout over 802.15.4 (lengths in octets)"}
+
+| Field | Value |
+|---|---|
+| Frame Control (FC) | Data frame, frame version 0b01, PAN ID compression, no MAC security, no frame pending. Acknowledgement request (AR): see below |
+| Sequence Number (Seq) | Starts at a random value and is incremented by one for each frame that the TLE hands to the lower layer, also for a further attempt. A retransmission by the link layer keeps the value. Not used by ta-link |
+| PAN ID | The value of the Network ID field of the ta-link header. Only this one PAN ID is present, also when it is 0xFFFF |
+| Destination | Individually addressed: extended address of the peer. Group addressed: short address 0xFFFF |
+| Source | Extended address of the sending TLE |
+{: title="MAC Header Fields over 802.15.4"}
+
+The AR bit of the Frame Control field asks the link layer of the
+receiver for an L-ACK.  It is not the AR flag of ta-link.  It MUST be 1
+in individually addressed DATA frames, and MUST be 0 in ACK
+frames and in group addressed frames.  L-ACKs for ACK frames would only
+use airtime, because a lost T-ACK is recovered by a retransmission of
+the DATA frame.
+
+The Protocol Number is placed before the OI, unlike over 802.11,
+because its value, 0x01, is in the range that {{RFC4944}} reserves for
+frames that are not 6LoWPAN frames.  A 6LoWPAN node on the same PAN ID
+therefore discards ta-link frames.
+
+A TLE sets the PAN ID of its radio to its own Network ID; otherwise the
+radio may discard frames for it and return no L-ACK.  A frame with the
+PAN ID 0xFFFF contains no Source PAN ID field either; a MAC service that
+adds one cannot be used for these frames.
+
+## Addresses {#addr-154}
+
+Link addresses are 48 bits long, as over 802.11.  In the MAC header, a
+link address is carried as an extended (64-bit) address with the octets
+0xFF and 0xFE inserted after its third octet: 02:00:00:00:00:01 becomes
+02:00:00:FF:FE:00:00:01.  Like the other fields of the MAC header, it is transmitted with the least
+significant octet first.
+
+A TLE sets the extended address of its radio to this form of its own
+link address.  If the device has no 48-bit address assigned to it, it
+chooses one at random with the "locally administered" bit set and the
+"group" bit clear, and keeps it.  A receiver MUST discard frames whose
+source address does not have this form, and otherwise removes the two
+octets.
+
+## Reception {#rx-154}
+
+The checks of {{rx}} apply, with these forms of checks 1 and 6:
+
+* Check 1: the frame is a Data frame with frame version 0b01, with PAN ID
+  compression, without MAC security, with an extended source address of the form in
+  {{addr-154}}, and its MAC payload starts with the Protocol Number and
+  the OI of {{oi}}, in this order.
+* Check 6: the destination address is the extended address of the
+  receiver or the short address 0xFFFF.
+
+The PAN ID allows the radio to discard frames of other networks before
+the TLE sees them.  The decision is made with the Network ID field
+(check 5).  The PAN ID 0xFFFF is received by all devices, as the
+Network ID 0xFFFF requires.
+
+## Length
+
+A frame has at most 127 octets from the Frame Control field to the FCS.
+The maximum upper-layer data length is therefore 92 octets, or 88 when
+the Timestamp field is present.  A sender uses the Piggybacked ACK field
+only if the frame stays within the limit.  ta-link does not divide data
+into several frames.
+
+## Channel Access
+
+A TLE SHOULD check that the channel is clear before it transmits a
+frame, by the clear channel assessment of {{IEEE802.15.4}}.  This
+applies to all frames of ta-link, but not to L-ACKs, which the radio
+sends by itself.
+
+* The channel is checked at once, without a random delay, before the
+  first attempt of a send and before every frame that is not a further
+  attempt: ACK frames, each repetition of a CTRL frame, and DATA frames
+  without the AR flag of ta-link.
+* A further attempt of a send starts with a random delay, also after an
+  L-ACK failure.
+* When the channel is busy, the TLE waits for a random delay and checks
+  again.
+* A random delay is a random number of backoff periods, between 0 and
+  2^BE - 1.  A backoff period is 320 microseconds.  BE is 2 for the
+  first random delay of each transmission, and increases by one for each further
+  one, up to 4.
+* When the channel was busy five times for one transmission, the frame
+  is not transmitted.
+  For an attempt of an acknowledged send, this counts as a failed
+  attempt, and the next attempt follows without waiting for an
+  acknowledgement; it is not reported as TX_FAIL.  Other frames are
+  dropped; the result of a DATA frame without the AR flag of ta-link
+  is still SENT.
+
+Leaving out the delay before the first attempt lowers the latency by
+about 1 ms on average compared with the default of {{IEEE802.15.4}}.
+Senders that start at the same moment collide on their first attempt;
+the delay before the next one usually separates them.
+
+Between two frames that it transmits, a TLE keeps the interframe space
+that {{IEEE802.15.4}} requires.  It is 640 microseconds after a frame of
+more than 18 octets for which no L-ACK is requested.
+
+Some radios cannot receive while they check the channel, and miss a
+frame that starts at that moment.  Frequent checks therefore cost frames
+of the peer.
+
+The lower layer MUST complete each frame, or give it up, within
+T_BACKSTOP after the TLE has handed it over.  A TLE therefore hands over
+a frame only when the previous one is complete.  When several frames
+wait, ACK frames SHOULD be handed over first; an ACK frame that waits
+behind long DATA frames arrives after E2E_WAIT and causes a
+retransmission.  With the values above,
+one transmission takes at most about 23 ms, so the link layer SHOULD
+make at most one retransmission of its own per attempt.
+
+## Acknowledgement {#ack-154}
+
+The radio of the receiver returns the L-ACK by itself.  Radios of this
+kind usually report whether it arrived, so link-assisted mode is the
+usual mode ({{modes}}).
+
+The L-ACK contains only the 8-bit sequence number of the MAC header and
+no address.  A sender can therefore take an L-ACK for a frame of another
+sender for its own.  The rules of {{la-result}} cover this case.
+
+A frame of maximum length occupies the channel for several
+milliseconds, and an ACK frame can be delayed by that time or by other
+networks.  Waits that are too short cause retransmissions of data that
+has arrived; these occupy the channel further and can keep it congested.
+Two rules therefore apply in both modes:
+
+* E2E_WAIT and T_ack use the values of {{const-154}}.
+* The wait for a T-ACK SHOULD be doubled with each further attempt of
+  the same send, up to 8 times the value for the first attempt.
+
+In immediate mode, the following applies in addition:
+
+* The receiver sends the T-ACK after its radio has finished sending the
+  L-ACK.
+* The sender counts T_ack from the end of its last transmission of the
+  DATA frame, not from the request, because a frame of maximum length
+  alone occupies the channel for 4.3 ms.  If the lower layer reports
+  completion only after the L-ACK or its timeout, the sender MAY count
+  from that report.  Round-trip samples for T_ack ({{tack}}) are
+  measured from the same point.
+* If the lower layer reports nothing within T_BACKSTOP, the attempt has
+  failed.
+* A sender SHOULD NOT send another DATA frame to a peer while it waits
+  for a T-ACK from that peer, because the T-ACK could not be sent in
+  time.  Sending to another peer meanwhile can also cause an unnecessary
+  retransmission; whether to wait for that reason is a local choice.
+
+## Values {#const-154}
+
+These values replace those of {{timing}} and {{constants}}.  The other
+values are the same as over 802.11.
+
+| Name | Value over 802.15.4 |
+|---|---|
+| Maximum data length | 92 octets (88 with Timestamp) |
+| T_ack default | 3500 microseconds, counted as in {{ack-154}} |
+| ACK_DELAY | 8 ms |
+| E2E_WAIT initial | ACK_DELAY + 22 ms |
+| E2E_WAIT bounds | ACK_DELAY + 15 ms to 90 ms, before doubling |
+| T_BACKSTOP | 60 ms |
+{: title="Constants and Defaults over 802.15.4"}
+
+They were derived from the airtime of the frames and checked with two
+devices on the same desk ({{impl-status}}).  They have not been checked
+with more devices or over longer distances.
 
 # Implementation Status {#impl-status}
 {:removeInRFC="true"}
@@ -1106,17 +1308,19 @@ described in {{RFC7942}}.
 Reference implementation:
 : Available at
   <eref target="https://github.com/tadfmac/ta-link" brackets="angle"/>
-  under the Apache License 2.0.  Release 0.1.2 implements this
-  version (0.1.10).  It has been checked with unit tests, which
-  include the example frames in {{examples}}, but not yet over the
-  air.  Release 0.1.1 implements 0.1.8, whose frames have no Protocol
+  under the Apache License 2.0.  Releases 0.1.2 and 0.1.3
+  implement 0.1.10, whose frames over 802.11 differ from this version only
+  in the value of the OI.  They have been checked with unit tests, which include the
+  802.11 example frames in {{examples}}; release 0.1.3 has also been
+  tested over the air between an ESP32-S3 and an ESP32-C6 and an
+  ESP32-C3, but not on Linux.  Release 0.1.1 implements 0.1.8, whose frames have no Protocol
   Number ({{oi}}); frames in that format were exchanged between two
   ESP32-C6 and between an ESP32-C6 and Linux (MT7612U), in both
   directions (2026-12-24).  Release 0.1.0 implements 0.1.6.  The
   measurements in this section were made with the format of 0.1.6,
   unless stated otherwise.  The implementation consists of a C99 core
   with no operating system dependency, with two hardware
-  abstraction layers.  The ESP32 layer supports ESP32-C6 and ESP32-S3
+  abstraction layers.  The ESP32 layer supports ESP32-C6, ESP32-S3, and ESP32-C3
   (ESP-IDF 5.5.4; Arduino esp32 core 3.3.8); it uses non-public Wi-Fi
   driver functions for reception and is therefore pinned to that
   ESP-IDF version and those chips; this does not affect the protocol.
@@ -1168,6 +1372,19 @@ Upper layer:
   either.  These are measurements of one setup, not a general
   comparison.
 
+802.15.4:
+: An experimental version of the reference implementation, not released,
+  runs {{over-154}} on an ESP32-C6 and an EFR32MG24: the same core with a
+  lower layer for each radio.  The two were tested on the same desk, in
+  both modes (2026-12-30).  With 10 octets of data every 25 ms, the round
+  trip of a message and its reply was 5.5 ms in the median measured at the
+  ESP32-C6 and 4.8 ms measured at the EFR32MG24, which reports reception
+  earlier; with 92 octets, 10.7 ms and 10.2 ms.  Without added loss, the
+  loads tested up to 92 octets every 25 ms from both sides were delivered
+  completely; 10 octets every 7 ms from both sides exceeded what the
+  channel carried.  With 10 % and 30 % of the received frames discarded on
+  purpose, no data was delivered twice.
+
 Conformance:
 : The reference implementation sends and accepts Version 0x01 only,
   applies the reception
@@ -1202,7 +1419,8 @@ can transmit frames that receivers accept.  In particular:
 
 * Link-layer acknowledgements: the 802.11 Ack is not authenticated
   either.  With early result ({{la-result}}), a forged or misdirected
-  L-ACK makes the sender report DELIVERED before the T-ACK.
+  L-ACK makes the sender report DELIVERED before the T-ACK.  The same
+  holds for the Ack of 802.15.4, which does not even contain an address.
 * Denial of service: jamming and congestion of the shared 2.4 GHz band
   cannot be prevented by any protocol at this layer.
 * Traffic analysis: addresses, Network ID, and the size and timing of
@@ -1234,7 +1452,7 @@ designed to resist fingerprinting.  What an observer in radio range
 learns:
 
 * The MAC addresses of the sender and the receiver.  Any 802.11 frame
-  exposes them; how they are chosen does not
+  exposes them, and so does any ta-link frame over 802.15.4; how they are chosen does not
   prevent an observer present during use from seeing them.
 * The Network ID and the wire version, which reveal that ta-link, and
   possibly which upper layer, is in use.
@@ -1293,7 +1511,7 @@ D0 00 00 00              Frame Control, Duration
 02 00 00 00 00 01        Address 2 = sender
 02 00 00 00 00 01        Address 3 = sender
 xx xx                    Sequence Control
-7F 32 22 E5 01           Category 127, OI, Protocol Number
+7F EA 2D 31 01           Category 127, OI, Protocol Number
 01 01 41 4C 4D 34 12     Version, DATA, AR|HA, Net, Seq
 5A                       Epoch
 90 3C 64                 Data
@@ -1303,7 +1521,7 @@ Deferred ACK for two DATA frames (Address 1 = 02:00:00:00:00:01,
 Address 2 = Address 3 = 02:00:00:00:00:02):
 
 ~~~
-7F 32 22 E5 01
+7F EA 2D 31 01
 01 02 00 4C 4D 34 12     Version, ACK, no flags, Net, 0x1234
 35 12                    0x1235
 ~~~
@@ -1311,9 +1529,38 @@ Address 2 = Address 3 = 02:00:00:00:00:02):
 Group addressed Busy of 14 ms (Address 1 = Address 3 = broadcast):
 
 ~~~
-7F 32 22 E5 01
+7F EA 2D 31 01
 01 03 00 4C 4D 36 12     Version, CTRL, no flags, Net, Seq 0x1236
 5A 02 0E 00              Epoch, Busy, 14 ms
+~~~
+
+The DATA frame above over 802.15.4, with MAC sequence number 0x10
+({{frame-154}}):
+
+~~~
+61 DC 10                 Frame Control, MAC Sequence Number
+4C 4D                    PAN ID
+02 00 00 FE FF 00 00 02  Destination
+01 00 00 FE FF 00 00 02  Source
+01 EA 2D 31              Protocol Number, OI
+01 01 41 4C 4D 34 12     Version, DATA, AR|HA, Net, Seq
+5A                       Epoch
+90 3C 64                 Data
+2D C3                    FCS
+~~~
+
+The group addressed Busy above over 802.15.4, with MAC sequence number
+0x11:
+
+~~~
+41 D8 11                 Frame Control, MAC Sequence Number
+4C 4D                    PAN ID
+FF FF                    Destination
+01 00 00 FE FF 00 00 02  Source
+01 EA 2D 31              Protocol Number, OI
+01 03 00 4C 4D 36 12     Version, CTRL, no flags, Net, Seq 0x1236
+5A 02 0E 00              Epoch, Busy, 14 ms
+C6 4F                    FCS
 ~~~
 
 # Design Rationale and Impact on the Upper Layer
@@ -1334,6 +1581,9 @@ Group addressed Busy of 14 ms (Address 1 = Address 3 = broadcast):
 | W per peer, R reserved slots | Fixed memory; unresponsive peers do not block others | "Full" refusals when many peers are slow |
 | 7-octet header, no Magic field (new in 0.1.8) | T-ACK for one DATA 4 octets shorter (84 to 76 microseconds at 6 Mbit/s); DATA 1 octet shorter | The lower layer has to identify ta-link frames and report exact lengths. Not interoperable with 0.1.7 and earlier |
 | Protocol Number separate from the Version field (new in 0.1.9) | None directly; another protocol can use the same OI, and each protocol numbers its versions without consulting the others | 1 octet per frame: 0 or 4 microseconds at 6 Mbit/s (T-ACK for one DATA: 76 to 80). Not interoperable with 0.1.8 |
+| 802.15.4: Protocol Number and OI at the start of the payload, not in an Information Element (new in 0.1.11) | Radios return the L-ACK in hardware, and the frame is 4 octets shorter | A frame of another protocol that starts with the same 4 octets cannot be told apart |
+| 802.15.4: no random delay before the first attempt (new in 0.1.11) | About 1 ms less latency | Senders that start together collide once |
+| 802.15.4: data of at most 92 octets (new in 0.1.11) | - | The upper layer has to split or shorten longer messages |
 | Sender epoch | No loss after a peer restart; restarts are signalled | 1 octet per DATA and CTRL |
 | Busy announcement | Sends during a suspension are deferred, not wasted | Only peers that hear it benefit |
 | Clock treated as stopped when it goes back | Operation continues after a time-source fault | Internal time differs from the source |
@@ -1361,8 +1611,8 @@ Group addressed Busy of 14 ms (Address 1 = Address 3 = broadcast):
 * ACK_DELAY near 0: more ACK frames, collapse under load.
 * Authenticated encryption in the transport (0.1.5 to 0.1.9): it added
   a handshake, key handling, and about 160 microseconds per radio round
-  trip on an ESP32.  It was removed to keep the protocol small; an
-  extension can be defined separately ({{flags}}).
+  trip on an ESP32.  It was removed, among other reasons, to keep the
+  protocol small; an extension can be defined separately ({{flags}}).
 * Assigning values of the Version field to other protocols that use
   the same OI: one octet shorter, but every new version of each
   protocol would have to be coordinated with all the others, and a
@@ -1371,10 +1621,7 @@ Group addressed Busy of 14 ms (Address 1 = Address 3 = broadcast):
 
 # Open Issues
 
-1. The Organization Identifier: a locally administered value is not
-   sanctioned by {{IEEE802c}} as an OI.  It is to be
-   replaced by a Company ID from the IEEE Registration Authority.
-   Until then the value is for experiments only.
+1. (Resolved in 0.1.11: the Organization Identifier is a Company ID.)
 2. Power saving (wake windows) and retries to sleeping peers.
 3. Per-peer PHY rate.
 4. An independently written implementation and interoperability
@@ -1395,11 +1642,13 @@ Group addressed Busy of 14 ms (Address 1 = Address 3 = broadcast):
     implementations, not by one platform, and may lead to a new wire
     version ({{oi}}).
 11. Retransmission budget and back-off under congestion ({{RFC8085}}).
-12. Other lower layers: only 802.11 is defined.  Link addresses are
-    kept at 48 bits so that a device attached to two lower layers
-    could relay frames between them; a lower layer whose stations have
-    only 64-bit addresses needs a mapping.  Whether such relaying
-    belongs in ta-link or in the upper layer is open.
+12. 802.15.4: the values of {{const-154}} and the rules for channel
+    access need tests with more than two devices, over longer distances,
+    and near Zigbee and Thread networks.  A faster PHY may be added later.
+13. Other lower layers: link addresses are kept at 48 bits so that a
+    device attached to two lower layers could relay frames between
+    them.  Whether such relaying belongs in ta-link or in the upper
+    layer is open.
 
 # Change Log
 {:removeInRFC="true"}
@@ -1489,6 +1738,18 @@ Group addressed Busy of 14 ms (Address 1 = Address 3 = broadcast):
   The SEC flag (0x10) is reserved, and frames in which it is set are
   discarded.  Security and Privacy Considerations are rewritten.
   Frames and procedures without SEC are unchanged; the wire version is
+  unchanged.
+
+0.1.11 (2026-12-30):
+: ta-link over IEEE 802.15.4 added ({{over-154}}), with example frames
+  and design decisions.  Corrected the window rule of {{dup}}: a
+  retransmission is not allowed after 32 or more newer sequence numbers;
+  the text said more than 32, with which a receiver could deliver a frame
+  twice.  Clarified that the lifetime is counted from the request, that
+  the number of Channel move frames is the total, and how short CTRL
+  frames are handled.  The OI is now the Company ID EA:2D:31 instead of the
+  provisional 32:22:E5, so frames do not interoperate with 0.1.10 and
+  earlier.  Nothing else changes in frames over 802.11; the wire version is
   unchanged.
 
 # Acknowledgments
