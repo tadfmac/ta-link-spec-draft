@@ -22,7 +22,7 @@ This is the **editor's copy** of an individual Internet-Draft, written in the IE
 | Wire version (Version field) | 1 (0x01) |
 | Intended status | Experimental |
 
-Each specification version is tagged in this repository (for example `v0.1.5`). The wire version changes only when frames become incompatible (Section 1.4). In 0.1.8 the frame format changed and the wire version was numbered again from 1. In 0.1.9 (not published here) a Protocol Number was added to each frame, so 0.1.10 does not interoperate with 0.1.8 and earlier, although the wire version is still 1. In 0.1.11 the provisional Organization Identifier was replaced by the Company ID EA:2D:31, so 0.1.11 does not interoperate with 0.1.10 and earlier either (see the Change Log). The published releases of the reference implementation still use the provisional identifier.
+Each specification version is tagged in this repository (for example `v0.1.5`). The wire version changes only when frames become incompatible (Section 1.4). In 0.1.8 the frame format changed and the wire version was numbered again from 1. In 0.1.9 (not published here) a Protocol Number was added to each frame, so 0.1.10 does not interoperate with 0.1.8 and earlier, although the wire version is still 1. In 0.1.11 the provisional Organization Identifier was replaced by the Company ID EA:2D:31, so 0.1.11 does not interoperate with 0.1.10 and earlier either (see the Change Log). The reference implementation uses it from release 0.1.4.
 
 ## Files
 
@@ -85,7 +85,7 @@ ta-link は、フレームの暗号化も認証もしません。保護が必要
 - ワイヤーバージョン（バージョンフィールド）：1（0x01）
 - 想定する位置付け：Experimental（実験的）
 
-このリポジトリには、仕様バージョンごとにタグ（例：`v0.1.5`）を付けます。ワイヤーバージョンは、フレームの互換性がなくなるときだけ変わります（1.4 節）。0.1.8 でフレームフォーマットを変え、ワイヤーバージョンを 1 から付け直しました。0.1.9（ここでは公開していません）で、フレームにプロトコル番号を追加しました。そのため、ワイヤーバージョンは 1 のままですが、0.1.10 は 0.1.8 以前と相互運用できません。0.1.11 では、仮の組織識別子を Company ID の EA:2D:31 に替えました。そのため、0.1.11 も 0.1.10 以前とは相互運用できません（付録 E の変更履歴を参照）。公開中のリファレンス実装は、まだ仮の識別子を使っています。
+このリポジトリには、仕様バージョンごとにタグ（例：`v0.1.5`）を付けます。ワイヤーバージョンは、フレームの互換性がなくなるときだけ変わります（1.4 節）。0.1.8 でフレームフォーマットを変え、ワイヤーバージョンを 1 から付け直しました。0.1.9（ここでは公開していません）で、フレームにプロトコル番号を追加しました。そのため、ワイヤーバージョンは 1 のままですが、0.1.10 は 0.1.8 以前と相互運用できません。0.1.11 では、仮の組織識別子を Company ID の EA:2D:31 に替えました。そのため、0.1.11 も 0.1.10 以前とは相互運用できません（付録 E の変更履歴を参照）。リファレンス実装は、リリース 0.1.4 から、この識別子を使っています。
 
 ### ファイル
 
