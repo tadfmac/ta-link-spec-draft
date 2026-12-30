@@ -1312,8 +1312,9 @@ described in {{RFC7942}}.
 Reference implementation:
 : Available at
   <eref target="https://github.com/tadfmac/ta-link" brackets="angle"/>
-  under the Apache License 2.0.  Release 0.1.4 implements this
-  version over 802.11.  It has been checked with unit tests, which include
+  under the Apache License 2.0.  Release 0.1.5 implements this
+  version over 802.11 and over 802.15.4.  Its 802.11 part is that of
+  release 0.1.4, which has been checked with unit tests, which include
   the 802.11 example frames in {{examples}}, and tested over the air
   between an ESP32-S3, an ESP32-C6, an ESP32-C3, and Linux (MT7612U),
   one of each, in all pairs (2026-12-30).  In immediate mode, a T-ACK arrived about 0.8 ms
@@ -1378,15 +1379,18 @@ Upper layer:
   comparison.
 
 802.15.4:
-: An experimental version of the reference implementation, not released,
-  runs {{over-154}} on an ESP32-C6 and an EFR32MG24: the same core with a
-  lower layer for each radio.  The two were tested on the same desk, in
+: Release 0.1.5 of the reference implementation runs {{over-154}} on an
+  ESP32-C6 and an EFR32MG24: the same core with a lower layer for each
+  radio.  It has been tested between one of each on the same desk
+  (2026-12-30).  The measurements below were made with an experimental
+  version before it, with the same values; the round trips of the release
+  differ by 0.1 ms or less.  The two devices were tested on the same desk, in
   both modes (2026-12-30).  With 10 octets of data every 25 ms, the round
   trip of a message and its reply was 5.5 ms in the median measured at the
   ESP32-C6 and 4.8 ms measured at the EFR32MG24, which reports reception
   earlier; with 92 octets, 10.7 ms and 10.2 ms.  Without added loss, the
-  loads tested up to 92 octets every 25 ms from both sides were delivered
-  completely; 10 octets every 7 ms from both sides exceeded what the
+  loads tested up to 92 octets every 25 ms from both sides, without
+  replies, were delivered completely; 10 octets every 7 ms from both sides exceeded what the
   channel carried.  With 10 % and 30 % of the received frames discarded on purpose, no data was delivered twice.
 : With three devices (two ESP32-C6 and one EFR32MG24) on the same desk,
   each sent 10 octets to the next one and got a reply, all at the same
