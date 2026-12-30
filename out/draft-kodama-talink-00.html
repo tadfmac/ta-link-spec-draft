@@ -2814,9 +2814,9 @@ attempt after the first for a DATA frame once it has assigned 32 or
 more newer sequence numbers (to any destination); the send then
 ends with NO_ACK.  Since the receiver has seen no number newer than
 the sender's latest, every retransmission falls inside the window.
-With the default T_ack, a retransmission is due within about 1 ms,
-so this limit matters only for senders that assign more than about
-30 numbers per millisecond.<a href="#section-7-3" class="pilcrow">¶</a></p>
+With the default T_ack, a retransmission is due within 2.5 ms, so this
+limit matters only for senders that assign more than about 12 numbers
+per millisecond.<a href="#section-7-3" class="pilcrow">¶</a></p>
 <p id="section-7-4">A TLE chooses its epoch at random at each start and <span class="bcp14">MUST NOT</span> store it
 in non-volatile memory.  When a receiver sees a different epoch from a
 known sender, it <span class="bcp14">MUST</span> set the duplicate record for that sender to not
@@ -2864,8 +2864,12 @@ by a means that does not depend on that time source.<a href="#section-8.1-1" cla
         <h3 id="name-t_ack-and-jitter">
 <a href="#section-8.2" class="section-number selfRef">8.2. </a><a href="#name-t_ack-and-jitter" class="section-name selfRef">T_ack and Jitter</a>
         </h3>
-<p id="section-8.2-1">The default T_ack is 800 microseconds and can be set by the upper
-layer.  An implementation <span class="bcp14">MAY</span> adapt T_ack per peer from round-trip
+<p id="section-8.2-1">The default T_ack is 2000 microseconds and can be set by the upper
+layer.  It has to be longer than the time in which T-ACKs usually
+arrive: in the tests of <a href="#impl-status" class="auto internal xref">Section 14</a> this was about 0.8 ms at
+6 Mbit/s, and a T_ack of 0.8 ms caused
+more than one needless retransmission per exchange of a message and its
+reply.  An implementation <span class="bcp14">MAY</span> adapt T_ack per peer from round-trip
 samples (smoothed round-trip time plus four times its variation, as in
 <span>[<a href="#RFC6298" class="cite xref">RFC6298</a>]</span>), within configured bounds.<a href="#section-8.2-1" class="pilcrow">¶</a></p>
 <p id="section-8.2-2">Each wait for a T-ACK in immediate mode is extended by a uniformly
@@ -2895,7 +2899,7 @@ Samples are taken only from first attempts acknowledged without RT.<a href="#sec
 <p id="section-8.4-1">T-ACKs are returned by software, so a receiver whose processing is
 suspended (for example while writing non-volatile memory) returns
 none.  The longest suspension that does not cause NO_ACK in immediate
-mode is T_ack * (retry limit + 1), about 3.2 ms with the defaults.
+mode is T_ack * (retry limit + 1), about 8 ms with the defaults.
 Upper layers <span class="bcp14">SHOULD</span> perform long suspensions when not communicating.<a href="#section-8.4-1" class="pilcrow">¶</a></p>
 <p id="section-8.4-2">Before an unavoidable suspension, a TLE <span class="bcp14">MAY</span> send a group addressed
 Busy with the duration (default 2 repetitions, same sequence number),
@@ -3067,7 +3071,7 @@ devices without a wired console.<a href="#section-11-2" class="pilcrow">¶</a></
           </tr>
           <tr>
             <td class="text-left" rowspan="1" colspan="1">T_ack default</td>
-            <td class="text-left" rowspan="1" colspan="1">800 microseconds</td>
+            <td class="text-left" rowspan="1" colspan="1">2000 microseconds</td>
           </tr>
           <tr>
             <td class="text-left" rowspan="1" colspan="1">Jitter</td>
@@ -3451,12 +3455,14 @@ described in <span>[<a href="#RFC7942" class="cite xref">RFC7942</a>]</span>.<a 
         <dd style="margin-left: 1.5em" id="section-14-3.2">
           <p id="section-14-3.2.1">Available at
 <span>&lt;<a href="https://github.com/tadfmac/ta-link">https://github.com/tadfmac/ta-link</a>&gt;</span>
-under the Apache License 2.0.  Releases 0.1.2 and 0.1.3
-implement 0.1.10, whose frames over 802.11 differ from this version only
-in the value of the OI.  They have been checked with unit tests, which include the
-802.11 example frames in <a href="#examples" class="auto internal xref">Appendix A</a>; release 0.1.3 has also been
-tested over the air between an ESP32-S3 and an ESP32-C6 and an
-ESP32-C3, but not on Linux.  Release 0.1.1 implements 0.1.8, whose frames have no Protocol
+under the Apache License 2.0.  Release 0.1.4 implements this
+version over 802.11.  It has been checked with unit tests, which include
+the 802.11 example frames in <a href="#examples" class="auto internal xref">Appendix A</a>, and tested over the air
+between an ESP32-S3, an ESP32-C6, and Linux (MT7612U), one of each, in
+all pairs (2026-12-30).  In immediate mode, a T-ACK arrived about 0.8 ms
+after the request in the median.  Releases 0.1.2 and 0.1.3 implement
+0.1.10, whose frames over 802.11 differ only in the value of the OI;
+release 0.1.3 was also tested on an ESP32-C3.  Release 0.1.1 implements 0.1.8, whose frames have no Protocol
 Number (<a href="#oi" class="auto internal xref">Section 4.4</a>); frames in that format were exchanged between two
 ESP32-C6 and between an ESP32-C6 and Linux (MT7612U), in both
 directions (2026-12-24).  Release 0.1.0 implements 0.1.6.  The
@@ -3981,8 +3987,8 @@ C6 4F                    FCS
             <td class="text-left" rowspan="1" colspan="1">Can collapse under heavy load</td>
           </tr>
           <tr>
-            <td class="text-left" rowspan="1" colspan="1">T_ack 800 microseconds, interval not increased</td>
-            <td class="text-left" rowspan="1" colspan="1">Fast recovery (about 0.8 ms per retry)</td>
+            <td class="text-left" rowspan="1" colspan="1">T_ack 2000 microseconds (800 before 0.1.11), interval not increased</td>
+            <td class="text-left" rowspan="1" colspan="1">Few needless retransmissions; recovery in about 2 ms per retry</td>
             <td class="text-left" rowspan="1" colspan="1">The upper layer limits load</td>
           </tr>
           <tr>
@@ -4091,7 +4097,7 @@ layers.<a href="#appendix-C-1.4.1" class="pilcrow">¶</a></p>
           <p id="appendix-C-1.6.1">Short addresses assigned at join time: assignment is policy.<a href="#appendix-C-1.6.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-C-1.7">
-          <p id="appendix-C-1.7.1">Increasing retry interval by default: 12 ms instead of 3.2 ms to give
+          <p id="appendix-C-1.7.1">Increasing retry interval by default: 30 ms instead of 8 ms to give
 up after 3 retries; kept as an option.<a href="#appendix-C-1.7.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-C-1.8">
@@ -4305,7 +4311,9 @@ twice.  Clarified that the lifetime is counted from the request, that
 the number of Channel move frames is the total, and how short CTRL
 frames are handled.  The OI is now the Company ID EA:2D:31 instead of the
 provisional 32:22:E5, so frames do not interoperate with 0.1.10 and
-earlier.  Nothing else changes in frames over 802.11; the wire version is
+earlier.  The default T_ack over 802.11 is 2000 microseconds instead of
+800, which was shorter than many T-ACKs take and caused needless
+retransmissions.  Nothing else changes in frames over 802.11; the wire version is
 unchanged.<a href="#appendix-E-2.22.1" class="pilcrow">¶</a></p>
 </dd>
       <dd class="break"></dd>

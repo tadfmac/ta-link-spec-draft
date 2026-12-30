@@ -904,9 +904,9 @@ attempt after the first for a DATA frame once it has assigned 32 or
 more newer sequence numbers (to any destination); the send then
 ends with NO_ACK.  Since the receiver has seen no number newer than
 the sender's latest, every retransmission falls inside the window.
-With the default T_ack, a retransmission is due within about 1 ms,
-so this limit matters only for senders that assign more than about
-30 numbers per millisecond.
+With the default T_ack, a retransmission is due within 2.5 ms, so this
+limit matters only for senders that assign more than about 12 numbers
+per millisecond.
 
 A TLE chooses its epoch at random at each start and MUST NOT store it
 in non-volatile memory.  When a receiver sees a different epoch from a
@@ -948,8 +948,12 @@ by a means that does not depend on that time source.
 
 ## T_ack and Jitter {#tack}
 
-The default T_ack is 800 microseconds and can be set by the upper
-layer.  An implementation MAY adapt T_ack per peer from round-trip
+The default T_ack is 2000 microseconds and can be set by the upper
+layer.  It has to be longer than the time in which T-ACKs usually
+arrive: in the tests of {{impl-status}} this was about 0.8 ms at
+6 Mbit/s, and a T_ack of 0.8 ms caused
+more than one needless retransmission per exchange of a message and its
+reply.  An implementation MAY adapt T_ack per peer from round-trip
 samples (smoothed round-trip time plus four times its variation, as in
 {{RFC6298}}), within configured bounds.
 
@@ -972,7 +976,7 @@ Samples are taken only from first attempts acknowledged without RT.
 T-ACKs are returned by software, so a receiver whose processing is
 suspended (for example while writing non-volatile memory) returns
 none.  The longest suspension that does not cause NO_ACK in immediate
-mode is T_ack * (retry limit + 1), about 3.2 ms with the defaults.
+mode is T_ack * (retry limit + 1), about 8 ms with the defaults.
 Upper layers SHOULD perform long suspensions when not communicating.
 
 Before an unavoidable suspension, a TLE MAY send a group addressed
@@ -1077,7 +1081,7 @@ devices without a wired console.
 | Protocol Number of ta-link | 0x01 |
 | Network ID "any" | 0xFFFF |
 | Maximum data length | 1400 octets (implementations may report less) |
-| T_ack default | 800 microseconds |
+| T_ack default | 2000 microseconds |
 | Jitter | 0 to T_ack/4, uniform |
 | Retry limit, suggested default | 3 |
 | ACK_DELAY | 2000 microseconds |
@@ -1308,12 +1312,14 @@ described in {{RFC7942}}.
 Reference implementation:
 : Available at
   <eref target="https://github.com/tadfmac/ta-link" brackets="angle"/>
-  under the Apache License 2.0.  Releases 0.1.2 and 0.1.3
-  implement 0.1.10, whose frames over 802.11 differ from this version only
-  in the value of the OI.  They have been checked with unit tests, which include the
-  802.11 example frames in {{examples}}; release 0.1.3 has also been
-  tested over the air between an ESP32-S3 and an ESP32-C6 and an
-  ESP32-C3, but not on Linux.  Release 0.1.1 implements 0.1.8, whose frames have no Protocol
+  under the Apache License 2.0.  Release 0.1.4 implements this
+  version over 802.11.  It has been checked with unit tests, which include
+  the 802.11 example frames in {{examples}}, and tested over the air
+  between an ESP32-S3, an ESP32-C6, and Linux (MT7612U), one of each, in
+  all pairs (2026-12-30).  In immediate mode, a T-ACK arrived about 0.8 ms
+  after the request in the median.  Releases 0.1.2 and 0.1.3 implement
+  0.1.10, whose frames over 802.11 differ only in the value of the OI;
+  release 0.1.3 was also tested on an ESP32-C3.  Release 0.1.1 implements 0.1.8, whose frames have no Protocol
   Number ({{oi}}); frames in that format were exchanged between two
   ESP32-C6 and between an ESP32-C6 and Linux (MT7612U), in both
   directions (2026-12-24).  Release 0.1.0 implements 0.1.6.  The
@@ -1573,7 +1579,7 @@ C6 4F                    FCS
 | Link-assisted mode with deferred T-ACK (new in 0.1.4) | Same timing as link-layer-only transports; does not collapse under load; in a stress test (two senders, about 4,000 frames per second), the delivered count matched the received count | One extra ACK frame about 2 ms later; false link successes cause retransmissions (2 to 3% of sends at about 1,000 frames per second, about 7% at about 4,000) |
 | T-ACK required after L-ACK success | Losses after the link layer are recovered | With early result, recovery is internal; unrecovered cases are only counted |
 | Immediate mode kept | Works without transmit status | Can collapse under heavy load |
-| T_ack 800 microseconds, interval not increased | Fast recovery (about 0.8 ms per retry) | The upper layer limits load |
+| T_ack 2000 microseconds (800 before 0.1.11), interval not increased | Few needless retransmissions; recovery in about 2 ms per retry | The upper layer limits load |
 | Jitter | Senders that failed together do not collide again | +0.1 ms average on retries |
 | NO_ACK means unknown | - | Resending after NO_ACK may create a duplicate (discarded) |
 | No encryption or authentication (0.1.10) | Shortest frames, lowest latency, and a small implementation; the upper layer can protect its data end to end | Anyone in range can read and forge frames ({{security}}) |
@@ -1605,7 +1611,7 @@ C6 4F                    FCS
   layers.
 * Destination field after the OI (0.1.3): duplicates Address 1.
 * Short addresses assigned at join time: assignment is policy.
-* Increasing retry interval by default: 12 ms instead of 3.2 ms to give
+* Increasing retry interval by default: 30 ms instead of 8 ms to give
   up after 3 retries; kept as an option.
 * In-order delivery: one retry would delay all later data.
 * ACK_DELAY near 0: more ACK frames, collapse under load.
@@ -1749,7 +1755,9 @@ C6 4F                    FCS
   the number of Channel move frames is the total, and how short CTRL
   frames are handled.  The OI is now the Company ID EA:2D:31 instead of the
   provisional 32:22:E5, so frames do not interoperate with 0.1.10 and
-  earlier.  Nothing else changes in frames over 802.11; the wire version is
+  earlier.  The default T_ack over 802.11 is 2000 microseconds instead of
+  800, which was shorter than many T-ACKs take and caused needless
+  retransmissions.  Nothing else changes in frames over 802.11; the wire version is
   unchanged.
 
 # Acknowledgments
