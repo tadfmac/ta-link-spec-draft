@@ -3458,11 +3458,10 @@ described in <span>[<a href="#RFC7942" class="cite xref">RFC7942</a>]</span>.<a 
 under the Apache License 2.0.  Release 0.1.4 implements this
 version over 802.11.  It has been checked with unit tests, which include
 the 802.11 example frames in <a href="#examples" class="auto internal xref">Appendix A</a>, and tested over the air
-between an ESP32-S3, an ESP32-C6, and Linux (MT7612U), one of each, in
-all pairs (2026-12-30).  In immediate mode, a T-ACK arrived about 0.8 ms
+between an ESP32-S3, an ESP32-C6, an ESP32-C3, and Linux (MT7612U),
+one of each, in all pairs (2026-12-30).  In immediate mode, a T-ACK arrived about 0.8 ms
 after the request in the median.  Releases 0.1.2 and 0.1.3 implement
-0.1.10, whose frames over 802.11 differ only in the value of the OI;
-release 0.1.3 was also tested on an ESP32-C3.  Release 0.1.1 implements 0.1.8, whose frames have no Protocol
+0.1.10, whose frames over 802.11 differ only in the value of the OI.  Release 0.1.1 implements 0.1.8, whose frames have no Protocol
 Number (<a href="#oi" class="auto internal xref">Section 4.4</a>); frames in that format were exchanged between two
 ESP32-C6 and between an ESP32-C6 and Linux (MT7612U), in both
 directions (2026-12-24).  Release 0.1.0 implements 0.1.6.  The
@@ -3578,23 +3577,40 @@ ESP32-C6 and 4.8 ms measured at the EFR32MG24, which reports reception
 earlier; with 92 octets, 10.7 ms and 10.2 ms.  Without added loss, the
 loads tested up to 92 octets every 25 ms from both sides were delivered
 completely; 10 octets every 7 ms from both sides exceeded what the
-channel carried.  With 10 % and 30 % of the received frames discarded on
-purpose, no data was delivered twice.<a href="#section-14-5.6.1" class="pilcrow">¶</a></p>
+channel carried.  With 10 % and 30 % of the received frames discarded on purpose, no data was delivered twice.<a href="#section-14-5.6.1" class="pilcrow">¶</a></p>
 </dd>
         <dd class="break"></dd>
-<dt id="section-14-5.7">Conformance:</dt>
+<dt id="section-14-5.7"></dt>
         <dd style="margin-left: 1.5em" id="section-14-5.8">
-          <p id="section-14-5.8.1">The reference implementation sends and accepts Version 0x01 only,
+          <p id="section-14-5.8.1">With three devices (two ESP32-C6 and one EFR32MG24) on the same desk,
+each sent 10 octets to the next one and got a reply, all at the same
+time.  With one such exchange per device every 50 ms, all were
+delivered; every 40 ms, 445 of 450; every 35 ms, 476 of 513.  After an
+overload, all were delivered again 1 s later at 60 ms.<a href="#section-14-5.8.1" class="pilcrow">¶</a></p>
+</dd>
+        <dd class="break"></dd>
+<dt id="section-14-5.9"></dt>
+        <dd style="margin-left: 1.5em" id="section-14-5.10">
+          <p id="section-14-5.10.1">With one ESP32-C6 about 5 m away, 92 octets every 40 ms with a reply
+were delivered in 799 of 800 cases on channels 20 and 25, and in 789
+of 800 on channel 15, where many more attempts failed at a similar signal
+strength, probably because of interference.  Farther away (distance
+not measured), at -96 to -102 dBm, 25 to 100 of 100 were delivered.<a href="#section-14-5.10.1" class="pilcrow">¶</a></p>
+</dd>
+        <dd class="break"></dd>
+<dt id="section-14-5.11">Conformance:</dt>
+        <dd style="margin-left: 1.5em" id="section-14-5.12">
+          <p id="section-14-5.12.1">The reference implementation sends and accepts Version 0x01 only,
 applies the reception
 checks of <a href="#rx" class="auto internal xref">Section 5</a>, and always uses the 0.1.4 addressing (Address 1 =
-destination; Address 3 = sender or broadcast).<a href="#section-14-5.8.1" class="pilcrow">¶</a></p>
+destination; Address 3 = sender or broadcast).<a href="#section-14-5.12.1" class="pilcrow">¶</a></p>
 </dd>
         <dd class="break"></dd>
-<dt id="section-14-5.9">Maturity:</dt>
-        <dd style="margin-left: 1.5em" id="section-14-5.10">
-          <p id="section-14-5.10.1">Experimental.  One implementation of the core on two platforms; the
+<dt id="section-14-5.13">Maturity:</dt>
+        <dd style="margin-left: 1.5em" id="section-14-5.14">
+          <p id="section-14-5.14.1">Experimental.  One implementation of the core on two platforms; the
 tests between them cover different chips, drivers, and processors,
-but not independently written code.<a href="#section-14-5.10.1" class="pilcrow">¶</a></p>
+but not independently written code.<a href="#section-14-5.14.1" class="pilcrow">¶</a></p>
 </dd>
       <dd class="break"></dd>
 </dl>

@@ -147,14 +147,14 @@ Internet-Draft                   ta-link                   December 2026
      13.7.  Values . . . . . . . . . . . . . . . . . . . . . . . . .  31
    14. Implementation Status . . . . . . . . . . . . . . . . . . . .  31
    15. Security Considerations . . . . . . . . . . . . . . . . . . .  34
-   16. Privacy Considerations  . . . . . . . . . . . . . . . . . . .  35
-   17. Regulatory and Coexistence Considerations . . . . . . . . . .  36
-   18. IANA Considerations . . . . . . . . . . . . . . . . . . . . .  36
-   19. References  . . . . . . . . . . . . . . . . . . . . . . . . .  36
-     19.1.  Normative References . . . . . . . . . . . . . . . . . .  36
+   16. Privacy Considerations  . . . . . . . . . . . . . . . . . . .  36
+   17. Regulatory and Coexistence Considerations . . . . . . . . . .  37
+   18. IANA Considerations . . . . . . . . . . . . . . . . . . . . .  37
+   19. References  . . . . . . . . . . . . . . . . . . . . . . . . .  37
+     19.1.  Normative References . . . . . . . . . . . . . . . . . .  37
      19.2.  Informative References . . . . . . . . . . . . . . . . .  37
    Appendix A.  Example Frames . . . . . . . . . . . . . . . . . . .  39
-   Appendix B.  Design Rationale and Impact on the Upper Layer . . .  40
+   Appendix B.  Design Rationale and Impact on the Upper Layer . . .  41
    Appendix C.  Alternatives Not Adopted . . . . . . . . . . . . . .  43
    Appendix D.  Open Issues  . . . . . . . . . . . . . . . . . . . .  44
    Appendix E.  Change Log . . . . . . . . . . . . . . . . . . . . .  45
@@ -1741,25 +1741,24 @@ Internet-Draft                   ta-link                   December 2026
       ta-link> under the Apache License 2.0.  Release 0.1.4 implements
       this version over 802.11.  It has been checked with unit tests,
       which include the 802.11 example frames in Appendix A, and tested
-      over the air between an ESP32-S3, an ESP32-C6, and Linux
-      (MT7612U), one of each, in all pairs (2026-12-30).  In immediate
-      mode, a T-ACK arrived about 0.8 ms after the request in the
-      median.  Releases 0.1.2 and 0.1.3 implement 0.1.10, whose frames
-      over 802.11 differ only in the value of the OI; release 0.1.3 was
-      also tested on an ESP32-C3.  Release 0.1.1 implements 0.1.8, whose
-      frames have no Protocol Number (Section 4.4); frames in that
-      format were exchanged between two ESP32-C6 and between an ESP32-C6
-      and Linux (MT7612U), in both directions (2026-12-24).  Release
-      0.1.0 implements 0.1.6.  The measurements in this section were
-      made with the format of 0.1.6, unless stated otherwise.  The
-      implementation consists of a C99 core with no operating system
-      dependency, with two hardware abstraction layers.  The ESP32 layer
-      supports ESP32-C6, ESP32-S3, and ESP32-C3 (ESP-IDF 5.5.4; Arduino
-      esp32 core 3.3.8); it uses non-public Wi-Fi driver functions for
-      reception and is therefore pinned to that ESP-IDF version and
-      those chips; this does not affect the protocol.  The Linux layer
-      uses a USB Wi-Fi adapter in monitor mode with frame injection
-      (mac80211).
+      over the air between an ESP32-S3, an ESP32-C6, an ESP32-C3, and
+      Linux (MT7612U), one of each, in all pairs (2026-12-30).  In
+      immediate mode, a T-ACK arrived about 0.8 ms after the request in
+      the median.  Releases 0.1.2 and 0.1.3 implement 0.1.10, whose
+      frames over 802.11 differ only in the value of the OI.  Release
+      0.1.1 implements 0.1.8, whose frames have no Protocol Number
+      (Section 4.4); frames in that format were exchanged between two
+      ESP32-C6 and between an ESP32-C6 and Linux (MT7612U), in both
+      directions (2026-12-24).  Release 0.1.0 implements 0.1.6.  The
+      measurements in this section were made with the format of 0.1.6,
+      unless stated otherwise.  The implementation consists of a C99
+      core with no operating system dependency, with two hardware
+      abstraction layers.  The ESP32 layer supports ESP32-C6, ESP32-S3,
+      and ESP32-C3 (ESP-IDF 5.5.4; Arduino esp32 core 3.3.8); it uses
+      non-public Wi-Fi driver functions for reception and is therefore
+      pinned to that ESP-IDF version and those chips; this does not
+      affect the protocol.  The Linux layer uses a USB Wi-Fi adapter in
+      monitor mode with frame injection (mac80211).
 
    Linux:  Tested on a Raspberry Pi 4 (Linux 6.12) with the Wi-Fi
       adapters in Table 8.  These are the only adapters tried; others
@@ -1773,6 +1772,7 @@ Internet-Draft                   ta-link                   December 2026
       application-level ping round trip of 0.98 ms (median), against
       0.80 ms for an ESP32-C6 client, and a bridge on Linux served three
       ESP32-C6 clients.
+
 
 
 
@@ -1863,6 +1863,19 @@ Internet-Draft                   ta-link                   December 2026
       carried.  With 10 % and 30 % of the received frames discarded on
       purpose, no data was delivered twice.
 
+      With three devices (two ESP32-C6 and one EFR32MG24) on the same
+      desk, each sent 10 octets to the next one and got a reply, all at
+      the same time.  With one such exchange per device every 50 ms, all
+      were delivered; every 40 ms, 445 of 450; every 35 ms, 476 of 513.
+      After an overload, all were delivered again 1 s later at 60 ms.
+
+      With one ESP32-C6 about 5 m away, 92 octets every 40 ms with a
+      reply were delivered in 799 of 800 cases on channels 20 and 25,
+      and in 789 of 800 on channel 15, where many more attempts failed
+      at a similar signal strength, probably because of interference.
+      Farther away (distance not measured), at -96 to -102 dBm, 25 to
+      100 of 100 were delivered.
+
    Conformance:  The reference implementation sends and accepts Version
       0x01 only, applies the reception checks of Section 5, and always
       uses the 0.1.4 addressing (Address 1 = destination; Address 3 =
@@ -1885,6 +1898,14 @@ Internet-Draft                   ta-link                   December 2026
    *  Forged T-ACKs: a forged ACK makes the sender report DELIVERED for
       data that was not received, hiding loss.
 
+
+
+
+Kodama                     Expires 3 July 2027                 [Page 34]
+
+Internet-Draft                   ta-link                   December 2026
+
+
    *  Forged control: a forged Channel move can move receivers that
       follow it automatically to another channel; a forged Busy can make
       senders defer traffic to a peer for up to 1 second per frame
@@ -1897,14 +1918,6 @@ Internet-Draft                   ta-link                   December 2026
 
    *  Replay: recorded DATA frames are accepted again once they fall out
       of the duplicate window or after an epoch change.
-
-
-
-
-Kodama                     Expires 3 July 2027                 [Page 34]
-
-Internet-Draft                   ta-link                   December 2026
-
 
    *  Link-layer acknowledgements: the 802.11 Ack is not authenticated
       either.  With early result (Section 6.4.3), a forged or
@@ -1937,6 +1950,18 @@ Internet-Draft                   ta-link                   December 2026
    forgery can cause harm, for example access control, payment, or
    personal data, unless the upper layer protects that data end to end.
 
+
+
+
+
+
+
+
+Kodama                     Expires 3 July 2027                 [Page 35]
+
+Internet-Draft                   ta-link                   December 2026
+
+
 16.  Privacy Considerations
 
    This section follows the guidance of [RFC6973].  ta-link is not
@@ -1954,13 +1979,6 @@ Internet-Draft                   ta-link                   December 2026
    *  The timing, size, and volume of traffic, which can reveal when a
       device is in use (for example, when an instrument is being
       played).
-
-
-
-Kodama                     Expires 3 July 2027                 [Page 35]
-
-Internet-Draft                   ta-link                   December 2026
-
 
    *  The content of every frame, unless the upper layer encrypts it.
 
@@ -1988,6 +2006,18 @@ Internet-Draft                   ta-link                   December 2026
    *  Names and labels do not contain personal information, unless the
       user accepts that anyone nearby can read them.
 
+
+
+
+
+
+
+
+Kodama                     Expires 3 July 2027                 [Page 36]
+
+Internet-Draft                   ta-link                   December 2026
+
+
 17.  Regulatory and Coexistence Considerations
 
    ta-link transmits in unlicensed bands shared with Wi-Fi and other
@@ -2010,14 +2040,6 @@ Internet-Draft                   ta-link                   December 2026
               IEEE, "IEEE Standard for Information Technology--
               Telecommunications and Information Exchange between
               Systems Local and Metropolitan Area Networks--Specific
-
-
-
-Kodama                     Expires 3 July 2027                 [Page 36]
-
-Internet-Draft                   ta-link                   December 2026
-
-
               Requirements - Part 11: Wireless LAN Medium Access Control
               (MAC) and Physical Layer (PHY) Specifications", IEEE
               Std 802.11-2020, 2021.
@@ -2043,6 +2065,15 @@ Internet-Draft                   ta-link                   December 2026
    [BT-CORE]  Bluetooth SIG, "Bluetooth Core Specification, Version
               6.2", 2025.
 
+
+
+
+
+Kodama                     Expires 3 July 2027                 [Page 37]
+
+Internet-Draft                   ta-link                   December 2026
+
+
    [BT-FEES]  Bluetooth SIG, "Dues and Fees", 2026,
               <https://www.bluetooth.com/fee-schedule/>.
 
@@ -2063,16 +2094,6 @@ Internet-Draft                   ta-link                   December 2026
    [NMIDI2]   The MIDI Association and AMEI, "Network MIDI 2.0 (UDP)
               Transport Specification, Version 1.0", Document M2-124-UM,
               November 2024.
-
-
-
-
-
-
-Kodama                     Expires 3 July 2027                 [Page 37]
-
-Internet-Draft                   ta-link                   December 2026
-
 
    [RFC1982]  Elz, R. and R. Bush, "Serial Number Arithmetic", RFC 1982,
               DOI 10.17487/RFC1982, August 1996,
@@ -2098,6 +2119,17 @@ Internet-Draft                   ta-link                   December 2026
               DOI 10.17487/RFC6298, June 2011,
               <https://www.rfc-editor.org/rfc/rfc6298>.
 
+
+
+
+
+
+
+Kodama                     Expires 3 July 2027                 [Page 38]
+
+Internet-Draft                   ta-link                   December 2026
+
+
    [RFC6973]  Cooper, A., Tschofenig, H., Aboba, B., Peterson, J.,
               Morris, J., Hansen, M., and R. Smith, "Privacy
               Considerations for Internet Protocols", RFC 6973,
@@ -2121,15 +2153,6 @@ Internet-Draft                   ta-link                   December 2026
               Guidelines", BCP 145, RFC 8085, DOI 10.17487/RFC8085,
               March 2017, <https://www.rfc-editor.org/rfc/rfc8085>.
 
-
-
-
-
-Kodama                     Expires 3 July 2027                 [Page 38]
-
-Internet-Draft                   ta-link                   December 2026
-
-
    [RFC8691]  Benamar, N., Härri, J., Lee, J., and T. Ernst, "Basic
               Support for IPv6 Networks Operating Outside the Context of
               a Basic Service Set over IEEE Std 802.11", RFC 8691,
@@ -2149,6 +2172,19 @@ Appendix A.  Example Frames
    Sender 02:00:00:00:00:01 to 02:00:00:00:00:02, Network ID 0x4D4C,
    sequence 0x1234, epoch 0x5A, data 90 3C 64 (MIDI Note On), link-
    assisted mode:
+
+
+
+
+
+
+
+
+
+Kodama                     Expires 3 July 2027                 [Page 39]
+
+Internet-Draft                   ta-link                   December 2026
+
 
    D0 00 00 00              Frame Control, Duration
    02 00 00 00 00 02        Address 1 = destination
@@ -2176,16 +2212,6 @@ Appendix A.  Example Frames
    The DATA frame above over 802.15.4, with MAC sequence number 0x10
    (Section 13.1):
 
-
-
-
-
-
-Kodama                     Expires 3 July 2027                 [Page 39]
-
-Internet-Draft                   ta-link                   December 2026
-
-
    61 DC 10                 Frame Control, MAC Sequence Number
    4C 4D                    PAN ID
    02 00 00 FE FF 00 00 02  Destination
@@ -2207,6 +2233,14 @@ Internet-Draft                   ta-link                   December 2026
    01 03 00 4C 4D 36 12     Version, CTRL, no flags, Net, Seq 0x1236
    5A 02 0E 00              Epoch, Busy, 14 ms
    C6 4F                    FCS
+
+
+
+
+Kodama                     Expires 3 July 2027                 [Page 40]
+
+Internet-Draft                   ta-link                   December 2026
+
 
 Appendix B.  Design Rationale and Impact on the Upper Layer
 
@@ -2234,14 +2268,6 @@ Appendix B.  Design Rationale and Impact on the Upper Layer
     | broadcast       | addressed Action frames |                    |
     | (group)         | whose Address 3 is not  |                    |
     |                 | the wildcard, some      |                    |
-
-
-
-Kodama                     Expires 3 July 2027                 [Page 40]
-
-Internet-Draft                   ta-link                   December 2026
-
-
     |                 | handle individual       |                    |
     |                 | frames faster when      |                    |
     |                 | Address 3 is the sender |                    |
@@ -2264,6 +2290,14 @@ Internet-Draft                   ta-link                   December 2026
     +-----------------+-------------------------+--------------------+
     | Immediate mode  | Works without transmit  | Can collapse under |
     | kept            | status                  | heavy load         |
+
+
+
+Kodama                     Expires 3 July 2027                 [Page 41]
+
+Internet-Draft                   ta-link                   December 2026
+
+
     +-----------------+-------------------------+--------------------+
     | T_ack 2000      | Few needless            | The upper layer    |
     | microseconds    | retransmissions;        | limits load        |
@@ -2290,14 +2324,6 @@ Internet-Draft                   ta-link                   December 2026
     | No ordering     | A retry does not delay  | The upper layer    |
     |                 | later data              | reorders if needed |
     +-----------------+-------------------------+--------------------+
-
-
-
-Kodama                     Expires 3 July 2027                 [Page 41]
-
-Internet-Draft                   ta-link                   December 2026
-
-
     | W per peer, R   | Fixed memory;           | "Full" refusals    |
     | reserved slots  | unresponsive peers do   | when many peers    |
     |                 | not block others        | are slow           |
@@ -2320,6 +2346,14 @@ Internet-Draft                   ta-link                   December 2026
     |                 |                         | 0.1.8              |
     +-----------------+-------------------------+--------------------+
     | 802.15.4:       | Radios return the L-ACK | A frame of another |
+
+
+
+Kodama                     Expires 3 July 2027                 [Page 42]
+
+Internet-Draft                   ta-link                   December 2026
+
+
     | Protocol Number | in hardware, and the    | protocol that      |
     | and OI at the   | frame is 4 octets       | starts with the    |
     | start of the    | shorter                 | same 4 octets      |
@@ -2346,14 +2380,6 @@ Internet-Draft                   ta-link                   December 2026
     | Busy            | Sends during a          | Only peers that    |
     | announcement    | suspension are          | hear it benefit    |
     |                 | deferred, not wasted    |                    |
-
-
-
-Kodama                     Expires 3 July 2027                 [Page 42]
-
-Internet-Draft                   ta-link                   December 2026
-
-
     +-----------------+-------------------------+--------------------+
     | Clock treated   | Operation continues     | Internal time      |
     | as stopped when | after a time-source     | differs from the   |
@@ -2373,6 +2399,16 @@ Appendix C.  Alternatives Not Adopted
    *  Group addressing for all frames with transport ACKs only (0.1.1 to
       0.1.3): spurious retransmissions accumulated under congestion and
       throughput collapsed.
+
+
+
+
+
+
+Kodama                     Expires 3 July 2027                 [Page 43]
+
+Internet-Draft                   ta-link                   December 2026
+
 
    *  Trusting L-ACK success alone: undetected losses were measured (0.2
       to 0.4% on a MIDI link at about 200 frames per second; about 11%
@@ -2400,16 +2436,6 @@ Appendix C.  Alternatives Not Adopted
       reasons, to keep the protocol small; an extension can be defined
       separately (Section 4.6).
 
-
-
-
-
-
-Kodama                     Expires 3 July 2027                 [Page 43]
-
-Internet-Draft                   ta-link                   December 2026
-
-
    *  Assigning values of the Version field to other protocols that use
       the same OI: one octet shorter, but every new version of each
       protocol would have to be coordinated with all the others, and a
@@ -2432,6 +2458,13 @@ Appendix D.  Open Issues
    5.   Reliability of group addressed data.
 
    6.   Rules for accepting more than one wire version.
+
+
+
+Kodama                     Expires 3 July 2027                 [Page 44]
+
+Internet-Draft                   ta-link                   December 2026
+
 
    7.   Minimum common statistics.
 
@@ -2457,15 +2490,6 @@ Appendix D.  Open Issues
         distances, and near Zigbee and Thread networks.  A faster PHY
         may be added later.
 
-
-
-
-
-Kodama                     Expires 3 July 2027                 [Page 44]
-
-Internet-Draft                   ta-link                   December 2026
-
-
    13.  Other lower layers: link addresses are kept at 48 bits so that a
         device attached to two lower layers could relay frames between
         them.  Whether such relaying belongs in ta-link or in the upper
@@ -2490,6 +2514,14 @@ Appendix E.  Change Log
       early result.  Wire version 4 (0x04) defined independently of the
       specification version; exact match required.  Driver details
       removed; requirements on the 802.11 implementation stated
+
+
+
+Kodama                     Expires 3 July 2027                 [Page 45]
+
+Internet-Draft                   ta-link                   December 2026
+
+
       separately.  Motivation for not using IP and UDP added.  Reception
       checks, Network ID 0xFFFF limited to DATA without acknowledgement,
       duplicate record in pseudocode with a retransmission window rule,
@@ -2514,14 +2546,6 @@ Appendix E.  Change Log
       802.11 are listed (Section 2); the requirements on the lower layer
       are split into general ones and those for 802.11 (Section 3.1);
       the term link address is defined.  The motivation no longer states
-
-
-
-Kodama                     Expires 3 July 2027                 [Page 45]
-
-Internet-Draft                   ta-link                   December 2026
-
-
       a latency bound, and IEEE 802.15.4 is described as a possible
       lower layer.  Open issue 4 updated and 13 added.  Frames and
       procedures are unchanged; the wire version is unchanged.
@@ -2545,6 +2569,14 @@ Internet-Draft                   ta-link                   December 2026
       to report the exact frame length.  A session is replaced before
       its counter has advanced by 2^31 instead of 2^32, because counters
       are compared as signed values.  The example frames are updated.
+
+
+
+
+Kodama                     Expires 3 July 2027                 [Page 46]
+
+Internet-Draft                   ta-link                   December 2026
+
 
    0.1.9 (2026-12-25):  New frame format, not interoperable with 0.1.8
       and earlier.  A Protocol Number (1 octet, 0x01 for ta-link) is
@@ -2570,14 +2602,6 @@ Internet-Draft                   ta-link                   December 2026
       lifetime is counted from the request, that the number of Channel
       move frames is the total, and how short CTRL frames are handled.
       The OI is now the Company ID EA:2D:31 instead of the provisional
-
-
-
-Kodama                     Expires 3 July 2027                 [Page 46]
-
-Internet-Draft                   ta-link                   December 2026
-
-
       32:22:E5, so frames do not interoperate with 0.1.10 and earlier.
       The default T_ack over 802.11 is 2000 microseconds instead of 800,
       which was shorter than many T-ACKs take and caused needless
@@ -2600,30 +2624,6 @@ Author's Address
    Hideyuki Kodama
    TripArts Music
    Email: tadfmac@gmail.com
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
