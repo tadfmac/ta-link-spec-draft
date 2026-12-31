@@ -4,11 +4,11 @@
 
 [日本語は下にあります](#日本語)
 
-ta-link is a thin transport that carries small datagrams (for example MIDI messages) between nearby devices with low latency (round trips of about 1 ms over 802.11 in the author's measurements), directly over the link layer, without an access point and without IP. This specification defines it over IEEE 802.11 (Vendor-Specific Action frames) and over IEEE 802.15.4 at 2.4 GHz (Data frames, with round trips of about 5 ms); the parts that depend on the lower layer are identified, so that others can be added later. It aims to be an open alternative to vendor-specific transports such as ESP-NOW: anyone may implement it without fee or membership.
+ta-link is a thin transport that carries small datagrams (for example MIDI messages) between nearby devices with low latency (round trips of about 1 ms over 802.11 in the author's measurements), directly over the link layer, without an access point and without IP. This specification defines it over IEEE 802.11 (Vendor-Specific Action frames), over IEEE 802.15.4 at 2.4 GHz and 250 kbit/s (Data frames, with round trips of about 5 ms), and with the same frames at 2 Mbit/s (GMSK, with round trips of about 1 to 2 ms); the parts that depend on the lower layer are identified, so that others can be added later. It aims to be an open alternative to vendor-specific transports such as ESP-NOW: anyone may implement it without fee or membership.
 
 ta-link does not encrypt or authenticate frames; an upper layer that needs protection has to provide it. The optional encryption of versions 0.1.5 to 0.1.9 was removed in 0.1.10.
 
-This repository contains the specification only. The reference implementation (C99 core, ESP32 and Linux; Apache License 2.0) is in [tadfmac/ta-link](https://github.com/tadfmac/ta-link).
+This repository contains the specification only. The reference implementation (C99 core, for ESP32, Linux, nRF52840, and EFR32MG24; Apache License 2.0) is in [tadfmac/ta-link](https://github.com/tadfmac/ta-link).
 
 **Read online: [https://tadfmac.github.io/ta-link-spec-draft/](https://tadfmac.github.io/ta-link-spec-draft/)** (English, and the Japanese translation)
 
@@ -18,11 +18,11 @@ This is the **editor's copy** of an individual Internet-Draft, written in the IE
 
 | | |
 |---|---|
-| Specification version | 0.1.11 |
+| Specification version | 0.1.12 |
 | Wire version (Version field) | 1 (0x01) |
 | Intended status | Experimental |
 
-Each specification version is tagged in this repository (for example `v0.1.5`). The wire version changes only when frames become incompatible (Section 1.4). In 0.1.8 the frame format changed and the wire version was numbered again from 1. In 0.1.9 (not published here) a Protocol Number was added to each frame, so 0.1.10 does not interoperate with 0.1.8 and earlier, although the wire version is still 1. In 0.1.11 the provisional Organization Identifier was replaced by the Company ID EA:2D:31, so 0.1.11 does not interoperate with 0.1.10 and earlier either (see the Change Log). The reference implementation uses it from release 0.1.4.
+Each specification version is tagged in this repository (for example `v0.1.5`). The wire version changes only when frames become incompatible (Section 1.4). In 0.1.8 the frame format changed and the wire version was numbered again from 1. In 0.1.9 (not published here) a Protocol Number was added to each frame, so 0.1.10 does not interoperate with 0.1.8 and earlier, although the wire version is still 1. In 0.1.11 the provisional Organization Identifier was replaced by the Company ID EA:2D:31, so 0.1.11 does not interoperate with 0.1.10 and earlier either (see the Change Log). The reference implementation uses it from release 0.1.4. 0.1.12 adds ta-link at 2 Mbit/s (Section 14) and does not change the frames over the other lower layers, so it interoperates with 0.1.11 there. Release 0.1.6 of the reference implementation implements it.
 
 ## Files
 
@@ -47,7 +47,8 @@ Each specification version is tagged in this repository (for example `v0.1.5`). 
 English (needs [kramdown-rfc](https://github.com/cabo/kramdown-rfc) and [xml2rfc](https://pypi.org/project/xml2rfc/)):
 
 ```sh
-kramdown-rfc draft-kodama-talink-00.md > out/draft-kodama-talink-00.xml
+kramdown-rfc draft-kodama-talink-00.md > draft-v2.xml
+xml2rfc --v2v3 draft-v2.xml -o out/draft-kodama-talink-00.xml
 xml2rfc --text --html out/draft-kodama-talink-00.xml
 ```
 
@@ -69,11 +70,11 @@ ESP-NOW showed that a connectionless low-latency transport directly over 802.11 
 
 ## 日本語
 
-ta-link は、近くにある機器どうしが、小さなデータグラム（MIDI メッセージなど）を低遅延でやりとりするための、薄いトランスポートです。著者の測定では、802.11 の上で往復約 1 ms です。アクセスポイントも IP も使わず、リンク層の上で直接動きます。この仕様は、IEEE 802.11 の上での動作（ベンダー固有のアクションフレーム）と、2.4 GHz の IEEE 802.15.4 の上での動作（データフレーム、往復約 5 ms）を定めます。下位層に依存する部分を示してあるので、ほかの下位層を後から追加できます。ESP-NOW のようなベンダー独自のトランスポートに代わる、オープンな選択肢を目指しています。誰でも、費用も会員資格もなしに実装できます。
+ta-link は、近くにある機器どうしが、小さなデータグラム（MIDI メッセージなど）を低遅延でやりとりするための、薄いトランスポートです。著者の測定では、802.11 の上で往復約 1 ms です。アクセスポイントも IP も使わず、リンク層の上で直接動きます。この仕様は、IEEE 802.11 の上での動作（ベンダー固有のアクションフレーム）、2.4 GHz・250 kbit/s の IEEE 802.15.4 の上での動作（データフレーム、往復約 5 ms）と、同じフレームを使う 2 Mbit/s での動作（GMSK、往復約 1〜2 ms）を定めます。下位層に依存する部分を示してあるので、ほかの下位層を後から追加できます。ESP-NOW のようなベンダー独自のトランスポートに代わる、オープンな選択肢を目指しています。誰でも、費用も会員資格もなしに実装できます。
 
 ta-link は、フレームの暗号化も認証もしません。保護が必要な場合は、上位層で用意する必要があります。0.1.5〜0.1.9 にあったオプションの暗号化は、0.1.10 で削除しました。
 
-このリポジトリにあるのは、仕様だけです。リファレンス実装（C99 のコア、ESP32 と Linux。Apache License 2.0）は [tadfmac/ta-link](https://github.com/tadfmac/ta-link) にあります。
+このリポジトリにあるのは、仕様だけです。リファレンス実装（C99 のコア、ESP32・Linux・nRF52840・EFR32MG24 用。Apache License 2.0）は [tadfmac/ta-link](https://github.com/tadfmac/ta-link) にあります。
 
 **ブラウザーで読む：[https://tadfmac.github.io/ta-link-spec-draft/](https://tadfmac.github.io/ta-link-spec-draft/)**（英語と日本語訳）
 
@@ -81,11 +82,11 @@ ta-link は、フレームの暗号化も認証もしません。保護が必要
 
 これは、個人の Internet-Draft の**編集中の版**で、IETF の形式で書いています。**IETF にはまだ提出していません。** 頻繁に変わります。清書に含まれる定型の文（「This Internet-Draft is submitted ...」や datatracker へのリンク）は、提出した後の文書としての書き方です。
 
-- 仕様バージョン：0.1.11
+- 仕様バージョン：0.1.12
 - ワイヤーバージョン（バージョンフィールド）：1（0x01）
 - 想定する位置付け：Experimental（実験的）
 
-このリポジトリには、仕様バージョンごとにタグ（例：`v0.1.5`）を付けます。ワイヤーバージョンは、フレームの互換性がなくなるときだけ変わります（1.4 節）。0.1.8 でフレームフォーマットを変え、ワイヤーバージョンを 1 から付け直しました。0.1.9（ここでは公開していません）で、フレームにプロトコル番号を追加しました。そのため、ワイヤーバージョンは 1 のままですが、0.1.10 は 0.1.8 以前と相互運用できません。0.1.11 では、仮の組織識別子を Company ID の EA:2D:31 に替えました。そのため、0.1.11 も 0.1.10 以前とは相互運用できません（付録 E の変更履歴を参照）。リファレンス実装は、リリース 0.1.4 から、この識別子を使っています。
+このリポジトリには、仕様バージョンごとにタグ（例：`v0.1.5`）を付けます。ワイヤーバージョンは、フレームの互換性がなくなるときだけ変わります（1.4 節）。0.1.8 でフレームフォーマットを変え、ワイヤーバージョンを 1 から付け直しました。0.1.9（ここでは公開していません）で、フレームにプロトコル番号を追加しました。そのため、ワイヤーバージョンは 1 のままですが、0.1.10 は 0.1.8 以前と相互運用できません。0.1.11 では、仮の組織識別子を Company ID の EA:2D:31 に替えました。そのため、0.1.11 も 0.1.10 以前とは相互運用できません（付録 E の変更履歴を参照）。リファレンス実装は、リリース 0.1.4 から、この識別子を使っています。0.1.12 では、2 Mbit/s での動作（14 章）を追加しました。ほかの下位層のフレームは変わらないので、そこでは 0.1.11 と相互運用できます。リファレンス実装は、リリース 0.1.6 が 0.1.12 に対応しています。
 
 ### ファイル
 
