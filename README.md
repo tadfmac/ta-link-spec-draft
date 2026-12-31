@@ -14,7 +14,9 @@ This repository contains the specification only. The reference implementation (C
 
 ## Status
 
-This is the **editor's copy** of an individual Internet-Draft, written in the IETF format. **It has not been submitted to the IETF yet**, and it is changing often. The boilerplate in the rendered text ("This Internet-Draft is submitted ...", the datatracker link) describes the document as it will be once submitted.
+Specification version 0.1.12 was submitted to the IETF as an individual Internet-Draft, [draft-kodama-talink-00](https://datatracker.ietf.org/doc/draft-kodama-talink/), on 2026-12-31. The submitted text is tagged `draft-kodama-talink-00` in this repository. An Internet-Draft is a working document, not a standard, and the IETF has not endorsed it.
+
+This repository holds the **editor's copy**, where the next revision (-01) is prepared. It can be ahead of the submitted revision.
 
 | | |
 |---|---|
@@ -40,7 +42,7 @@ Each specification version is tagged in this repository (for example `v0.1.5`). 
 - The text of this specification (the drafts, the translation, and the rendered files in `out/`) is licensed under the [Creative Commons Attribution 4.0 International License (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/). See [LICENSE](LICENSE). Copyright (c) 2026 Hideyuki Kodama (TripArts Music).
 - `tools/render_ja.py` is licensed under the MIT License. See [tools/LICENSE](tools/LICENSE).
 - **The author does not assert any patent rights against implementations of this specification.** Anyone may implement it without fee or membership. (CC BY 4.0 itself does not cover patents, so this is stated separately.) The full promise, and the one asked of contributors, is in [CONTRIBUTING.md](CONTRIBUTING.md).
-- When the document is submitted as an Internet-Draft, the IETF Trust provisions (BCP 78, BCP 79) also apply to that submission. The author keeps the copyright, so the CC BY 4.0 license of this copy is not affected.
+- The IETF Trust provisions (BCP 78, BCP 79) also apply to the submitted Internet-Draft. The author keeps the copyright, so the CC BY 4.0 license of this copy is not affected.
 
 ## Rendering
 
@@ -80,7 +82,9 @@ ta-link は、フレームの暗号化も認証もしません。保護が必要
 
 ### 状態
 
-これは、個人の Internet-Draft の**編集中の版**で、IETF の形式で書いています。**IETF にはまだ提出していません。** 頻繁に変わります。清書に含まれる定型の文（「This Internet-Draft is submitted ...」や datatracker へのリンク）は、提出した後の文書としての書き方です。
+仕様バージョン 0.1.12 を、個人の Internet-Draft（[draft-kodama-talink-00](https://datatracker.ietf.org/doc/draft-kodama-talink/)）として、2026-12-31 に IETF へ提出しました。提出した版には、このリポジトリでタグ `draft-kodama-talink-00` を付けています。Internet-Draft は作業中の文書です。標準ではなく、IETF が承認したものでもありません。
+
+このリポジトリにあるのは**編集中の版**で、次の改訂（-01）を準備する場所です。提出した版より先に進んでいることがあります。
 
 - 仕様バージョン：0.1.12
 - ワイヤーバージョン（バージョンフィールド）：1（0x01）
@@ -101,7 +105,7 @@ ta-link は、フレームの暗号化も認証もしません。保護が必要
 - この仕様の文書（原稿、日本語訳、`out/` の清書）は、[クリエイティブ・コモンズ 表示 4.0 国際（CC BY 4.0）](https://creativecommons.org/licenses/by/4.0/deed.ja)で提供します。[LICENSE](LICENSE) を参照してください。Copyright (c) 2026 Hideyuki Kodama (TripArts Music)。
 - `tools/render_ja.py` は MIT License です。[tools/LICENSE](tools/LICENSE) を参照してください。
 - **著者は、この仕様の実装に対して特許の権利を主張しません。** 誰でも、費用も会員資格もなしに実装できます（CC BY 4.0 は特許を対象にしていないので、別に書いています）。約束の全文と、貢献する方にお願いする約束は、[CONTRIBUTING.ja.md](CONTRIBUTING.ja.md) にあります。
-- Internet-Draft として提出するときは、その提出に IETF Trust の規定（BCP 78、BCP 79）も適用されます。著作権は著者に残るので、この版の CC BY 4.0 ライセンスには影響しません。
+- 提出した Internet-Draft には、IETF Trust の規定（BCP 78、BCP 79）も適用されます。著作権は著者に残るので、この版の CC BY 4.0 ライセンスには影響しません。
 
 ### フィードバック
 
