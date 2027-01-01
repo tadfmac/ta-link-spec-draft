@@ -20,19 +20,19 @@ This repository holds the **editor's copy**, where the next revision (-01) is pr
 
 | | |
 |---|---|
-| Specification version | 0.1.12 |
+| Specification version | 0.1.13 (draft of -01, not submitted) |
 | Wire version (Version field) | 1 (0x01) |
 | Intended status | Experimental |
 
-Each specification version is tagged in this repository (for example `v0.1.5`). The wire version changes only when frames become incompatible (Section 1.4). In 0.1.8 the frame format changed and the wire version was numbered again from 1. In 0.1.9 (not published here) a Protocol Number was added to each frame, so 0.1.10 does not interoperate with 0.1.8 and earlier, although the wire version is still 1. In 0.1.11 the provisional Organization Identifier was replaced by the Company ID EA:2D:31, so 0.1.11 does not interoperate with 0.1.10 and earlier either (see the Change Log). The reference implementation uses it from release 0.1.4. 0.1.12 adds ta-link at 2 Mbit/s (Section 14) and does not change the frames over the other lower layers, so it interoperates with 0.1.11 there. Release 0.1.6 of the reference implementation implements it.
+Each specification version is tagged in this repository (for example `v0.1.5`). The wire version changes only when frames become incompatible (Section 1.4). In 0.1.8 the frame format changed and the wire version was numbered again from 1. In 0.1.9 (not published here) a Protocol Number was added to each frame, so 0.1.10 does not interoperate with 0.1.8 and earlier, although the wire version is still 1. In 0.1.11 the provisional Organization Identifier was replaced by the Company ID EA:2D:31, so 0.1.11 does not interoperate with 0.1.10 and earlier either (see the Change Log). The reference implementation uses it from release 0.1.4. 0.1.12 adds ta-link at 2 Mbit/s (Section 14) and does not change the frames over the other lower layers, so it interoperates with 0.1.11 there. Release 0.1.6 of the reference implementation implements it. 0.1.13 adds diagrams and tests for implementations (Appendix B), and clarifies rules that were ambiguous. The frame formats are unchanged, and it interoperates with 0.1.12. Section 15 lists the few points in which release 0.1.6 differs from 0.1.13.
 
 ## Files
 
 | File | Content |
 |---|---|
-| [`draft-kodama-talink-00.md`](draft-kodama-talink-00.md) | Source (kramdown-rfc). **The English text is normative.** |
-| [`out/draft-kodama-talink-00.txt`](out/draft-kodama-talink-00.txt), [`.html`](out/draft-kodama-talink-00.html), [`.xml`](out/draft-kodama-talink-00.xml) | Rendered draft |
-| [`draft-kodama-talink-00.ja.md`](draft-kodama-talink-00.ja.md), [`out/draft-kodama-talink-00.ja.html`](out/draft-kodama-talink-00.ja.html) | Unofficial Japanese translation |
+| [`draft-kodama-talink-01.md`](draft-kodama-talink-01.md) | Source (kramdown-rfc). **The English text is normative.** |
+| [`out/draft-kodama-talink-01.txt`](out/draft-kodama-talink-01.txt), [`.html`](out/draft-kodama-talink-01.html), [`.xml`](out/draft-kodama-talink-01.xml) | Rendered draft |
+| [`draft-kodama-talink-01.ja.md`](draft-kodama-talink-01.ja.md), [`out/draft-kodama-talink-01.ja.html`](out/draft-kodama-talink-01.ja.html) | Unofficial Japanese translation |
 | [`tools/render_ja.py`](tools/render_ja.py) | Renders the Japanese translation to HTML with the same style |
 | [`CONTRIBUTING.md`](CONTRIBUTING.md), [`CONTRIBUTING.ja.md`](CONTRIBUTING.ja.md) | How to contribute, and the terms (English is authoritative) |
 | [`index.html`](index.html) | Top page of the GitHub Pages site |
@@ -49,15 +49,15 @@ Each specification version is tagged in this repository (for example `v0.1.5`). 
 English (needs [kramdown-rfc](https://github.com/cabo/kramdown-rfc) and [xml2rfc](https://pypi.org/project/xml2rfc/)):
 
 ```sh
-kramdown-rfc draft-kodama-talink-00.md > draft-v2.xml
-xml2rfc --v2v3 draft-v2.xml -o out/draft-kodama-talink-00.xml
-xml2rfc --text --html out/draft-kodama-talink-00.xml
+kramdown-rfc draft-kodama-talink-01.md > draft-v2.xml
+xml2rfc --v2v3 draft-v2.xml -o out/draft-kodama-talink-01.xml
+xml2rfc --text --html out/draft-kodama-talink-01.xml
 ```
 
 Japanese (after the English HTML; needs `pip install markdown`):
 
 ```sh
-python3 tools/render_ja.py draft-kodama-talink-00.ja.md out/draft-kodama-talink-00.html out/draft-kodama-talink-00.ja.html
+python3 tools/render_ja.py draft-kodama-talink-01.ja.md out/draft-kodama-talink-01.html out/draft-kodama-talink-01.ja.html
 ```
 
 ## Feedback
@@ -86,17 +86,17 @@ ta-link は、フレームの暗号化も認証もしません。保護が必要
 
 このリポジトリにあるのは**編集中の版**で、次の改訂（-01）を準備する場所です。提出した版より先に進んでいることがあります。
 
-- 仕様バージョン：0.1.12
+- 仕様バージョン：0.1.13（-01 の下書き。未提出）
 - ワイヤーバージョン（バージョンフィールド）：1（0x01）
 - 想定する位置付け：Experimental（実験的）
 
-このリポジトリには、仕様バージョンごとにタグ（例：`v0.1.5`）を付けます。ワイヤーバージョンは、フレームの互換性がなくなるときだけ変わります（1.4 節）。0.1.8 でフレームフォーマットを変え、ワイヤーバージョンを 1 から付け直しました。0.1.9（ここでは公開していません）で、フレームにプロトコル番号を追加しました。そのため、ワイヤーバージョンは 1 のままですが、0.1.10 は 0.1.8 以前と相互運用できません。0.1.11 では、仮の組織識別子を Company ID の EA:2D:31 に替えました。そのため、0.1.11 も 0.1.10 以前とは相互運用できません（付録 E の変更履歴を参照）。リファレンス実装は、リリース 0.1.4 から、この識別子を使っています。0.1.12 では、2 Mbit/s での動作（14 章）を追加しました。ほかの下位層のフレームは変わらないので、そこでは 0.1.11 と相互運用できます。リファレンス実装は、リリース 0.1.6 が 0.1.12 に対応しています。
+このリポジトリには、仕様バージョンごとにタグ（例：`v0.1.5`）を付けます。ワイヤーバージョンは、フレームの互換性がなくなるときだけ変わります（1.4 節）。0.1.8 でフレームフォーマットを変え、ワイヤーバージョンを 1 から付け直しました。0.1.9（ここでは公開していません）で、フレームにプロトコル番号を追加しました。そのため、ワイヤーバージョンは 1 のままですが、0.1.10 は 0.1.8 以前と相互運用できません。0.1.11 では、仮の組織識別子を Company ID の EA:2D:31 に替えました。そのため、0.1.11 も 0.1.10 以前とは相互運用できません（付録 F の変更履歴を参照）。リファレンス実装は、リリース 0.1.4 から、この識別子を使っています。0.1.12 では、2 Mbit/s での動作（14 章）を追加しました。ほかの下位層のフレームは変わらないので、そこでは 0.1.11 と相互運用できます。リファレンス実装は、リリース 0.1.6 が 0.1.12 に対応しています。0.1.13 では、図と、実装の試験（付録 B）を追加し、あいまいだった規則をはっきりさせました。フレームフォーマットは変わらず、0.1.12 と相互運用できます。リリース 0.1.6 が 0.1.13 と違う点は、15 章に書いてあります。
 
 ### ファイル
 
-- `draft-kodama-talink-00.md`：原稿（kramdown-rfc）。**英語版が正です。**
+- `draft-kodama-talink-01.md`：原稿（kramdown-rfc）。**英語版が正です。**
 - `out/`：清書（テキスト、HTML、XML）と、日本語訳の HTML
-- `draft-kodama-talink-00.ja.md`：日本語訳（非公式）
+- `draft-kodama-talink-01.ja.md`：日本語訳（非公式）
 - `tools/render_ja.py`：日本語訳を、英語版と同じ見た目の HTML にするツール
 - [`CONTRIBUTING.ja.md`](CONTRIBUTING.ja.md)：貢献の方法と条件（[英語版](CONTRIBUTING.md)が正）
 

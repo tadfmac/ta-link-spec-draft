@@ -11,8 +11,8 @@
 #  日本語訳は Python の markdown で HTML にし、英語版の HTML（xml2rfc が作ったもの）の CSS をそのまま使って
 #  見た目をそろえる。和文の字体を足し、目次を左に置く。
 #
-#  使い方：python3 tools/render_ja.py draft-kodama-talink-00.ja.md out/draft-kodama-talink-00.html \
-#            out/draft-kodama-talink-00.ja.html
+#  使い方：python3 tools/render_ja.py draft-kodama-talink-01.ja.md out/draft-kodama-talink-01.html \
+#            out/draft-kodama-talink-01.ja.html
 #  必要：pip install markdown
 import html
 import re
@@ -76,7 +76,7 @@ def main(src, en_html, out):
 <nav class="toc">{md.toc}</nav>
 </section>
 </div>
-<p id="ja-note">これは Internet-Draft draft-kodama-talink-00 の日本語訳（非公式）です。正は英語版（draft-kodama-talink-00.html）です。</p>
+<p id="ja-note">これは Internet-Draft draft-kodama-talink-01 の日本語訳（非公式）です。正は英語版（draft-kodama-talink-01.html）です。</p>
 {body}
 <script>{toc_js}</script>
 </body>

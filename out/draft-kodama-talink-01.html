@@ -30,7 +30,7 @@ lower layer is stated as a set of requirements.
 <meta content="low latency" name="keyword">
 <meta content="MIDI" name="keyword">
 <meta content="connectionless transport" name="keyword">
-<meta content="draft-kodama-talink-00" name="ietf.draft">
+<meta content="draft-kodama-talink-01" name="ietf.draft">
 <!-- Generator version information:
   xml2rfc 3.31.0
     Python 3.9.6
@@ -45,7 +45,7 @@ lower layer is stated as a set of requirements.
     requests 2.32.5
     wcwidth 0.9.6
 -->
-<link href="draft-kodama-talink-00.xml" rel="alternate" type="application/rfc+xml">
+<link href="draft-kodama-talink-01.xml" rel="alternate" type="application/rfc+xml">
 <link href="#copyright" rel="license">
 <style type="text/css">/*
 
@@ -1234,11 +1234,11 @@ li > p:last-of-type:only-child {
 <thead><tr>
 <td class="left">Internet-Draft</td>
 <td class="center">ta-link</td>
-<td class="right">December 2026</td>
+<td class="right">January 2027</td>
 </tr></thead>
 <tfoot><tr>
 <td class="left">Kodama</td>
-<td class="center">Expires 4 July 2027</td>
+<td class="center">Expires 5 July 2027</td>
 <td class="right">[Page]</td>
 </tr></tfoot>
 </table>
@@ -1248,15 +1248,15 @@ li > p:last-of-type:only-child {
 <dt class="label-workgroup">Workgroup:</dt>
 <dd class="workgroup">Network Working Group</dd>
 <dt class="label-internet-draft">Internet-Draft:</dt>
-<dd class="internet-draft">draft-kodama-talink-00</dd>
+<dd class="internet-draft">draft-kodama-talink-01</dd>
 <dt class="label-published">Published:</dt>
 <dd class="published">
-<time datetime="2026-12-31" class="published">31 December 2026</time>
+<time datetime="2027-01-01" class="published">1 January 2027</time>
     </dd>
 <dt class="label-intended-status">Intended Status:</dt>
 <dd class="intended-status">Experimental</dd>
 <dt class="label-expires">Expires:</dt>
-<dd class="expires"><time datetime="2027-07-04">4 July 2027</time></dd>
+<dd class="expires"><time datetime="2027-07-05">5 July 2027</time></dd>
 <dt class="label-authors">Author:</dt>
 <dd class="authors">
 <div class="author">
@@ -1314,7 +1314,7 @@ lower layer is stated as a set of requirements.<a href="#section-abstract-1" cla
         time. It is inappropriate to use Internet-Drafts as reference
         material or to cite them other than as "work in progress."<a href="#section-boilerplate.1-3" class="pilcrow">¶</a></p>
 <p id="section-boilerplate.1-4">
-        This Internet-Draft will expire on 4 July 2027.<a href="#section-boilerplate.1-4" class="pilcrow">¶</a></p>
+        This Internet-Draft will expire on 5 July 2027.<a href="#section-boilerplate.1-4" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="copyright">
@@ -1323,7 +1323,7 @@ lower layer is stated as a set of requirements.<a href="#section-abstract-1" cla
 <a href="#name-copyright-notice" class="section-name selfRef">Copyright Notice</a>
         </h2>
 <p id="section-boilerplate.2-1">
-            Copyright (c) 2026 IETF Trust and the persons identified as the
+            Copyright (c) 2027 IETF Trust and the persons identified as the
             document authors. All rights reserved.<a href="#section-boilerplate.2-1" class="pilcrow">¶</a></p>
 <p id="section-boilerplate.2-2">
             This document is subject to BCP 78 and the IETF Trust's Legal
@@ -1579,22 +1579,42 @@ lower layer is stated as a set of requirements.<a href="#section-abstract-1" cla
             <p id="section-toc.1-1.21.1"><a href="#appendix-A" class="auto internal xref">Appendix A</a>.  <a href="#name-example-frames" class="internal xref">Example Frames</a></p>
 </li>
           <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.22">
-            <p id="section-toc.1-1.22.1"><a href="#appendix-B" class="auto internal xref">Appendix B</a>.  <a href="#name-design-rationale-and-impact" class="internal xref">Design Rationale and Impact on the Upper Layer</a></p>
+            <p id="section-toc.1-1.22.1"><a href="#appendix-B" class="auto internal xref">Appendix B</a>.  <a href="#name-tests-of-an-implementation" class="internal xref">Tests of an Implementation</a></p>
+<ul class="compact toc ulBare ulEmpty">
+<li class="compact toc ulBare ulEmpty" id="section-toc.1-1.22.2.1">
+                <p id="section-toc.1-1.22.2.1.1"><a href="#appendix-B.1" class="auto internal xref">B.1</a>.  <a href="#name-how-to-read-the-tests" class="internal xref">How to Read the Tests</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.22.2.2">
+                <p id="section-toc.1-1.22.2.2.1"><a href="#appendix-B.2" class="auto internal xref">B.2</a>.  <a href="#name-receiving" class="internal xref">Receiving</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.22.2.3">
+                <p id="section-toc.1-1.22.2.3.1"><a href="#appendix-B.3" class="auto internal xref">B.3</a>.  <a href="#name-sending-in-immediate-mode-b" class="internal xref">Sending in Immediate Mode, Busy, and Channel Move</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.22.2.4">
+                <p id="section-toc.1-1.22.2.4.1"><a href="#appendix-B.4" class="auto internal xref">B.4</a>.  <a href="#name-sending-in-link-assisted-mo" class="internal xref">Sending in Link-Assisted Mode</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.22.2.5">
+                <p id="section-toc.1-1.22.2.5.1"><a href="#appendix-B.5" class="auto internal xref">B.5</a>.  <a href="#name-checklist" class="internal xref">Checklist</a></p>
+</li>
+            </ul>
 </li>
           <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.23">
-            <p id="section-toc.1-1.23.1"><a href="#appendix-C" class="auto internal xref">Appendix C</a>.  <a href="#name-alternatives-not-adopted" class="internal xref">Alternatives Not Adopted</a></p>
+            <p id="section-toc.1-1.23.1"><a href="#appendix-C" class="auto internal xref">Appendix C</a>.  <a href="#name-design-rationale-and-impact" class="internal xref">Design Rationale and Impact on the Upper Layer</a></p>
 </li>
           <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.24">
-            <p id="section-toc.1-1.24.1"><a href="#appendix-D" class="auto internal xref">Appendix D</a>.  <a href="#name-open-issues" class="internal xref">Open Issues</a></p>
+            <p id="section-toc.1-1.24.1"><a href="#appendix-D" class="auto internal xref">Appendix D</a>.  <a href="#name-alternatives-not-adopted" class="internal xref">Alternatives Not Adopted</a></p>
 </li>
           <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.25">
-            <p id="section-toc.1-1.25.1"><a href="#appendix-E" class="auto internal xref">Appendix E</a>.  <a href="#name-change-log" class="internal xref">Change Log</a></p>
+            <p id="section-toc.1-1.25.1"><a href="#appendix-E" class="auto internal xref">Appendix E</a>.  <a href="#name-open-issues" class="internal xref">Open Issues</a></p>
 </li>
           <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.26">
-            <p id="section-toc.1-1.26.1"><a href="#appendix-F" class="auto internal xref"></a><a href="#name-acknowledgments" class="internal xref">Acknowledgments</a></p>
+            <p id="section-toc.1-1.26.1"><a href="#appendix-F" class="auto internal xref">Appendix F</a>.  <a href="#name-change-log" class="internal xref">Change Log</a></p>
 </li>
           <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.27">
-            <p id="section-toc.1-1.27.1"><a href="#appendix-G" class="auto internal xref"></a><a href="#name-authors-address" class="internal xref">Author's Address</a></p>
+            <p id="section-toc.1-1.27.1"><a href="#appendix-G" class="auto internal xref"></a><a href="#name-acknowledgments" class="internal xref">Acknowledgments</a></p>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.28">
+            <p id="section-toc.1-1.28.1"><a href="#appendix-H" class="auto internal xref"></a><a href="#name-authors-address" class="internal xref">Author's Address</a></p>
 </li>
         </ul>
 </nav>
@@ -1806,7 +1826,8 @@ by the lower layer within one attempt are not counted.<a href="#section-1.3-1.20
           <dd class="break"></dd>
 <dt id="section-1.3-1.23">Outstanding send:</dt>
           <dd style="margin-left: 1.5em" id="section-1.3-1.24">
-            <p id="section-1.3-1.24.1">An acknowledged send whose result has not yet been decided.<a href="#section-1.3-1.24.1" class="pilcrow">¶</a></p>
+            <p id="section-1.3-1.24.1">An acknowledged send that is not complete: no T-ACK for it has arrived, and it has not ended without
+one.  With early result (<a href="#la-result" class="auto internal xref">Section 6.4.3</a>), its result can already have been reported.<a href="#section-1.3-1.24.1" class="pilcrow">¶</a></p>
 </dd>
           <dd class="break"></dd>
 <dt id="section-1.3-1.25">Sender epoch:</dt>
@@ -1839,7 +1860,7 @@ acknowledged send is not attempted again.<a href="#section-1.3-1.30.1" class="pi
           <dt id="section-1.4-2.1">Specification version:</dt>
           <dd style="margin-left: 1.5em" id="section-1.4-2.2">
             <p id="section-1.4-2.2.1">The version of this specification as a document.  This document is
-specification version 0.1.12.  Earlier private drafts called "v0.1"
+specification version 0.1.13.  Earlier private drafts called "v0.1"
 to "v0.3" are 0.1.1 to 0.1.3.<a href="#section-1.4-2.2.1" class="pilcrow">¶</a></p>
 </dd>
           <dd class="break"></dd>
@@ -2132,6 +2153,8 @@ destination field in the body; the destination is Address 1.<a href="#section-4.
 with Address 1 set to the destination.  A receiver <span class="bcp14">MUST</span> take the
 destination from Address 1 and <span class="bcp14">MUST NOT</span> use Address 3 for any
 decision.<a href="#section-4.3-2" class="pilcrow">¶</a></p>
+<p id="section-4.3-3">The link layer of the sender can change the second octet of Frame Control; for example, it sets
+the Retry bit when it retransmits.  A receiver <span class="bcp14">MUST NOT</span> discard a frame for that reason.<a href="#section-4.3-3" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="oi">
@@ -2220,7 +2243,7 @@ discard frames with them.<a href="#section-4.5-3.4.1" class="pilcrow">¶</a></p>
 only for discovery: only DATA frames without acknowledgement <span class="bcp14">MAY</span>
 carry it, and every receiver accepts such frames regardless of its
 own Network ID.  ACK and CTRL frames never cross networks
-(<a href="#rx" class="auto internal xref">Section 5</a>).<a href="#section-4.5-3.8.1" class="pilcrow">¶</a></p>
+(<a href="#rx" class="auto internal xref">Section 5</a>).  A TLE sends such frames while 0xFFFF is its own Network ID.<a href="#section-4.5-3.8.1" class="pilcrow">¶</a></p>
 </dd>
           <dd class="break"></dd>
 <dt id="section-4.5-3.9">Sequence:</dt>
@@ -2228,7 +2251,9 @@ own Network ID.  ACK and CTRL frames never cross networks
             <p id="section-4.5-3.10.1">Per-sender sequence number.  The sender increments it by one for
 each new DATA or CTRL frame, modulo 2^16, and uses the same value
 for retransmissions and for repetitions of the same CTRL
-announcement.  The initial value <span class="bcp14">MUST</span> be chosen at random at each
+announcement.  The number of a DATA frame <span class="bcp14">MUST</span> be assigned when its first attempt is
+made, not earlier: a send can be deferred for a long time (<a href="#busy" class="auto internal xref">Section 8.4</a>), and with an old number it could
+not be retransmitted (<a href="#dup" class="auto internal xref">Section 7</a>).  The initial value <span class="bcp14">MUST</span> be chosen at random at each
 start.  In an ACK frame, this field is the first acknowledged
 sequence number (<a href="#ack-body" class="auto internal xref">Section 4.8.2</a>).<a href="#section-4.5-3.10.1" class="pilcrow">¶</a></p>
 </dd>
@@ -2262,12 +2287,12 @@ sequence number (<a href="#ack-body" class="auto internal xref">Section 4.8.2</a
             <tr>
               <td class="text-left" rowspan="1" colspan="1">0x02</td>
               <td class="text-left" rowspan="1" colspan="1">TS</td>
-              <td class="text-left" rowspan="1" colspan="1">Timestamp field present</td>
+              <td class="text-left" rowspan="1" colspan="1">Timestamp field present. DATA only</td>
             </tr>
             <tr>
               <td class="text-left" rowspan="1" colspan="1">0x04</td>
               <td class="text-left" rowspan="1" colspan="1">PA</td>
-              <td class="text-left" rowspan="1" colspan="1">Piggybacked ACK field present</td>
+              <td class="text-left" rowspan="1" colspan="1">Piggybacked ACK field present. DATA only, individually addressed only</td>
             </tr>
             <tr>
               <td class="text-left" rowspan="1" colspan="1">0x08</td>
@@ -2277,7 +2302,7 @@ sequence number (<a href="#ack-body" class="auto internal xref">Section 4.8.2</a
             <tr>
               <td class="text-left" rowspan="1" colspan="1">0x10</td>
               <td class="text-left" rowspan="1" colspan="1">-</td>
-              <td class="text-left" rowspan="1" colspan="1">Reserved. <span class="bcp14">MUST</span> be 0 on send; a frame in which it is set <span class="bcp14">MUST</span> be discarded (<a href="#rx" class="auto internal xref">Section 5</a>)</td>
+              <td class="text-left" rowspan="1" colspan="1">Reserved for a future security extension. <span class="bcp14">MUST</span> be 0 on send; a frame in which it is set <span class="bcp14">MUST</span> be discarded (<a href="#rx" class="auto internal xref">Section 5</a>)</td>
             </tr>
             <tr>
               <td class="text-left" rowspan="1" colspan="1">0x20</td>
@@ -2298,9 +2323,13 @@ sequence number (<a href="#ack-body" class="auto internal xref">Section 4.8.2</a
         </table>
 <p id="section-4.6-2">Because receivers ignore the reserved flags 0x20 and 0x80, a flag that
 adds a field to the frame cannot be introduced with them without a new
-wire version.  Flag 0x10 is kept for extensions that change what
-follows the header: receivers that do not know such an extension
-discard its frames.<a href="#section-4.6-2" class="pilcrow">¶</a></p>
+wire version.<a href="#section-4.6-2" class="pilcrow">¶</a></p>
+<p id="section-4.6-3">Flag 0x10 is reserved for a future security extension, for example one that authenticates or encrypts frames.
+This document does not define such an extension.  A specification that does sets the flag in the frames that it protects and defines
+what follows the header in them.  Receivers that do not know the extension discard these
+frames and never take protected content for data.  The flag <span class="bcp14">MUST NOT</span> be used for any other purpose.
+It was the SEC flag in specification versions 0.1.5 to 0.1.9.  An extension for another purpose that
+changes what follows the header can use a reserved value of the Type field instead; receivers discard such frames as well.<a href="#section-4.6-3" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="optional-fields">
@@ -2308,9 +2337,9 @@ discard its frames.<a href="#section-4.6-2" class="pilcrow">¶</a></p>
         <h3 id="name-optional-fields">
 <a href="#section-4.7" class="section-number selfRef">4.7. </a><a href="#name-optional-fields" class="section-name selfRef">Optional Fields</a>
         </h3>
-<p id="section-4.7-1">DATA and CTRL frames carry the following fields after the header, in
-this order.  Timestamp and Piggybacked ACK are present when their flags
-are set; Epoch is always present:<a href="#section-4.7-1" class="pilcrow">¶</a></p>
+<p id="section-4.7-1">The following fields come after the header, in this order.  Epoch is always present in DATA and CTRL
+frames.  Timestamp and Piggybacked ACK are present in DATA frames in which their flags
+are set:<a href="#section-4.7-1" class="pilcrow">¶</a></p>
 <span id="name-optional-fields-2"></span><table class="center" id="table-3">
           <caption>
 <a href="#table-3" class="selfRef">Table 3</a>:
@@ -2345,8 +2374,8 @@ are set; Epoch is always present:<a href="#section-4.7-1" class="pilcrow">¶</a>
             </tr>
           </tbody>
         </table>
-<p id="section-4.7-3">ACK frames <span class="bcp14">MUST NOT</span> carry any of these fields, and TS and PA <span class="bcp14">MUST</span> be 0
-in them.  Receivers discard ACK frames with TS or PA set (<a href="#rx" class="auto internal xref">Section 5</a>).<a href="#section-4.7-3" class="pilcrow">¶</a></p>
+<p id="section-4.7-3">ACK frames <span class="bcp14">MUST NOT</span> carry any of these fields.  TS and PA <span class="bcp14">MUST</span> be 0 in ACK and CTRL
+frames, and receivers discard ACK and CTRL frames in which one of them is set (<a href="#rx" class="auto internal xref">Section 5</a>).<a href="#section-4.7-3" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="bodies">
@@ -2452,7 +2481,7 @@ this reason <span class="bcp14">SHOULD</span> be counted separately (<a href="#m
           <p id="section-5-2.3.1">Type is DATA, ACK, or CTRL, and the reserved flag 0x10 is clear.<a href="#section-5-2.3.1" class="pilcrow">¶</a></p>
 </li>
         <li id="section-5-2.4">
-          <p id="section-5-2.4.1">For ACK, TS and PA are clear.<a href="#section-5-2.4.1" class="pilcrow">¶</a></p>
+          <p id="section-5-2.4.1">For ACK and CTRL, TS and PA are clear.<a href="#section-5-2.4.1" class="pilcrow">¶</a></p>
 </li>
         <li id="section-5-2.5">
           <p id="section-5-2.5.1">Network ID equals the receiver's, or it is 0xFFFF and the frame is
@@ -2466,55 +2495,60 @@ address or the broadcast address.<a href="#section-5-2.6.1" class="pilcrow">¶</
           <p id="section-5-2.7.1">The frame is long enough for the header, the optional fields
 indicated by the flags, the Epoch field of DATA and CTRL, and the
 minimum body of its type.  For ACK, the list has a valid length (<a href="#ack-body" class="auto internal xref">Section 4.8.2</a>).
-For CTRL, the minimum body is the Subtype octet.<a href="#section-5-2.7.1" class="pilcrow">¶</a></p>
+For CTRL, the minimum body is the Subtype octet.  The data of a DATA frame can be empty.<a href="#section-5-2.7.1" class="pilcrow">¶</a></p>
 </li>
       </ol>
-<p id="section-5-3">The following are not errors and are handled as stated:<a href="#section-5-3" class="pilcrow">¶</a></p>
+<p id="section-5-3">A frame that fails a check has no effect: in particular, no T-ACK is sent for it.<a href="#section-5-3" class="pilcrow">¶</a></p>
+<p id="section-5-4">The following are not errors and are handled as stated:<a href="#section-5-4" class="pilcrow">¶</a></p>
 <ul class="normal">
-<li class="normal" id="section-5-4.1">
-          <p id="section-5-4.1.1">AR on a group addressed DATA frame, or on a DATA frame with Network
-ID 0xFFFF: no T-ACK is sent.<a href="#section-5-4.1.1" class="pilcrow">¶</a></p>
+<li class="normal" id="section-5-5.1">
+          <p id="section-5-5.1.1">AR on a group addressed DATA frame, or on a DATA frame with Network
+ID 0xFFFF: no T-ACK is sent.<a href="#section-5-5.1.1" class="pilcrow">¶</a></p>
 </li>
-        <li class="normal" id="section-5-4.2">
-          <p id="section-5-4.2.1">HA without AR: HA is ignored.<a href="#section-5-4.2.1" class="pilcrow">¶</a></p>
+        <li class="normal" id="section-5-5.2">
+          <p id="section-5-5.2.1">HA without AR: HA is ignored.<a href="#section-5-5.2.1" class="pilcrow">¶</a></p>
 </li>
-        <li class="normal" id="section-5-4.3">
-          <p id="section-5-4.3.1">The reserved flags 0x20 and 0x80 and reserved CTRL subtypes: ignored.<a href="#section-5-4.3.1" class="pilcrow">¶</a></p>
+        <li class="normal" id="section-5-5.3">
+          <p id="section-5-5.3.1">The reserved flags 0x20 and 0x80 and reserved CTRL subtypes: ignored.<a href="#section-5-5.3.1" class="pilcrow">¶</a></p>
 </li>
-        <li class="normal" id="section-5-4.4">
-          <p id="section-5-4.4.1">A CTRL frame that is too short for the body of its subtype: the
-Epoch field is processed, the rest is ignored.<a href="#section-5-4.4.1" class="pilcrow">¶</a></p>
+        <li class="normal" id="section-5-5.4">
+          <p id="section-5-5.4.1">A CTRL frame that is too short for the body of its subtype: the
+Epoch field is processed, the rest is ignored.<a href="#section-5-5.4.1" class="pilcrow">¶</a></p>
 </li>
-        <li class="normal" id="section-5-4.5">
-          <p id="section-5-4.5.1">DATA from a sender that is not a configured peer: delivered without
-duplicate detection, and, if AR is set, acknowledged immediately
-(deferred acknowledgement needs per-peer state).<a href="#section-5-4.5.1" class="pilcrow">¶</a></p>
+        <li class="normal" id="section-5-5.5">
+          <p id="section-5-5.5.1">PA on a group addressed DATA frame, or on a DATA frame with Network ID 0xFFFF: the field is
+skipped and acknowledges nothing.  The number in it could be for another TLE.<a href="#section-5-5.5.1" class="pilcrow">¶</a></p>
+</li>
+        <li class="normal" id="section-5-5.6">
+          <p id="section-5-5.6.1">DATA or CTRL from a sender that is not a configured peer: processed like a frame from a configured peer, as far as
+the receiver keeps state for that sender.  Without that state, there is no duplicate
+detection, DATA with AR set is acknowledged immediately, and repetitions of a CTRL frame can be signalled more than once.<a href="#section-5-5.6.1" class="pilcrow">¶</a></p>
 </li>
       </ul>
-<p id="section-5-5">Then, by type:<a href="#section-5-5" class="pilcrow">¶</a></p>
-<span class="break"></span><dl class="dlParallel" id="section-5-6">
-        <dt id="section-5-6.1">DATA:</dt>
-        <dd style="margin-left: 1.5em" id="section-5-6.2">
-          <p id="section-5-6.2.1">If AR is set, HA is clear, and the frame is addressed to the
+<p id="section-5-6">Then, by type:<a href="#section-5-6" class="pilcrow">¶</a></p>
+<span class="break"></span><dl class="dlParallel" id="section-5-7">
+        <dt id="section-5-7.1">DATA:</dt>
+        <dd style="margin-left: 1.5em" id="section-5-7.2">
+          <p id="section-5-7.2.1">If AR is set, HA is clear, and the frame is addressed to the
 receiver, send an ACK immediately, even if the frame is a duplicate
 (<a href="#rx-ack" class="auto internal xref">Section 6.6</a>).  If AR and HA are set and the frame is addressed to
 the receiver, schedule a deferred T-ACK, even if the frame is a
-duplicate.  If PA is set, process the piggybacked acknowledgement.
+duplicate.  If PA is set and the frame is addressed to the receiver, process the piggybacked acknowledgement.
 Process the Epoch field (<a href="#dup" class="auto internal xref">Section 7</a>).  Discard the frame if it is a
-duplicate; otherwise deliver it to the upper layer.<a href="#section-5-6.2.1" class="pilcrow">¶</a></p>
+duplicate; otherwise deliver it to the upper layer.<a href="#section-5-7.2.1" class="pilcrow">¶</a></p>
 </dd>
         <dd class="break"></dd>
-<dt id="section-5-6.3">ACK:</dt>
-        <dd style="margin-left: 1.5em" id="section-5-6.4">
-          <p id="section-5-6.4.1">If addressed to the receiver, decide the matching outstanding send
-for each sequence number.<a href="#section-5-6.4.1" class="pilcrow">¶</a></p>
+<dt id="section-5-7.3">ACK:</dt>
+        <dd style="margin-left: 1.5em" id="section-5-7.4">
+          <p id="section-5-7.4.1">If addressed to the receiver, decide the outstanding send to the source of the ACK frame
+that matches, for each sequence number.<a href="#section-5-7.4.1" class="pilcrow">¶</a></p>
 </dd>
         <dd class="break"></dd>
-<dt id="section-5-6.5">CTRL:</dt>
-        <dd style="margin-left: 1.5em" id="section-5-6.6">
-          <p id="section-5-6.6.1">Process the Epoch field, then as in <a href="#busy" class="auto internal xref">Section 8.4</a> (Busy) or <a href="#chmove" class="auto internal xref">Section 9.1</a>
+<dt id="section-5-7.5">CTRL:</dt>
+        <dd style="margin-left: 1.5em" id="section-5-7.6">
+          <p id="section-5-7.6.1">Process the Epoch field, then as in <a href="#busy" class="auto internal xref">Section 8.4</a> (Busy) or <a href="#chmove" class="auto internal xref">Section 9.1</a>
 (Channel move).  Repetitions with the same sequence number are
-processed once.<a href="#section-5-6.6.1" class="pilcrow">¶</a></p>
+processed once.<a href="#section-5-7.6.1" class="pilcrow">¶</a></p>
 </dd>
       <dd class="break"></dd>
 </dl>
@@ -2572,7 +2606,7 @@ the lower layer does.<a href="#section-6.2-2.4.1" class="pilcrow">¶</a></p>
 <ol start="1" type="1" class="normal type-1" id="section-6.3-1">
 <li id="section-6.3-1.1">
             <p id="section-6.3-1.1.1">Send the DATA frame with AR set and wait for a T-ACK for T_ack
-plus jitter (<a href="#tack" class="auto internal xref">Section 8.2</a>).<a href="#section-6.3-1.1.1" class="pilcrow">¶</a></p>
+plus jitter (<a href="#tack" class="auto internal xref">Section 8.2</a>), counted from the moment at which the frame is handed to the lower layer.<a href="#section-6.3-1.1.1" class="pilcrow">¶</a></p>
 </li>
           <li id="section-6.3-1.2">
             <p id="section-6.3-1.2.1">If no T-ACK arrives in time, retransmit with the same sequence
@@ -2586,6 +2620,66 @@ peer, an increasing interval (for example T_ack, 2<em>T_ack,
 reached (NO_ACK), or when the lifetime has passed (EXPIRED).<a href="#section-6.3-1.3.1" class="pilcrow">¶</a></p>
 </li>
         </ol>
+<p id="section-6.3-2">The sequence diagrams in this document are examples.  Time runs from top to bottom, X marks a frame
+that is lost, and a number such as 10 is a sequence number.  <a href="#fig-imm-ok" class="auto internal xref">Figure 4</a> shows a send without
+losses.  L-ACKs are not shown, because they do not matter in this mode.<a href="#section-6.3-2" class="pilcrow">¶</a></p>
+<span id="name-immediate-mode-without-loss"></span><div id="fig-imm-ok">
+<figure id="figure-4">
+          <div class="alignLeft art-text artwork" id="section-6.3-3.1">
+<pre>
+A (sender)                             B (receiver)
+|  upper layer sends                   |
+|-------- DATA 10, AR ----------------&gt;|
+|&lt;------- T-ACK 10 --------------------|  delivers the data
+|  result: DELIVERED                   |
+|                                      |
+</pre>
+</div>
+<figcaption><a href="#figure-4" class="selfRef">Figure 4</a>:
+<a href="#name-immediate-mode-without-loss" class="selfRef">Immediate Mode without Losses</a>
+          </figcaption></figure>
+</div>
+<span id="name-immediate-mode-data-frame-l"></span><div id="fig-imm-data">
+<figure id="figure-5">
+          <div class="alignLeft art-text artwork" id="section-6.3-4.1">
+<pre>
+A (sender)                             B (receiver)
+|  upper layer sends                   |
+|-------- DATA 10, AR ---------X       |
+|                                      |
+|  T_ack + jitter has passed           |
+|-------- DATA 10, AR, RT ------------&gt;|
+|&lt;------- T-ACK 10, RT ----------------|  delivers the data
+|  result: DELIVERED, 2 attempts       |
+|                                      |
+</pre>
+</div>
+<figcaption><a href="#figure-5" class="selfRef">Figure 5</a>:
+<a href="#name-immediate-mode-data-frame-l" class="selfRef">Immediate Mode, DATA Frame Lost</a>
+          </figcaption></figure>
+</div>
+<span id="name-immediate-mode-t-ack-lost"></span><div id="fig-imm-ack">
+<figure id="figure-6">
+          <div class="alignLeft art-text artwork" id="section-6.3-5.1">
+<pre>
+A (sender)                             B (receiver)
+|  upper layer sends                   |
+|-------- DATA 10, AR ----------------&gt;|
+|        X--- T-ACK 10 ----------------|  delivers the data
+|                                      |
+|  T_ack + jitter has passed           |
+|-------- DATA 10, AR, RT ------------&gt;|
+|&lt;------- T-ACK 10, RT ----------------|  duplicate: T-ACK again,
+|  result: DELIVERED, 2 attempts       |  but not delivered again
+|                                      |
+</pre>
+</div>
+<figcaption><a href="#figure-6" class="selfRef">Figure 6</a>:
+<a href="#name-immediate-mode-t-ack-lost" class="selfRef">Immediate Mode, T-ACK Lost</a>
+          </figcaption></figure>
+</div>
+<p id="section-6.3-6">In <a href="#fig-imm-data" class="auto internal xref">Figure 5</a> and <a href="#fig-imm-ack" class="auto internal xref">Figure 6</a>, A sees the same: no T-ACK.  It therefore does the same in both cases, and B finds
+out by the sequence number whether the data is new (<a href="#dup" class="auto internal xref">Section 7</a>).<a href="#section-6.3-6" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="sender-procedure-link-assisted-mode">
@@ -2628,6 +2722,9 @@ next attempt with RT set, subject to the same limits.<a href="#section-6.4.2-1.4
 </dd>
           <dd class="break"></dd>
 </dl>
+<p id="section-6.4.2-2">A status that arrives for an earlier attempt, after a later one was made, is ignored.  If the lower layer refuses a further attempt, or the
+first attempt of a deferred send (<a href="#busy" class="auto internal xref">Section 8.4</a>), in either mode, the attempt counts as one for which no T-ACK arrived.  It ends after the time
+that a TLE waits when nothing is reported: T_ack plus jitter in immediate mode, T_BACKSTOP in link-assisted mode.<a href="#section-6.4.2-2" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="la-result">
@@ -2669,6 +2766,76 @@ current state again periodically, or repeating messages whose loss
 leaves a lasting effect, such as a MIDI Note Off).  An upper layer
 that needs to know about every loss disables early result and waits
 for the T-ACK.<a href="#section-6.4.3-4" class="pilcrow">¶</a></p>
+<p id="section-6.4.3-5"><a href="#fig-la-ok" class="auto internal xref">Figure 7</a> to <a href="#fig-la-drop" class="auto internal xref">Figure 9</a> show this mode with early result.  Without early result, DELIVERED is
+reported where the figures say that the send is complete.<a href="#section-6.4.3-5" class="pilcrow">¶</a></p>
+<span id="name-link-assisted-mode-two-send"></span><div id="fig-la-ok">
+<figure id="figure-7">
+            <div class="alignLeft art-text artwork" id="section-6.4.3-6.1">
+<pre>
+A (sender)                             B (receiver)
+|-------- DATA 10, AR, HA ------------&gt;|
+|&lt;------- L-ACK -----------------------|  delivers the data;
+|  result: DELIVERED (early)           |  ACK_DELAY starts
+|                                      |
+|-------- DATA 11, AR, HA ------------&gt;|
+|&lt;------- L-ACK -----------------------|  delivers the data
+|  result: DELIVERED (early)           |
+|                                      |  ACK_DELAY has passed
+|&lt;------- T-ACK 10 and 11 -------------|
+|  both sends are complete             |
+|                                      |
+</pre>
+</div>
+<figcaption><a href="#figure-7" class="selfRef">Figure 7</a>:
+<a href="#name-link-assisted-mode-two-send" class="selfRef">Link-Assisted Mode, Two Sends and One T-ACK</a>
+            </figcaption></figure>
+</div>
+<span id="name-link-assisted-mode-l-ack-fa"></span><div id="fig-la-fail">
+<figure id="figure-8">
+            <div class="alignLeft art-text artwork" id="section-6.4.3-7.1">
+<pre>
+A (sender)                             B (receiver)
+|-------- DATA 10, AR, HA -----X       |
+|  no L-ACK: next attempt at once      |
+|-------- DATA 10, AR, HA, RT --------&gt;|
+|&lt;------- L-ACK -----------------------|  delivers the data;
+|  result: DELIVERED (early)           |  ACK_DELAY starts
+|                                      |
+|                                      |  ACK_DELAY has passed
+|&lt;------- T-ACK 10, RT ----------------|
+|  the send is complete                |
+|                                      |
+</pre>
+</div>
+<figcaption><a href="#figure-8" class="selfRef">Figure 8</a>:
+<a href="#name-link-assisted-mode-l-ack-fa" class="selfRef">Link-Assisted Mode, L-ACK Failure</a>
+            </figcaption></figure>
+</div>
+<span id="name-link-assisted-mode-frame-dr"></span><div id="fig-la-drop">
+<figure id="figure-9">
+            <div class="alignLeft art-text artwork" id="section-6.4.3-8.1">
+<pre>
+A (sender)                             B (receiver)
+|-------- DATA 10, AR, HA ------------&gt;|
+|&lt;------- L-ACK -----------------------|  the frame is dropped
+|  result: DELIVERED (early)           |  after the L-ACK
+|                                      |
+|  E2E_WAIT has passed                 |
+|-------- DATA 10, AR, HA, RT --------&gt;|
+|&lt;------- L-ACK -----------------------|  delivers the data;
+|  no second result                    |  ACK_DELAY starts
+|                                      |
+|                                      |  ACK_DELAY has passed
+|&lt;------- T-ACK 10, RT ----------------|
+|  the send is complete                |
+|                                      |
+</pre>
+</div>
+<figcaption><a href="#figure-9" class="selfRef">Figure 9</a>:
+<a href="#name-link-assisted-mode-frame-dr" class="selfRef">Link-Assisted Mode, Frame Dropped after the L-ACK</a>
+            </figcaption></figure>
+</div>
+<p id="section-6.4.3-9">If A never received a T-ACK in <a href="#fig-la-drop" class="auto internal xref">Figure 9</a>, it would count a late loss after the last attempt.<a href="#section-6.4.3-9" class="pilcrow">¶</a></p>
 </section>
 </div>
 </section>
@@ -2706,13 +2873,40 @@ acknowledgement was lost or late.<a href="#section-6.5-2.6.1" class="pilcrow">¶
           <dd class="break"></dd>
 <dt id="section-6.5-2.9">TX_FAIL:</dt>
           <dd style="margin-left: 1.5em" id="section-6.5-2.10">
-            <p id="section-6.5-2.10.1">The lower layer refused the frame.  It has not been transmitted, so
+            <p id="section-6.5-2.10.1">The lower layer refused the first attempt, made when the send was requested.  The frame has not been transmitted, so
 the upper layer can resend at once without creating a duplicate.<a href="#section-6.5-2.10.1" class="pilcrow">¶</a></p>
 </dd>
         <dd class="break"></dd>
 </dl>
-<p id="section-6.5-3">The result carries the tag, the number of attempts, the time the send
-was requested, and the time of the result.<a href="#section-6.5-3" class="pilcrow">¶</a></p>
+<p id="section-6.5-3"><a href="#fig-send" class="auto internal xref">Figure 10</a> shows how an acknowledged send ends when early result is not used.  Attempts that are
+deferred (<a href="#busy" class="auto internal xref">Section 8.4</a>) and TX_FAIL are not shown.<a href="#section-6.5-3" class="pilcrow">¶</a></p>
+<span id="name-results-of-an-acknowledged-"></span><div id="fig-send">
+<figure id="figure-10">
+          <div class="alignLeft art-text artwork" id="section-6.5-4.1">
+<pre>
+ send accepted
+      |
+      v
+ +---------+  T-ACK arrives
+ | attempt |------------------------------&gt; DELIVERED
+ +---------+
+   ^     |
+   |     |  no T-ACK in time, or L-ACK failure
+   |     v
+   |  may another attempt be made?
+   |     |     |
+   +-yes-+     +-no: retry limit or
+                     window rule ---------&gt; NO_ACK
+
+ at any time: the lifetime passes --------&gt; EXPIRED
+</pre>
+</div>
+<figcaption><a href="#figure-10" class="selfRef">Figure 10</a>:
+<a href="#name-results-of-an-acknowledged-" class="selfRef">Results of an Acknowledged Send</a>
+          </figcaption></figure>
+</div>
+<p id="section-6.5-5">The result carries the tag, the number of attempts, the time the send
+was requested, and the time of the result.<a href="#section-6.5-5" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="rx-ack">
@@ -2733,7 +2927,7 @@ T-ACK to do so.<a href="#section-6.6-1.2.1" class="pilcrow">¶</a></p>
 <dt id="section-6.6-1.3">Deferred T-ACK (HA set):</dt>
           <dd style="margin-left: 1.5em" id="section-6.6-1.4">
             <p id="section-6.6-1.4.1">The receiver keeps, per sender, a list of sequence numbers to
-acknowledge; a number already in the list is not added again.  The
+acknowledge; a number already in the list is not added again, but the RT flag of the new frame is noted.  The
 list is sent as one ACK frame when ACK_DELAY has passed since the
 first entry was added or when it holds ACK_AGG_MAX entries,
 whichever comes first.  If the receiver has no room for the list,
@@ -2760,6 +2954,36 @@ deferred T-ACK is pending, and that entry did not carry RT, it <span class="bcp1
 the sequence number in the PA field and remove it from the list.  It
 <span class="bcp14">MUST NOT</span> wait in order to piggyback.  A received PA field is processed
 like an ACK frame with n = 1 and RT clear.<a href="#section-6.7-1" class="pilcrow">¶</a></p>
+<p id="section-6.7-2">If the lower layer refuses an ACK frame, the TLE does not send it again; the peer recovers by retransmitting.<a href="#section-6.7-2" class="pilcrow">¶</a></p>
+<p id="section-6.7-3">A further attempt of a DATA frame keeps its PA field, because the earlier attempt may have been lost.<a href="#section-6.7-3" class="pilcrow">¶</a></p>
+<span id="name-a-reply-carries-the-t-ack"></span><div id="fig-piggyback">
+<figure id="figure-11">
+          <div class="alignLeft art-text artwork" id="section-6.7-4.1">
+<pre>
+A                                      B
+|-------- DATA 10, AR, HA ------------&gt;|
+|&lt;------- L-ACK -----------------------|  delivers the data;
+|  result: DELIVERED (early)           |  ACK_DELAY starts
+|                                      |
+|                                      |  upper layer replies before
+|                                      |  ACK_DELAY has passed
+|&lt;------- DATA 70, AR, HA, PA = 10 ----|
+|-------- L-ACK ----------------------&gt;|  result: DELIVERED (early)
+|  the send of 10 is complete;         |
+|  delivers the data;                  |
+|  ACK_DELAY starts                    |
+|                                      |
+|  ACK_DELAY has passed                |
+|-------- T-ACK 70 -------------------&gt;|  the send of 70 is complete
+|                                      |
+</pre>
+</div>
+<figcaption><a href="#figure-11" class="selfRef">Figure 11</a>:
+<a href="#name-a-reply-carries-the-t-ack" class="selfRef">A Reply Carries the T-ACK</a>
+          </figcaption></figure>
+</div>
+<p id="section-6.7-5">In <a href="#fig-piggyback" class="auto internal xref">Figure 11</a>, the reply of B saves one frame.  Had B nothing to send, the T-ACK for 10 would have
+followed in an ACK frame when ACK_DELAY had passed.<a href="#section-6.7-5" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="outstanding">
@@ -2769,7 +2993,8 @@ like an ACK frame with n = 1 and RT clear.<a href="#section-6.7-1" class="pilcro
         </h3>
 <p id="section-6.8-1">A TLE <span class="bcp14">MAY</span> have up to W outstanding sends to one peer.  W is
 implementation-defined, reported through the service interface, and
-<span class="bcp14">SHOULD</span> be at least 4.<a href="#section-6.8-1" class="pilcrow">¶</a></p>
+<span class="bcp14">SHOULD</span> be at least 4.  With early result, a send counts until it is complete (<a href="#la-result" class="auto internal xref">Section 6.4.3</a>), not only until
+its result is reported.<a href="#section-6.8-1" class="pilcrow">¶</a></p>
 <p id="section-6.8-2">If outstanding-send slots are shared among peers, a TLE <span class="bcp14">MUST</span> reserve R
 slots (default 2) for peers that have no outstanding send: a peer with
 an outstanding send cannot start a new acknowledged send when R or
@@ -2777,14 +3002,14 @@ fewer slots are free.  This keeps unresponsive peers from blocking all
 others.<a href="#section-6.8-2" class="pilcrow">¶</a></p>
 </section>
 </div>
-<div id="unresponsive-peers">
+<div id="unresponsive">
 <section id="section-6.9">
         <h3 id="name-unresponsive-peers">
 <a href="#section-6.9" class="section-number selfRef">6.9. </a><a href="#name-unresponsive-peers" class="section-name selfRef">Unresponsive Peers</a>
         </h3>
-<p id="section-6.9-1">A TLE <span class="bcp14">MUST</span> count, per peer, consecutive NO_ACK results and reset the
-count when a T-ACK arrives.  When the count reaches a value set by the
-upper layer, it signals PEER_UNRESPONSIVE once; when a T-ACK arrives
+<p id="section-6.9-1">A TLE <span class="bcp14">MUST</span> count, per peer, consecutive sends that end without a T-ACK, and reset the
+count when a T-ACK for an outstanding send arrives.  These are NO_ACK results and late losses (<a href="#la-result" class="auto internal xref">Section 6.4.3</a>).  A send that ended because its lifetime passed does not count, also with early result.  When the count reaches a value set by the
+upper layer, it signals PEER_UNRESPONSIVE once; when such a T-ACK arrives
 afterwards, it signals PEER_RESPONSIVE.  What to do is decided by the
 upper layer.<a href="#section-6.9-1" class="pilcrow">¶</a></p>
 </section>
@@ -2805,7 +3030,7 @@ bit k means that LAST - k was received.  Sequence numbers are compared
 with serial number arithmetic modulo 2^16 <span>[<a href="#RFC1982" class="cite xref">RFC1982</a>]</span>: the difference
 d = SEQ - LAST is taken as a signed 16-bit value (-32768 to 32767).
 A received frame is processed as follows:<a href="#section-7-1" class="pilcrow">¶</a></p>
-<span id="name-duplicate-record"></span><figure id="figure-4">
+<span id="name-duplicate-record"></span><figure id="figure-12">
         <div class="lang-pseudocode sourcecode" id="section-7-2.1">
 <pre>
 if not valid:
@@ -2828,7 +3053,7 @@ LAST = SEQ; BITS = 1
 return NEW
 </pre>
 </div>
-<figcaption><a href="#figure-4" class="selfRef">Figure 4</a>:
+<figcaption><a href="#figure-12" class="selfRef">Figure 12</a>:
 <a href="#name-duplicate-record" class="selfRef">Duplicate Record</a>
         </figcaption></figure>
 <p id="section-7-3">The last case accepts a frame that is far behind as new, so that a
@@ -2845,12 +3070,39 @@ per millisecond.<a href="#section-7-3" class="pilcrow">¶</a></p>
 <p id="section-7-4">A TLE chooses its epoch at random at each start and <span class="bcp14">MUST NOT</span> store it
 in non-volatile memory.  When a receiver sees a different epoch from a
 known sender, it <span class="bcp14">MUST</span> set the duplicate record for that sender to not
-valid before processing the frame, and signal PEER_RESTARTED.<a href="#section-7-4" class="pilcrow">¶</a></p>
-<p id="section-7-5">Without the epoch, a restarted sender whose new sequence numbers fall
+valid before processing the frame, and signal PEER_RESTARTED.
+A Busy that the sender announced before (<a href="#busy" class="auto internal xref">Section 8.4</a>) ends as well.<a href="#section-7-4" class="pilcrow">¶</a></p>
+<span id="name-a-sender-restarts"></span><div id="fig-restart">
+<figure id="figure-13">
+        <div class="alignLeft art-text artwork" id="section-7-5.1">
+<pre>
+A                                      B
+|-------- DATA 10, epoch 5A ----------&gt;|  A is known, epoch 5A
+|&lt;------- T-ACK 10 --------------------|
+|                                      |
+|  A restarts: new epoch, new          |
+|  sequence numbers; sends nothing     |
+|  until T_BACKSTOP has passed         |
+|  since its last frame                |
+|                                      |
+|-------- DATA 9, epoch C3 -----------&gt;|  epoch differs: duplicate
+|&lt;------- T-ACK 9 ---------------------|  record not valid,
+|                                      |  PEER_RESTARTED;
+|                                      |  delivers the data
+|                                      |
+</pre>
+</div>
+<figcaption><a href="#figure-13" class="selfRef">Figure 13</a>:
+<a href="#name-a-sender-restarts" class="selfRef">A Sender Restarts</a>
+        </figcaption></figure>
+</div>
+<p id="section-7-6">In <a href="#fig-restart" class="auto internal xref">Figure 13</a>, A happens to start again with a number that B has already received before the restart.
+B delivers the data all the same, because the epoch differs.  A learns nothing of this; its send succeeds as usual.<a href="#section-7-6" class="pilcrow">¶</a></p>
+<p id="section-7-7">Without the epoch, a restarted sender whose new sequence numbers fall
 in the previous window (about 0.05% of restarts) would lose up to 32
 frames as duplicates.  With it, this happens only if the epoch also
-matches (1/256 of those cases).<a href="#section-7-5" class="pilcrow">¶</a></p>
-<p id="section-7-6">Frames from before a restart are not given an epoch check of their
+matches (1/256 of those cases).<a href="#section-7-7" class="pilcrow">¶</a></p>
+<p id="section-7-8">Frames from before a restart are not given an epoch check of their
 own; ACK frames carry no epoch, and nothing is added for this, so that
 no octets or processing are spent on it.  Instead, a TLE <span class="bcp14">MUST NOT</span> send
 its first frame after a start earlier than T_BACKSTOP after the last
@@ -2861,7 +3113,7 @@ T_BACKSTOP for transmit status.  An old-epoch frame therefore cannot
 arrive after a new-epoch frame, and a late ACK from before the restart
 cannot match a new send.  Restarting a device normally takes longer
 than T_BACKSTOP; an implementation that can stop and start the TLE
-without restarting the device has to wait.<a href="#section-7-6" class="pilcrow">¶</a></p>
+without restarting the device has to wait, and sends no T-ACKs either during this time.<a href="#section-7-8" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="timing">
@@ -2913,7 +3165,8 @@ configured fixed value if set; otherwise, per peer, the smoothed time
 from L-ACK success to T-ACK plus four times its variation plus 500
 microseconds, bounded below by ACK_DELAY + 500 microseconds and above
 by 30 ms; before the first sample, ACK_DELAY + 4000 microseconds.
-Samples are taken only from first attempts acknowledged without RT.<a href="#section-8.3-1" class="pilcrow">¶</a></p>
+Samples are taken only from sends with a single attempt, acknowledged without RT.  The
+smoothing is that of <span>[<a href="#RFC6298" class="cite xref">RFC6298</a>]</span>.<a href="#section-8.3-1" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="busy">
@@ -2927,14 +3180,44 @@ none.  The longest suspension that does not cause NO_ACK in immediate
 mode is T_ack * (retry limit + 1), about 8 ms with the defaults.
 Upper layers <span class="bcp14">SHOULD</span> perform long suspensions when not communicating.<a href="#section-8.4-1" class="pilcrow">¶</a></p>
 <p id="section-8.4-2">Before an unavoidable suspension, a TLE <span class="bcp14">MAY</span> send a group addressed
-Busy with the duration (default 2 repetitions, same sequence number),
+Busy with the duration (by default 2 times in total, same sequence number),
 and a Busy with 0 when it ends.  The duration <span class="bcp14">MUST NOT</span> exceed BUSY_MAX
 (1000 ms); a longer suspension is announced again before the previous
 duration ends.  A receiver <span class="bcp14">MUST</span> treat a larger value as BUSY_MAX.  A TLE <span class="bcp14">MUST</span> process Busy: on a non-zero
 duration, it <span class="bcp14">MUST</span> defer attempts to that peer until the duration ends,
 a Busy with 0 arrives, or a DATA frame arrives from that peer.
-Deferred time is not counted as attempts; lifetimes still apply.  The
+This applies to attempts of acknowledged sends; other DATA frames and ACK frames can be sent.  The DATA frame that ends the
+wait can also be a duplicate or group addressed.
+Deferred time is not counted as attempts; lifetimes still apply.  A send does not end with NO_ACK, or as a late loss, while the peer
+is busy.  If one would have ended so, for any reason, it ends at once when the peer is available again, unless its T-ACK has arrived by then.  The
 announcement is signalled as PEER_BUSY.<a href="#section-8.4-2" class="pilcrow">¶</a></p>
+<span id="name-a-receiver-is-busy"></span><div id="fig-busy">
+<figure id="figure-14">
+          <div class="alignLeft art-text artwork" id="section-8.4-3.1">
+<pre>
+A                                      B
+|&lt;------- Busy, 50 ms, to all ---------|
+|&lt;------- the same again --------------|
+|  PEER_BUSY                           |  stops processing
+|                                      |
+|  upper layer sends to B:             |
+|  the attempt is deferred             |
+|                                      |
+|                                      |  available again
+|&lt;------- Busy, 0 ms, to all ----------|
+|&lt;------- the same again --------------|
+|  PEER_BUSY                           |
+|-------- DATA 10, AR ----------------&gt;|
+|&lt;------- T-ACK 10 --------------------|  delivers the data
+|                                      |
+</pre>
+</div>
+<figcaption><a href="#figure-14" class="selfRef">Figure 14</a>:
+<a href="#name-a-receiver-is-busy" class="selfRef">A Receiver Is Busy</a>
+          </figcaption></figure>
+</div>
+<p id="section-8.4-4">In <a href="#fig-busy" class="auto internal xref">Figure 14</a>, the send of A uses no attempt while B is busy.  If both frames with 0 were lost, A would
+send when the 50 ms have passed.<a href="#section-8.4-4" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="transmit-refusal">
@@ -2968,7 +3251,32 @@ channel and the delay, a number of times in total chosen by the upper layer (def
 the same sequence number, and moves itself
 after the delay.  A receiving TLE signals CH_MOVE_ANNOUNCED.  Whether
 to move is decided by the upper layer; by default the receiver moves
-after the delay, and the upper layer can disable this.<a href="#section-9.1-1" class="pilcrow">¶</a></p>
+after the delay, and the upper layer can disable this.
+If another Channel move arrives before the delay has passed, it replaces the earlier one.  A frame with
+the same source and sequence number is a repetition, not another Channel move, and does not start the delay again; a receiver <span class="bcp14">SHOULD</span> recognise
+it also if the source is not a configured peer.  The copies <span class="bcp14">SHOULD</span> be sent without pauses between them,
+because all contain the same delay.  A TLE that cannot use the new channel stays on its channel
+and signals no CH_CHANGED.<a href="#section-9.1-1" class="pilcrow">¶</a></p>
+<span id="name-a-channel-move"></span><div id="fig-move">
+<figure id="figure-15">
+          <div class="alignLeft art-text artwork" id="section-9.1-2.1">
+<pre>
+A (channel 1)                          B (channel 1)
+|---- Move, 11, 100 ms, to all --X    |
+|---- the same again -----------------&gt;|  CH_MOVE_ANNOUNCED
+|---- the same again -----------------&gt;|  ignored: same number
+|                                      |
+|  100 ms have passed                  |  100 ms have passed
+|  channel 11                          |  channel 11
+|                                      |
+</pre>
+</div>
+<figcaption><a href="#figure-15" class="selfRef">Figure 15</a>:
+<a href="#name-a-channel-move" class="selfRef">A Channel Move</a>
+          </figcaption></figure>
+</div>
+<p id="section-9.1-3">In <a href="#fig-move" class="auto internal xref">Figure 15</a>, B misses the first copy and acts on the second.  A device that hears none of the copies
+stays on the old channel.<a href="#section-9.1-3" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="channel-survey">
@@ -2994,13 +3302,14 @@ realised (calls, callbacks, queues) is implementation-specific.<a href="#section
         <dd style="margin-left: 1.5em" id="section-10-2.2">
           <p id="section-10-2.2.1">destination, data, acknowledgement (yes/no), retry limit, lifetime,
 tag, timestamp (yes/no).  Returns accepted, or refused (invalid
-argument, too long, full, lower layer refused).<a href="#section-10-2.2.1" class="pilcrow">¶</a></p>
+argument, too long, full, lower layer refused).  The destination need not be a
+configured peer; the TLE then keeps the state it needs for the send, or refuses it as full.  If the lower layer refused, DATA.confirm with TX_FAIL <span class="bcp14">MAY</span> be issued as well.<a href="#section-10-2.2.1" class="pilcrow">¶</a></p>
 </dd>
         <dd class="break"></dd>
 <dt id="section-10-2.3">DATA.confirm:</dt>
         <dd style="margin-left: 1.5em" id="section-10-2.4">
           <p id="section-10-2.4.1">tag, result (<a href="#results" class="auto internal xref">Section 6.5</a>), attempts, request time, result time.
-Issued exactly once per accepted request.<a href="#section-10-2.4.1" class="pilcrow">¶</a></p>
+Issued exactly once per accepted request.  When a peer is removed, its outstanding sends end with NO_ACK.<a href="#section-10-2.4.1" class="pilcrow">¶</a></p>
 </dd>
         <dd class="break"></dd>
 <dt id="section-10-2.5">DATA.indication:</dt>
@@ -3014,7 +3323,9 @@ receive time, timestamp (if present).<a href="#section-10-2.6.1" class="pilcrow"
           <p id="section-10-2.8.1">event, peer (if any), value.  Events: CH_MOVE_ANNOUNCED, CH_CHANGED,
 STALL_SUSPECTED (the lower layer has not completed a transmission
 for a configured time), TX_REFUSED, CLOCK_BACK, PEER_UNRESPONSIVE,
-PEER_RESPONSIVE, PEER_RESTARTED, PEER_BUSY.<a href="#section-10-2.8.1" class="pilcrow">¶</a></p>
+PEER_RESPONSIVE, PEER_RESTARTED, PEER_BUSY.  The value of
+CH_MOVE_ANNOUNCED is the new channel and the delay, that of CH_CHANGED the channel, and that of PEER_BUSY
+the time in ms.<a href="#section-10-2.8.1" class="pilcrow">¶</a></p>
 </dd>
         <dd class="break"></dd>
 <dt id="section-10-2.9">Control:</dt>
@@ -3184,7 +3495,7 @@ association.<a href="#section-13-2" class="pilcrow">¶</a></p>
 <p id="section-13.1-1">A ta-link frame is an 802.15.4 Data frame.  Its MAC payload starts
 with the Protocol Number and the OI (<a href="#oi" class="auto internal xref">Section 4.4</a>), followed by the ta-link
 header.<a href="#section-13.1-1" class="pilcrow">¶</a></p>
-<span id="name-frame-layout-over-802154-le"></span><figure id="figure-5">
+<span id="name-frame-layout-over-802154-le"></span><figure id="figure-16">
           <div class="alignLeft art-ascii-art art-text artwork" id="section-13.1-2.1">
 <pre>
 +----+-----+-----+-------+--------+-------+----+---------+------+-----+
@@ -3194,7 +3505,7 @@ header.<a href="#section-13.1-1" class="pilcrow">¶</a></p>
 +----+-----+-----+-------+--------+-------+----+---------+------+-----+
 </pre>
 </div>
-<figcaption><a href="#figure-5" class="selfRef">Figure 5</a>:
+<figcaption><a href="#figure-16" class="selfRef">Figure 16</a>:
 <a href="#name-frame-layout-over-802154-le" class="selfRef">Frame Layout over 802.15.4 (lengths in octets)</a>
           </figcaption></figure>
 <span id="name-mac-header-fields-over-8021"></span><table class="center" id="table-6">
@@ -3231,20 +3542,25 @@ header.<a href="#section-13.1-1" class="pilcrow">¶</a></p>
             </tr>
           </tbody>
         </table>
-<p id="section-13.1-4">The AR bit of the Frame Control field asks the link layer of the
+<p id="section-13.1-4">In the order of transmission, the two octets of Frame Control are 61 DC in a frame with the AR bit, 41 DC in an individually
+addressed frame without it, and 41 D8 in a group addressed frame.  A receiver ignores the frame pending bit (0x10 of the first
+octet).  The reserved bit (0x80 of the first octet) is always sent as 0; a receiver <span class="bcp14">MAY</span> either ignore it or discard a frame in which it is 1.  A frame in which any other bit differs from these values fails check 1 of <a href="#rx-154" class="auto internal xref">Section 13.3</a>.<a href="#section-13.1-4" class="pilcrow">¶</a></p>
+<p id="section-13.1-5">The FCS is the 16-bit CRC of <span>[<a href="#IEEE802.15.4" class="cite xref">IEEE802.15.4</a>]</span>: polynomial x^16 + x^12 + x^5 + 1, initial value 0, the least significant bit of each octet
+first, no inversion of the result, low octet first.  Radios usually add and check it in hardware.<a href="#section-13.1-5" class="pilcrow">¶</a></p>
+<p id="section-13.1-6">The AR bit of the Frame Control field asks the link layer of the
 receiver for an L-ACK.  It is not the AR flag of ta-link.  It <span class="bcp14">MUST</span> be 1
 in individually addressed DATA frames, and <span class="bcp14">MUST</span> be 0 in ACK
 frames and in group addressed frames.  L-ACKs for ACK frames would only
 use airtime, because a lost T-ACK is recovered by a retransmission of
-the DATA frame.<a href="#section-13.1-4" class="pilcrow">¶</a></p>
-<p id="section-13.1-5">The Protocol Number is placed before the OI, unlike over 802.11,
+the DATA frame.<a href="#section-13.1-6" class="pilcrow">¶</a></p>
+<p id="section-13.1-7">The Protocol Number is placed before the OI, unlike over 802.11,
 because its value, 0x01, is in the range that <span>[<a href="#RFC4944" class="cite xref">RFC4944</a>]</span> reserves for
 frames that are not 6LoWPAN frames.  A 6LoWPAN node on the same PAN ID
-therefore discards ta-link frames.<a href="#section-13.1-5" class="pilcrow">¶</a></p>
-<p id="section-13.1-6">A TLE sets the PAN ID of its radio to its own Network ID; otherwise the
+therefore discards ta-link frames.<a href="#section-13.1-7" class="pilcrow">¶</a></p>
+<p id="section-13.1-8">A TLE sets the PAN ID of its radio to its own Network ID; otherwise the
 radio may discard frames for it and return no L-ACK.  A frame with the
 PAN ID 0xFFFF contains no Source PAN ID field either; a MAC service that
-adds one cannot be used for these frames.<a href="#section-13.1-6" class="pilcrow">¶</a></p>
+adds one cannot be used for these frames.<a href="#section-13.1-8" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="addr-154">
@@ -3296,7 +3612,7 @@ Network ID 0xFFFF requires.<a href="#section-13.3-3" class="pilcrow">¶</a></p>
         </h3>
 <p id="section-13.4-1">A frame has at most 127 octets from the Frame Control field to the FCS.
 The maximum upper-layer data length is therefore 92 octets, or 88 when
-the Timestamp field is present.  A sender uses the Piggybacked ACK field
+the Timestamp field is present.  These limits also apply to group addressed frames, whose header is shorter.  A sender uses the Piggybacked ACK field
 only if the frame stays within the limit.  ta-link does not divide data
 into several frames.<a href="#section-13.4-1" class="pilcrow">¶</a></p>
 </section>
@@ -3342,24 +3658,51 @@ dropped; the result of a DATA frame without the AR flag of ta-link
 is still SENT.<a href="#section-13.5-2.5.1" class="pilcrow">¶</a></p>
 </li>
         </ul>
-<p id="section-13.5-3">Leaving out the delay before the first attempt lowers the latency by
+<span id="name-channel-access-over-802154"></span><div id="fig-access">
+<figure id="figure-17">
+          <div class="alignLeft art-text artwork" id="section-13.5-3.1">
+<pre>
+First attempt, channel busy:
+
+channel  [      frames of other devices      ]
+         |        |             |                   |
+A        check    check         check               check  [ DATA ]
+         busy     busy          busy                clear
+         |&lt;------&gt;|&lt;-----------&gt;|&lt;-----------------&gt;|
+           BE = 2     BE = 3           BE = 4
+
+Further attempt, channel clear:
+
+         |&lt;------&gt;|
+A          BE = 2 check  [ DATA, RT ]
+                  clear
+</pre>
+</div>
+<figcaption><a href="#figure-17" class="selfRef">Figure 17</a>:
+<a href="#name-channel-access-over-802154" class="selfRef">Channel Access over 802.15.4</a>
+          </figcaption></figure>
+</div>
+<p id="section-13.5-4"><a href="#fig-access" class="auto internal xref">Figure 17</a> shows one attempt that finds the channel busy three times, and the start of a further attempt.
+Each delay is random: with BE of 2, 3, and 4, it is at most 0.96 ms, 2.24 ms, and 4.8 ms.  The second part is
+the same after a missing T-ACK and after an L-ACK failure.<a href="#section-13.5-4" class="pilcrow">¶</a></p>
+<p id="section-13.5-5">Leaving out the delay before the first attempt lowers the latency by
 about 1 ms on average compared with the default of <span>[<a href="#IEEE802.15.4" class="cite xref">IEEE802.15.4</a>]</span>.
 Senders that start at the same moment collide on their first attempt;
-the delay before the next one usually separates them.<a href="#section-13.5-3" class="pilcrow">¶</a></p>
-<p id="section-13.5-4">Between two frames that it transmits, a TLE keeps the interframe space
+the delay before the next one usually separates them.<a href="#section-13.5-5" class="pilcrow">¶</a></p>
+<p id="section-13.5-6">Between two frames that it transmits, a TLE keeps the interframe space
 that <span>[<a href="#IEEE802.15.4" class="cite xref">IEEE802.15.4</a>]</span> requires.  It is 640 microseconds after a frame of
-more than 18 octets for which no L-ACK is requested.<a href="#section-13.5-4" class="pilcrow">¶</a></p>
-<p id="section-13.5-5">Some radios cannot receive while they check the channel, and miss a
+more than 18 octets for which no L-ACK is requested.<a href="#section-13.5-6" class="pilcrow">¶</a></p>
+<p id="section-13.5-7">Some radios cannot receive while they check the channel, and miss a
 frame that starts at that moment.  Frequent checks therefore cost frames
-of the peer.<a href="#section-13.5-5" class="pilcrow">¶</a></p>
-<p id="section-13.5-6">The lower layer <span class="bcp14">MUST</span> complete each frame, or give it up, within
+of the peer.<a href="#section-13.5-7" class="pilcrow">¶</a></p>
+<p id="section-13.5-8">The lower layer <span class="bcp14">MUST</span> complete each frame, or give it up, within
 T_BACKSTOP after the TLE has handed it over.  A TLE therefore hands over
 a frame only when the previous one is complete.  When several frames
 wait, ACK frames <span class="bcp14">SHOULD</span> be handed over first; an ACK frame that waits
 behind long DATA frames arrives after E2E_WAIT and causes a
 retransmission.  With the values above,
 one transmission takes at most about 23 ms, so the link layer <span class="bcp14">SHOULD</span>
-make at most one retransmission of its own per attempt.<a href="#section-13.5-6" class="pilcrow">¶</a></p>
+make at most one retransmission of its own per attempt.<a href="#section-13.5-8" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="ack-154">
@@ -3383,7 +3726,7 @@ Two rules therefore apply in both modes:<a href="#section-13.6-3" class="pilcrow
             <p id="section-13.6-4.1.1">E2E_WAIT and T_ack use the values of <a href="#const-154" class="auto internal xref">Section 13.7</a>.<a href="#section-13.6-4.1.1" class="pilcrow">¶</a></p>
 </li>
           <li class="normal" id="section-13.6-4.2">
-            <p id="section-13.6-4.2.1">The wait for a T-ACK <span class="bcp14">SHOULD</span> be doubled with each further attempt of
+            <p id="section-13.6-4.2.1">The wait for a T-ACK, including its jitter, <span class="bcp14">SHOULD</span> be doubled with each further attempt of
 the same send, up to 8 times the value for the first attempt.<a href="#section-13.6-4.2.1" class="pilcrow">¶</a></p>
 </li>
         </ul>
@@ -3526,7 +3869,7 @@ this PHY.  They are not used here, so that neighboring channels are
 10 MHz apart.  The channel numbers appear in the service interface and in
 Channel move, as over any lower layer.<a href="#section-14.1-2" class="pilcrow">¶</a></p>
 <p id="section-14.1-3">The PHY frame has these fields, transmitted from left to right:<a href="#section-14.1-3" class="pilcrow">¶</a></p>
-<span id="name-phy-frame-at-2-mbit-s-lengt"></span><figure id="figure-6">
+<span id="name-phy-frame-at-2-mbit-s-lengt"></span><figure id="figure-18">
           <div class="alignLeft art-ascii-art art-text artwork" id="section-14.1-4.1">
 <pre>
 +----------+-----+-----+--------------------------------------+
@@ -3536,7 +3879,7 @@ Channel move, as over any lower layer.<a href="#section-14.1-2" class="pilcrow">
                        |&lt;------------ whitened --------------&gt;|
 </pre>
 </div>
-<figcaption><a href="#figure-6" class="selfRef">Figure 6</a>:
+<figcaption><a href="#figure-18" class="selfRef">Figure 18</a>:
 <a href="#name-phy-frame-at-2-mbit-s-lengt" class="selfRef">PHY Frame at 2 Mbit/s (lengths in octets)</a>
           </figcaption></figure>
 <span id="name-fields-of-the-phy-frame"></span><table class="center" id="table-9">
@@ -3568,9 +3911,8 @@ Channel move, as over any lower layer.<a href="#section-14.1-2" class="pilcrow">
 <p id="section-14.1-6">In the PHR and the PSDU, the least significant bit of each octet is
 transmitted first.  The fields before the PSDU are not whitened; this includes the PHR.
 A receiver discards a frame whose bit 7 of the PHR is 1.<a href="#section-14.1-6" class="pilcrow">¶</a></p>
-<p id="section-14.1-7">The FCS has 2 octets and is calculated as in <a href="#over-154" class="auto internal xref">Section 13</a>, before
-whitening.  Its polynomial is x^16 + x^12 + x^5 + 1, and its initial
-value is 0.<a href="#section-14.1-7" class="pilcrow">¶</a></p>
+<p id="section-14.1-7">The FCS has 2 octets and is calculated as in <a href="#frame-154" class="auto internal xref">Section 13.1</a>, before
+whitening.<a href="#section-14.1-7" class="pilcrow">¶</a></p>
 <p id="section-14.1-8">The PSDU, including the FCS, is whitened: each bit is combined by
 exclusive or with the next bit of a sequence that starts anew for each
 frame.  Bit k of the sequence, for k = 0, 1, 2, ..., is<a href="#section-14.1-8" class="pilcrow">¶</a></p>
@@ -3648,7 +3990,27 @@ when a DATA frame with the AR flag for this TLE arrives.  Without this rule, the
 radio starts faster can keep the channel to itself for as long as it has data waiting.<a href="#section-14.3-2.5.1" class="pilcrow">¶</a></p>
 </li>
         </ul>
-<p id="section-14.3-3">One transmission takes at most about 7 ms with these values.<a href="#section-14.3-3" class="pilcrow">¶</a></p>
+<span id="name-room-for-the-t-ack"></span><div id="fig-room">
+<figure id="figure-19">
+          <div class="alignLeft art-text artwork" id="section-14.3-3.1">
+<pre>
+          end of DATA
+             |
+A  [ DATA ]  |               [ next frame ]
+B            |   [ T-ACK ]
+C            |   sends nothing               |  may send
+             |                               |
+             |&lt;--&gt;|  T-ACK starts within 400 us
+             |&lt;---------- 500 us -----------&gt;|
+</pre>
+</div>
+<figcaption><a href="#figure-19" class="selfRef">Figure 19</a>:
+<a href="#name-room-for-the-t-ack" class="selfRef">Room for the T-ACK</a>
+          </figcaption></figure>
+</div>
+<p id="section-14.3-4">In <a href="#fig-room" class="auto internal xref">Figure 19</a>, A sends a DATA frame with the AR flag to B, and C hears it.  A can send its next frame before the 500
+microseconds are over, because the T-ACK has arrived; C waits for the whole time.<a href="#section-14.3-4" class="pilcrow">¶</a></p>
+<p id="section-14.3-5">One transmission takes at most about 7 ms with these values.<a href="#section-14.3-5" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="ack-2m">
@@ -3657,9 +4019,10 @@ radio starts faster can keep the channel to itself for as long as it has data wa
 <a href="#section-14.4" class="section-number selfRef">14.4. </a><a href="#name-acknowledgement-2" class="section-name selfRef">Acknowledgement</a>
         </h3>
 <p id="section-14.4-1">Without L-ACKs, link-assisted mode cannot be used.  All
-sends use immediate mode (<a href="#modes" class="auto internal xref">Section 6.2</a>), and the HA flag is 0.<a href="#section-14.4-1" class="pilcrow">¶</a></p>
+sends use immediate mode (<a href="#modes" class="auto internal xref">Section 6.2</a>), and the HA flag is 0.  If a DATA frame with HA arrives all the same,
+its T-ACK is sent immediately.<a href="#section-14.4-1" class="pilcrow">¶</a></p>
 <p id="section-14.4-2">T_ack is counted from the end of the transmission of the DATA frame, and
-round-trip samples (<a href="#tack" class="auto internal xref">Section 8.2</a>) are measured from the same point.  The wait for a T-ACK
+round-trip samples (<a href="#tack" class="auto internal xref">Section 8.2</a>) are measured from the same point.  The wait for a T-ACK, including its jitter,
 <span class="bcp14">SHOULD</span> be doubled with each further attempt of the same send, up to 8
 times the value for the first attempt.  If the lower layer reports
 nothing within T_BACKSTOP, the attempt has failed.<a href="#section-14.4-2" class="pilcrow">¶</a></p>
@@ -3953,7 +4316,19 @@ destination; Address 3 = sender or broadcast).<a href="#section-15-7.4.1" class=
         <dd style="margin-left: 1.5em" id="section-15-7.6">
           <p id="section-15-7.6.1">Experimental.  One implementation of the core on several platforms; the
 tests between them cover different chips, drivers, and processors,
-but not independently written code.<a href="#section-15-7.6.1" class="pilcrow">¶</a></p>
+but not independently written code.  A second implementation, for tests only, was written from the text of this document
+without reference to the code of the first.  Both were connected on a computer, in simulated time, with
+losses, restarts, and Busy: every send ended with one result, nothing was delivered twice, and no undelivered data was reported as DELIVERED.  The same AI model
+wrote both, so this does not replace a test between implementations of different origin.<a href="#section-15-7.6.1" class="pilcrow">¶</a></p>
+</dd>
+        <dd class="break"></dd>
+<dt id="section-15-7.7">Known differences:</dt>
+        <dd style="margin-left: 1.5em" id="section-15-7.8">
+          <p id="section-15-7.8.1">The released core, ta-link 0.1.6, is older than this version of the specification and differs from it in
+these points.  It assigns the sequence number of a deferred send when the send is requested, so such a send
+can end after one attempt.  It processes the PA field of group addressed DATA frames and of DATA frames with Network ID 0xFFFF.  It
+answers a DATA frame that has AR but is too short to hold the Epoch field with a T-ACK, and processes the Epoch field of a CTRL frame without a
+Subtype.  It accepts CTRL frames with TS or PA set.  Its own frames are not affected by the last four.<a href="#section-15-7.8.1" class="pilcrow">¶</a></p>
 </dd>
       <dd class="break"></dd>
 </dl>
@@ -4017,7 +4392,7 @@ adds octets and processing time to every frame, which directly
 increases the round-trip time.  An upper layer can protect its own
 data end to end, with data origin authentication and replay
 protection, but it cannot protect T-ACKs, Busy, Channel move, and the
-Epoch field, which are not visible to it.<a href="#section-16-4" class="pilcrow">¶</a></p>
+Epoch field, which are not visible to it.  Flag 0x10 is reserved for a future extension that protects frames in the transport (<a href="#flags" class="auto internal xref">Section 4.6</a>).<a href="#section-16-4" class="pilcrow">¶</a></p>
 <p id="section-16-5">Applicability: ta-link <span class="bcp14">MUST NOT</span> be used where loss or delay of data
 can cause harm to people or property, for example safety-related
 control, because no protocol at this layer can guarantee delivery on a
@@ -4322,14 +4697,567 @@ B1 D2 DD BA 8F 1B 12 75 C3 16 1C B8 C9 2A 05 AA 40 E9 EC B6
 </div>
 </section>
 </div>
-<div id="design-rationale-and-impact-on-the-upper-layer">
+<div id="tests">
 <section id="appendix-B">
-      <h2 id="name-design-rationale-and-impact">
-<a href="#appendix-B" class="section-number selfRef">Appendix B. </a><a href="#name-design-rationale-and-impact" class="section-name selfRef">Design Rationale and Impact on the Upper Layer</a>
+      <h2 id="name-tests-of-an-implementation">
+<a href="#appendix-B" class="section-number selfRef">Appendix B. </a><a href="#name-tests-of-an-implementation" class="section-name selfRef">Tests of an Implementation</a>
       </h2>
-<span id="name-design-decisions"></span><table class="center" id="table-13">
-        <caption>
+<p id="appendix-B-1">This appendix helps to check an implementation.  The tests follow from the rules of this document and add none;
+if a test and the text differ, the text is right.<a href="#appendix-B-1" class="pilcrow">¶</a></p>
+<div id="how-to-read-the-tests">
+<section id="appendix-B.1">
+        <h3 id="name-how-to-read-the-tests">
+<a href="#appendix-B.1" class="section-number selfRef">B.1. </a><a href="#name-how-to-read-the-tests" class="section-name selfRef">How to Read the Tests</a>
+        </h3>
+<p id="appendix-B.1-1">Each test starts with a newly started implementation under test, A, with the link address 02:00:00:00:00:01 and the Network ID 0x4D4C.
+B (02:00:00:00:00:02) and C (02:00:00:00:00:03) are its configured peers.  The values are those for 802.11 (<a href="#timing" class="auto internal xref">Section 8</a>), with
+jitter disabled.  A follows Channel moves.  A does not use link-assisted mode except in <a href="#tests-link" class="auto internal xref">Appendix B.4</a>, and uses early result only
+where the test says so.<a href="#appendix-B.1-1" class="pilcrow">¶</a></p>
+<p id="appendix-B.1-2">Each line starts with the time in milliseconds.  The rest is one of these:<a href="#appendix-B.1-2" class="pilcrow">¶</a></p>
+<ul class="normal">
+<li class="normal" id="appendix-B.1-3.1">
+            <p id="appendix-B.1-3.1.1">"B&gt;A" and octets: A receives this frame from B.  The octets start with the ta-link header.  "*" is the broadcast address.<a href="#appendix-B.1-3.1.1" class="pilcrow">¶</a></p>
+</li>
+          <li class="normal" id="appendix-B.1-3.2">
+            <p id="appendix-B.1-3.2.1">"A&gt;B" and octets: A sends this frame.<a href="#appendix-B.1-3.2.1" class="pilcrow">¶</a></p>
+</li>
+          <li class="normal" id="appendix-B.1-3.3">
+            <p id="appendix-B.1-3.3.1">"do": the tester does this; for example, the upper layer requests a send, or the lower layer reports an L-ACK.<a href="#appendix-B.1-3.3.1" class="pilcrow">¶</a></p>
+</li>
+          <li class="normal" id="appendix-B.1-3.4">
+            <p id="appendix-B.1-3.4.1">"=": A signals this to its upper layer, for example received data, a result with the number of attempts, or an event.
+"data B -" is a DATA frame without data.<a href="#appendix-B.1-3.4.1" class="pilcrow">¶</a></p>
+</li>
+        </ul>
+<p id="appendix-B.1-4">[S] stands for the first sequence number that A assigns, as two octets, [S+1] for the next one, and [E] for the
+epoch of A.  [S+1..] in a line for several frames means that the number increases by one from frame to frame, starting with [S+1].
+Everything that A does is listed, except SENT results.  The order of lines with the same time is not specified.
+A real implementation does everything slightly later than listed.<a href="#appendix-B.1-4" class="pilcrow">¶</a></p>
+<p id="appendix-B.1-5">Over 802.11, a tester should also set the Retry bit in the frames to A, and put any address into Address 3 (<a href="#machdr" class="auto internal xref">Section 4.3</a>): neither changes the
+outcome.<a href="#appendix-B.1-5" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="tests-rx">
+<section id="appendix-B.2">
+        <h3 id="name-receiving">
+<a href="#appendix-B.2" class="section-number selfRef">B.2. </a><a href="#name-receiving" class="section-name selfRef">Receiving</a>
+        </h3>
+<div class="alignLeft art-text artwork" id="appendix-B.2-1">
+<pre>
+R1: DATA with AR; the same frame again; a retransmission of it
+      0  B&gt;A 01 01 01 4C 4D 10 00 5A 64
+      0  A&gt;B 01 02 00 4C 4D 10 00
+      0  = data B 64
+      1  B&gt;A 01 01 01 4C 4D 10 00 5A 64
+      1  A&gt;B 01 02 00 4C 4D 10 00
+      2  B&gt;A 01 01 09 4C 4D 10 00 5A 64
+      2  A&gt;B 01 02 08 4C 4D 10 00
+</pre><a href="#appendix-B.2-1" class="pilcrow">¶</a>
+</div>
+<div class="alignLeft art-text artwork" id="appendix-B.2-2">
+<pre>
+R2: No AR, number 0; empty data; Timestamp field; reserved flags
+     0x20 and 0x80
+      0  B&gt;A 01 01 00 4C 4D 00 00 5A 64
+      0  = data B 64
+      1  B&gt;A 01 01 01 4C 4D 11 00 5A
+      1  A&gt;B 01 02 00 4C 4D 11 00
+      1  = data B -
+      2  B&gt;A 01 01 02 4C 4D 12 00 78 56 34 12 5A 64
+      2  = data B 64
+      3  B&gt;A 01 01 A0 4C 4D 13 00 5A 64
+      3  = data B 64
+</pre><a href="#appendix-B.2-2" class="pilcrow">¶</a>
+</div>
+<div class="alignLeft art-text artwork" id="appendix-B.2-3">
+<pre>
+R3: Discarded: version, type, flag 0x10, Network ID, destination
+      0  B&gt;A 02 01 01 4C 4D 10 00 5A 64
+      1  B&gt;A 01 04 01 4C 4D 11 00 5A 64
+      2  B&gt;A 01 01 11 4C 4D 12 00 5A 64
+      3  B&gt;A 01 01 01 4C 4E 13 00 5A 64
+      4  B&gt;C 01 01 01 4C 4D 14 00 5A 64
+</pre><a href="#appendix-B.2-3" class="pilcrow">¶</a>
+</div>
+<div class="alignLeft art-text artwork" id="appendix-B.2-4">
+<pre>
+R4: Discarded: too short for Epoch, for Timestamp and Epoch, for
+     Piggybacked ACK and Epoch, for the header
+      0  B&gt;A 01 01 01 4C 4D 10 00
+      1  B&gt;A 01 01 03 4C 4D 11 00 78 56 34 12
+      2  B&gt;A 01 01 05 4C 4D 12 00 34 12
+      3  B&gt;A 01 01 01 4C 4D 13
+</pre><a href="#appendix-B.2-4" class="pilcrow">¶</a>
+</div>
+<div class="alignLeft art-text artwork" id="appendix-B.2-5">
+<pre>
+R5: No T-ACK: group addressed, Network ID 0xFFFF
+      0  B&gt;* 01 01 01 4C 4D 10 00 5A 64
+      0  = data B 64
+      1  B&gt;A 01 01 01 FF FF 11 00 5A 64
+      1  = data B 64
+</pre><a href="#appendix-B.2-5" class="pilcrow">¶</a>
+</div>
+<div class="alignLeft art-text artwork" id="appendix-B.2-6">
+<pre>
+R6: Duplicate window: older, the same again, 32 later, 32 older than
+     the newest
+      0  B&gt;A 01 01 00 4C 4D 10 00 5A 61
+      0  = data B 61
+      1  B&gt;A 01 01 00 4C 4D 0F 00 5A 62
+      1  = data B 62
+      2  B&gt;A 01 01 00 4C 4D 0F 00 5A 62
+      3  B&gt;A 01 01 00 4C 4D 30 00 5A 63
+      3  = data B 63
+      4  B&gt;A 01 01 00 4C 4D 11 00 5A 64
+      4  = data B 64
+      5  B&gt;A 01 01 00 4C 4D 10 00 5A 61
+      5  = data B 61
+</pre><a href="#appendix-B.2-6" class="pilcrow">¶</a>
+</div>
+<div class="alignLeft art-text artwork" id="appendix-B.2-7">
+<pre>
+R7: The sequence number wraps
+      0  B&gt;A 01 01 00 4C 4D FF FF 5A 61
+      0  = data B 61
+      1  B&gt;A 01 01 00 4C 4D 00 00 5A 62
+      1  = data B 62
+      2  B&gt;A 01 01 00 4C 4D FF FF 5A 61
+</pre><a href="#appendix-B.2-7" class="pilcrow">¶</a>
+</div>
+<div class="alignLeft art-text artwork" id="appendix-B.2-8">
+<pre>
+R8: Another epoch: the same number is new data
+      0  B&gt;A 01 01 00 4C 4D 10 00 5A 61
+      0  = data B 61
+      1  B&gt;A 01 01 00 4C 4D 10 00 5B 62
+      1  = event PEER_RESTARTED B
+      1  = data B 62
+</pre><a href="#appendix-B.2-8" class="pilcrow">¶</a>
+</div>
+<div class="alignLeft art-text artwork" id="appendix-B.2-9">
+<pre>
+R9: Deferred T-ACK: one ACK frame for two frames with HA
+      0  B&gt;A 01 01 41 4C 4D 10 00 5A 61
+      0  = data B 61
+      1  B&gt;A 01 01 49 4C 4D 11 00 5A 62
+      1  = data B 62
+      2  A&gt;B 01 02 08 4C 4D 10 00 11 00
+</pre><a href="#appendix-B.2-9" class="pilcrow">¶</a>
+</div>
+<div class="alignLeft art-text artwork" id="appendix-B.2-10">
+<pre>
+R10: CTRL: Busy twice, then discarded or ignored: PA set, no
+     Subtype, unknown Subtype, Network ID 0xFFFF
+      0  B&gt;* 01 03 00 4C 4D 10 00 5A 02 01 00
+      0  = event PEER_BUSY B
+      0  B&gt;* 01 03 00 4C 4D 10 00 5A 02 01 00
+      5  B&gt;* 01 03 04 4C 4D 11 00 34 12 5A 02 01 00
+      6  B&gt;* 01 03 00 4C 4D 12 00 5B
+      7  B&gt;* 01 03 00 4C 4D 13 00 5A 7F 01 00
+      8  B&gt;* 01 03 00 FF FF 14 00 5A 02 01 00
+</pre><a href="#appendix-B.2-10" class="pilcrow">¶</a>
+</div>
+<div class="alignLeft art-text artwork" id="appendix-B.2-11">
+<pre>
+R11: Eight numbers for one ACK frame: it is sent at once
+      0  B&gt;A 01 01 41 4C 4D 10 00 5A 61
+      0  = data B 61
+      0  B&gt;A 01 01 41 4C 4D 11 00 5A 61
+      0  = data B 61
+      0  B&gt;A 01 01 41 4C 4D 12 00 5A 61
+      0  = data B 61
+      0  B&gt;A 01 01 41 4C 4D 13 00 5A 61
+      0  = data B 61
+      0  B&gt;A 01 01 41 4C 4D 14 00 5A 61
+      0  = data B 61
+      0  B&gt;A 01 01 41 4C 4D 15 00 5A 61
+      0  = data B 61
+      0  B&gt;A 01 01 41 4C 4D 16 00 5A 61
+      0  = data B 61
+      0  B&gt;A 01 01 41 4C 4D 17 00 5A 61
+      0  = data B 61
+      0  A&gt;B 01 02 00 4C 4D 10 00 11 00 12 00 13 00
+             14 00 15 00 16 00 17 00
+</pre><a href="#appendix-B.2-11" class="pilcrow">¶</a>
+</div>
+</section>
+</div>
+<div id="tests-tx">
+<section id="appendix-B.3">
+        <h3 id="name-sending-in-immediate-mode-b">
+<a href="#appendix-B.3" class="section-number selfRef">B.3. </a><a href="#name-sending-in-immediate-mode-b" class="section-name selfRef">Sending in Immediate Mode, Busy, and Channel Move</a>
+        </h3>
+<div class="alignLeft art-text artwork" id="appendix-B.3-1">
+<pre>
+S1: No T-ACK: three further attempts, then NO_ACK
+      0  do send B 64 retries 3
+      0  A&gt;B 01 01 01 4C 4D [S] [E] 64
+      2  A&gt;B 01 01 09 4C 4D [S] [E] 64
+      4  A&gt;B 01 01 09 4C 4D [S] [E] 64
+      6  A&gt;B 01 01 09 4C 4D [S] [E] 64
+      8  = result NO_ACK after 4
+</pre><a href="#appendix-B.3-1" class="pilcrow">¶</a>
+</div>
+<div class="alignLeft art-text artwork" id="appendix-B.3-2">
+<pre>
+S2: T-ACKs that do not match: from another device, other number, TS
+     set, odd length; then one that does
+      0  do send B 64 retries 3
+      0  A&gt;B 01 01 01 4C 4D [S] [E] 64
+    0.2  C&gt;A 01 02 00 4C 4D [S]
+    0.4  B&gt;A 01 02 00 4C 4D [S+1]
+    0.6  B&gt;A 01 02 02 4C 4D [S] 00 00 00 00
+    0.8  B&gt;A 01 02 00 4C 4D [S] 00
+      2  A&gt;B 01 01 09 4C 4D [S] [E] 64
+    2.5  B&gt;A 01 02 00 4C 4D [S+1] [S]
+    2.5  = result DELIVERED after 2
+</pre><a href="#appendix-B.3-2" class="pilcrow">¶</a>
+</div>
+<div class="alignLeft art-text artwork" id="appendix-B.3-3">
+<pre>
+S3: Piggybacked ACK: not in a group addressed frame, not with
+     Network ID 0xFFFF; in a frame to A
+      0  do send B 64 retries 3
+      0  A&gt;B 01 01 01 4C 4D [S] [E] 64
+    0.5  B&gt;* 01 01 04 4C 4D 10 00 [S] 5A 61
+    0.5  = data B 61
+      1  B&gt;A 01 01 04 FF FF 11 00 [S] 5A 62
+      1  = data B 62
+    1.5  B&gt;A 01 01 04 4C 4D 12 00 [S] 5A 63
+    1.5  = result DELIVERED after 1
+    1.5  = data B 63
+</pre><a href="#appendix-B.3-3" class="pilcrow">¶</a>
+</div>
+<div class="alignLeft art-text artwork" id="appendix-B.3-4">
+<pre>
+S4: The lifetime of 3 ms ends
+      0  do send B 64 retries 3 lifetime 3
+      0  A&gt;B 01 01 01 4C 4D [S] [E] 64
+      2  A&gt;B 01 01 09 4C 4D [S] [E] 64
+      3  = result EXPIRED after 2
+</pre><a href="#appendix-B.3-4" class="pilcrow">¶</a>
+</div>
+<div class="alignLeft art-text artwork" id="appendix-B.3-5">
+<pre>
+S5: Window rule: 32 further numbers, no further attempt
+      0  do send B 64 retries 3
+      0  A&gt;B 01 01 01 4C 4D [S] [E] 64
+      1  do 32 group sends 7A
+      1  = 32 frames A&gt;* 01 01 00 4C 4D [S+1..] [E] 7A
+      2  = result NO_ACK after 1
+</pre><a href="#appendix-B.3-5" class="pilcrow">¶</a>
+</div>
+<div class="alignLeft art-text artwork" id="appendix-B.3-6">
+<pre>
+S6: Busy for 10 ms: the send waits, and gets its number when it is
+     first attempted
+      0  B&gt;* 01 03 00 4C 4D 10 00 5A 02 0A 00
+      0  = event PEER_BUSY B
+      1  do send B 64 retries 3
+      2  do 40 group sends 7A
+      2  = 40 frames A&gt;* 01 01 00 4C 4D [S+0..] [E] 7A
+     10  A&gt;B 01 01 01 4C 4D [S+40] [E] 64
+     12  A&gt;B 01 01 09 4C 4D [S+40] [E] 64
+   12.5  B&gt;A 01 02 08 4C 4D [S+40]
+   12.5  = result DELIVERED after 2
+</pre><a href="#appendix-B.3-6" class="pilcrow">¶</a>
+</div>
+<div class="alignLeft art-text artwork" id="appendix-B.3-7">
+<pre>
+S7: Busy ends early: with a Busy of 0 ms, and with a DATA frame
+      0  B&gt;* 01 03 00 4C 4D 10 00 5A 02 64 00
+      0  = event PEER_BUSY B
+      1  do send B 61 retries 0
+      3  B&gt;* 01 03 00 4C 4D 11 00 5A 02 00 00
+      3  = event PEER_BUSY B
+      3  A&gt;B 01 01 01 4C 4D [S] [E] 61
+      5  = result NO_ACK after 1
+      6  B&gt;* 01 03 00 4C 4D 12 00 5A 02 64 00
+      6  = event PEER_BUSY B
+      7  do send B 62 retries 0
+      8  B&gt;* 01 01 00 4C 4D 13 00 5A 63
+      8  = data B 63
+      8  A&gt;B 01 01 01 4C 4D [S+1] [E] 62
+     10  = result NO_ACK after 1
+</pre><a href="#appendix-B.3-7" class="pilcrow">¶</a>
+</div>
+<div class="alignLeft art-text artwork" id="appendix-B.3-8">
+<pre>
+S8: A Busy longer than BUSY_MAX ends after 1000 ms
+      0  B&gt;* 01 03 00 4C 4D 10 00 5A 02 60 EA
+      0  = event PEER_BUSY B
+      1  do send B 64 retries 0
+   1000  A&gt;B 01 01 01 4C 4D [S] [E] 64
+   1002  = result NO_ACK after 1
+</pre><a href="#appendix-B.3-8" class="pilcrow">¶</a>
+</div>
+<div class="alignLeft art-text artwork" id="appendix-B.3-9">
+<pre>
+S9: Peer busy when the last wait ends: NO_ACK when it is available
+     again
+      0  do send B 64 retries 0
+      0  A&gt;B 01 01 01 4C 4D [S] [E] 64
+      1  B&gt;* 01 03 00 4C 4D 10 00 5A 02 0A 00
+      1  = event PEER_BUSY B
+     11  = result NO_ACK after 1
+</pre><a href="#appendix-B.3-9" class="pilcrow">¶</a>
+</div>
+<div class="alignLeft art-text artwork" id="appendix-B.3-10">
+<pre>
+S10: Limit 2: PEER_UNRESPONSIVE once, after the second send without
+     a T-ACK; then a T-ACK
+      0  do send B 61 retries 0
+      0  A&gt;B 01 01 01 4C 4D [S] [E] 61
+      2  = result NO_ACK after 1
+      3  do send B 62 retries 0
+      3  A&gt;B 01 01 01 4C 4D [S+1] [E] 62
+      5  = result NO_ACK after 1
+      5  = event PEER_UNRESPONSIVE B
+      6  do send B 63 retries 0
+      6  A&gt;B 01 01 01 4C 4D [S+2] [E] 63
+      8  = result NO_ACK after 1
+      9  do send B 64 retries 0
+      9  A&gt;B 01 01 01 4C 4D [S+3] [E] 64
+    9.5  B&gt;A 01 02 00 4C 4D [S+3]
+    9.5  = result DELIVERED after 1
+    9.5  = event PEER_RESPONSIVE B
+</pre><a href="#appendix-B.3-10" class="pilcrow">¶</a>
+</div>
+<div class="alignLeft art-text artwork" id="appendix-B.3-11">
+<pre>
+S11: Channel move: the second copy changes nothing
+      0  B&gt;* 01 03 00 4C 4D 10 00 5A 01 0B 64 00
+      0  = event CH_MOVE_ANNOUNCED B
+      5  B&gt;* 01 03 00 4C 4D 10 00 5A 01 0B 64 00
+    100  = channel 11
+    100  = event CH_CHANGED
+</pre><a href="#appendix-B.3-11" class="pilcrow">¶</a>
+</div>
+<div class="alignLeft art-text artwork" id="appendix-B.3-12">
+<pre>
+S12: A announces Busy for 14 ms, then moves to channel 11 after 50
+     ms
+      0  do busy 14
+      0  = 2 times A&gt;* 01 03 00 4C 4D [S] [E] 02 0E 00
+      1  do move 11 50
+      1  = 3 times A&gt;* 01 03 00 4C 4D [S+1] [E] 01 0B 32 00
+     51  = channel 11
+     51  = event CH_CHANGED
+</pre><a href="#appendix-B.3-12" class="pilcrow">¶</a>
+</div>
+</section>
+</div>
+<div id="tests-link">
+<section id="appendix-B.4">
+        <h3 id="name-sending-in-link-assisted-mo">
+<a href="#appendix-B.4" class="section-number selfRef">B.4. </a><a href="#name-sending-in-link-assisted-mo" class="section-name selfRef">Sending in Link-Assisted Mode</a>
+        </h3>
+<p id="appendix-B.4-1">These tests apply to implementations that offer link-assisted mode for sending.  Every implementation has to receive frames with the
+HA flag (tests R9 and R11).<a href="#appendix-B.4-1" class="pilcrow">¶</a></p>
+<div class="alignLeft art-text artwork" id="appendix-B.4-2">
+<pre>
+L1: The L-ACK fails, then succeeds, then the T-ACK arrives
+      0  do send B 64 retries 3
+      0  A&gt;B 01 01 41 4C 4D [S] [E] 64
+    0.3  do L-ACK failure
+    0.3  A&gt;B 01 01 49 4C 4D [S] [E] 64
+    0.6  do L-ACK success
+    2.6  B&gt;A 01 02 08 4C 4D [S]
+    2.6  = result DELIVERED after 2
+</pre><a href="#appendix-B.4-2" class="pilcrow">¶</a>
+</div>
+<div class="alignLeft art-text artwork" id="appendix-B.4-3">
+<pre>
+L2: L-ACK success without a T-ACK: the next attempt after E2E_WAIT;
+     the last L-ACK fails
+      0  do send B 64 retries 1
+      0  A&gt;B 01 01 41 4C 4D [S] [E] 64
+    0.3  do L-ACK success
+    6.3  A&gt;B 01 01 49 4C 4D [S] [E] 64
+    6.6  do L-ACK failure
+    6.6  = result NO_ACK after 2
+</pre><a href="#appendix-B.4-3" class="pilcrow">¶</a>
+</div>
+<div class="alignLeft art-text artwork" id="appendix-B.4-4">
+<pre>
+L3: No transmit status: the next attempt after T_BACKSTOP
+      0  do send B 64 retries 1
+      0  A&gt;B 01 01 41 4C 4D [S] [E] 64
+     30  A&gt;B 01 01 49 4C 4D [S] [E] 64
+     60  = result NO_ACK after 2
+</pre><a href="#appendix-B.4-4" class="pilcrow">¶</a>
+</div>
+<div class="alignLeft art-text artwork" id="appendix-B.4-5">
+<pre>
+L4: Early result: one result only, although the T-ACK never arrives
+      0  do send B 64 retries 1
+      0  A&gt;B 01 01 41 4C 4D [S] [E] 64
+    0.3  do L-ACK success
+    0.3  = result DELIVERED after 1
+    6.3  A&gt;B 01 01 49 4C 4D [S] [E] 64
+    6.6  do L-ACK success
+</pre><a href="#appendix-B.4-5" class="pilcrow">¶</a>
+</div>
+<div class="alignLeft art-text artwork" id="appendix-B.4-6">
+<pre>
+L5: The T-ACK that is waiting goes with a DATA frame to the same
+     peer
+      0  B&gt;A 01 01 41 4C 4D 10 00 5A 61
+      0  = data B 61
+      1  do send B 64 retries 3
+      1  A&gt;B 01 01 45 4C 4D [S] 10 00 [E] 64
+    1.3  do L-ACK success
+    1.5  B&gt;A 01 02 00 4C 4D [S]
+    1.5  = result DELIVERED after 1
+</pre><a href="#appendix-B.4-6" class="pilcrow">¶</a>
+</div>
+</section>
+</div>
+<div id="checklist">
+<section id="appendix-B.5">
+        <h3 id="name-checklist">
+<a href="#appendix-B.5" class="section-number selfRef">B.5. </a><a href="#name-checklist" class="section-name selfRef">Checklist</a>
+        </h3>
+<span id="name-checklist-for-an-implementa"></span><table class="center" id="table-13">
+          <caption>
 <a href="#table-13" class="selfRef">Table 13</a>:
+<a href="#name-checklist-for-an-implementa" class="selfRef">Checklist for an Implementation</a>
+          </caption>
+<thead>
+            <tr>
+              <th class="text-left" rowspan="1" colspan="1">What to check</th>
+              <th class="text-left" rowspan="1" colspan="1">Section</th>
+              <th class="text-left" rowspan="1" colspan="1">How</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="text-left" rowspan="1" colspan="1">Frame format and octet order; reserved flags 0</td>
+              <td class="text-left" rowspan="1" colspan="1">
+                <a href="#header" class="auto internal xref">Section 4.5</a>
+</td>
+              <td class="text-left" rowspan="1" colspan="1">
+                <a href="#examples" class="auto internal xref">Appendix A</a>
+</td>
+            </tr>
+            <tr>
+              <td class="text-left" rowspan="1" colspan="1">Reception checks; a discarded frame has no effect</td>
+              <td class="text-left" rowspan="1" colspan="1">
+                <a href="#rx" class="auto internal xref">Section 5</a>
+</td>
+              <td class="text-left" rowspan="1" colspan="1">R1 to R5, R10</td>
+            </tr>
+            <tr>
+              <td class="text-left" rowspan="1" colspan="1">T-ACK for every DATA with AR, also for a duplicate</td>
+              <td class="text-left" rowspan="1" colspan="1">
+                <a href="#rx" class="auto internal xref">Section 5</a>
+</td>
+              <td class="text-left" rowspan="1" colspan="1">R1, R9, R11</td>
+            </tr>
+            <tr>
+              <td class="text-left" rowspan="1" colspan="1">Duplicates, epoch change</td>
+              <td class="text-left" rowspan="1" colspan="1">
+                <a href="#dup" class="auto internal xref">Section 7</a>
+</td>
+              <td class="text-left" rowspan="1" colspan="1">R6 to R8</td>
+            </tr>
+            <tr>
+              <td class="text-left" rowspan="1" colspan="1">Each accepted send has exactly one result</td>
+              <td class="text-left" rowspan="1" colspan="1">
+                <a href="#results" class="auto internal xref">Section 6.5</a>
+</td>
+              <td class="text-left" rowspan="1" colspan="1">All S and L tests</td>
+            </tr>
+            <tr>
+              <td class="text-left" rowspan="1" colspan="1">Retries, lifetime, window rule</td>
+              <td class="text-left" rowspan="1" colspan="1">
+                <a href="#modes" class="auto internal xref">Section 6.2</a>, <a href="#dup" class="auto internal xref">Section 7</a>
+</td>
+              <td class="text-left" rowspan="1" colspan="1">S1, S2, S4, S5</td>
+            </tr>
+            <tr>
+              <td class="text-left" rowspan="1" colspan="1">Piggybacked ACK</td>
+              <td class="text-left" rowspan="1" colspan="1">
+                <a href="#piggyback" class="auto internal xref">Section 6.7</a>
+</td>
+              <td class="text-left" rowspan="1" colspan="1">S3, L5</td>
+            </tr>
+            <tr>
+              <td class="text-left" rowspan="1" colspan="1">Busy is announced, and obeyed for at most 1000 ms</td>
+              <td class="text-left" rowspan="1" colspan="1">
+                <a href="#busy" class="auto internal xref">Section 8.4</a>
+</td>
+              <td class="text-left" rowspan="1" colspan="1">S6 to S9, S12</td>
+            </tr>
+            <tr>
+              <td class="text-left" rowspan="1" colspan="1">Link-assisted mode, if offered</td>
+              <td class="text-left" rowspan="1" colspan="1">
+                <a href="#modes" class="auto internal xref">Section 6.2</a>
+</td>
+              <td class="text-left" rowspan="1" colspan="1">L1 to L5</td>
+            </tr>
+            <tr>
+              <td class="text-left" rowspan="1" colspan="1">Unresponsive peers; Channel move</td>
+              <td class="text-left" rowspan="1" colspan="1">
+                <a href="#unresponsive" class="auto internal xref">Section 6.9</a>, <a href="#chmove" class="auto internal xref">Section 9.1</a>
+</td>
+              <td class="text-left" rowspan="1" colspan="1">S10 to S12</td>
+            </tr>
+            <tr>
+              <td class="text-left" rowspan="1" colspan="1">First sequence number and epoch differ after each start; epoch not stored</td>
+              <td class="text-left" rowspan="1" colspan="1">
+                <a href="#header" class="auto internal xref">Section 4.5</a>, <a href="#dup" class="auto internal xref">Section 7</a>
+</td>
+              <td class="text-left" rowspan="1" colspan="1">Start it several times and compare the first frames</td>
+            </tr>
+            <tr>
+              <td class="text-left" rowspan="1" colspan="1">No frame within T_BACKSTOP after the last frame before a restart</td>
+              <td class="text-left" rowspan="1" colspan="1">
+                <a href="#dup" class="auto internal xref">Section 7</a>
+</td>
+              <td class="text-left" rowspan="1" colspan="1">Stop and start it at once</td>
+            </tr>
+            <tr>
+              <td class="text-left" rowspan="1" colspan="1">Peers that do not answer do not block sends to others</td>
+              <td class="text-left" rowspan="1" colspan="1">
+                <a href="#outstanding" class="auto internal xref">Section 6.8</a>
+</td>
+              <td class="text-left" rowspan="1" colspan="1">Send to several absent peers and to one that is present</td>
+            </tr>
+            <tr>
+              <td class="text-left" rowspan="1" colspan="1">Over 802.15.4: frames, FCS, times, ACK frames first</td>
+              <td class="text-left" rowspan="1" colspan="1">
+                <a href="#over-154" class="auto internal xref">Section 13</a>
+</td>
+              <td class="text-left" rowspan="1" colspan="1">
+                <a href="#examples" class="auto internal xref">Appendix A</a>; record the frames with a third radio</td>
+            </tr>
+            <tr>
+              <td class="text-left" rowspan="1" colspan="1">At 2 Mbit/s: whitening, and the times of 130, 400, 500, and 700 microseconds</td>
+              <td class="text-left" rowspan="1" colspan="1">
+                <a href="#over-2m" class="auto internal xref">Section 14</a>
+</td>
+              <td class="text-left" rowspan="1" colspan="1">
+                <a href="#examples" class="auto internal xref">Appendix A</a>; record the frames with a third radio</td>
+            </tr>
+          </tbody>
+        </table>
+<p id="appendix-B.5-2">These tests do not replace a test with another implementation over the air, with losses in both directions, restarts of both
+devices, and several devices at the same time.  In such a test, count for each numbered message how often it was delivered and which result
+was reported: nothing may be delivered twice while neither device restarts, and a message that was never delivered may be reported as DELIVERED only with early result (<a href="#la-result" class="auto internal xref">Section 6.4.3</a>).<a href="#appendix-B.5-2" class="pilcrow">¶</a></p>
+</section>
+</div>
+</section>
+</div>
+<div id="design-rationale-and-impact-on-the-upper-layer">
+<section id="appendix-C">
+      <h2 id="name-design-rationale-and-impact">
+<a href="#appendix-C" class="section-number selfRef">Appendix C. </a><a href="#name-design-rationale-and-impact" class="section-name selfRef">Design Rationale and Impact on the Upper Layer</a>
+      </h2>
+<span id="name-design-decisions"></span><table class="center" id="table-14">
+        <caption>
+<a href="#table-14" class="selfRef">Table 14</a>:
 <a href="#name-design-decisions" class="selfRef">Design Decisions</a>
         </caption>
 <thead>
@@ -4470,100 +5398,101 @@ B1 D2 DD BA 8F 1B 12 75 C3 16 1C B8 C9 2A 05 AA 40 E9 EC B6
 </section>
 </div>
 <div id="alternatives-not-adopted">
-<section id="appendix-C">
+<section id="appendix-D">
       <h2 id="name-alternatives-not-adopted">
-<a href="#appendix-C" class="section-number selfRef">Appendix C. </a><a href="#name-alternatives-not-adopted" class="section-name selfRef">Alternatives Not Adopted</a>
+<a href="#appendix-D" class="section-number selfRef">Appendix D. </a><a href="#name-alternatives-not-adopted" class="section-name selfRef">Alternatives Not Adopted</a>
       </h2>
 <ul class="normal">
-<li class="normal" id="appendix-C-1.1">
-          <p id="appendix-C-1.1.1">IP and UDP over 802.11: see <a href="#why-not-ip" class="auto internal xref">Section 1.1</a>.<a href="#appendix-C-1.1.1" class="pilcrow">¶</a></p>
+<li class="normal" id="appendix-D-1.1">
+          <p id="appendix-D-1.1.1">IP and UDP over 802.11: see <a href="#why-not-ip" class="auto internal xref">Section 1.1</a>.<a href="#appendix-D-1.1.1" class="pilcrow">¶</a></p>
 </li>
-        <li class="normal" id="appendix-C-1.2">
-          <p id="appendix-C-1.2.1">Group addressing for all frames with transport ACKs only (0.1.1 to
+        <li class="normal" id="appendix-D-1.2">
+          <p id="appendix-D-1.2.1">Group addressing for all frames with transport ACKs only (0.1.1 to
 0.1.3): spurious retransmissions accumulated under congestion and
-throughput collapsed.<a href="#appendix-C-1.2.1" class="pilcrow">¶</a></p>
+throughput collapsed.<a href="#appendix-D-1.2.1" class="pilcrow">¶</a></p>
 </li>
-        <li class="normal" id="appendix-C-1.3">
-          <p id="appendix-C-1.3.1">Trusting L-ACK success alone: undetected losses were measured (0.2
+        <li class="normal" id="appendix-D-1.3">
+          <p id="appendix-D-1.3.1">Trusting L-ACK success alone: undetected losses were measured (0.2
 to 0.4% on a MIDI link at about 200 frames per second; about 11% of
 about 42,000 sends with two senders at about 4,000 frames per
 second).  The cause found was that one 802.11 implementation
-accepted an Ack sent to another station.<a href="#appendix-C-1.3.1" class="pilcrow">¶</a></p>
+accepted an Ack sent to another station.<a href="#appendix-D-1.3.1" class="pilcrow">¶</a></p>
 </li>
-        <li class="normal" id="appendix-C-1.4">
-          <p id="appendix-C-1.4.1">Destination in Address 3 (0.1.2): longer processing in some lower
-layers.<a href="#appendix-C-1.4.1" class="pilcrow">¶</a></p>
+        <li class="normal" id="appendix-D-1.4">
+          <p id="appendix-D-1.4.1">Destination in Address 3 (0.1.2): longer processing in some lower
+layers.<a href="#appendix-D-1.4.1" class="pilcrow">¶</a></p>
 </li>
-        <li class="normal" id="appendix-C-1.5">
-          <p id="appendix-C-1.5.1">Destination field after the OI (0.1.3): duplicates Address 1.<a href="#appendix-C-1.5.1" class="pilcrow">¶</a></p>
+        <li class="normal" id="appendix-D-1.5">
+          <p id="appendix-D-1.5.1">Destination field after the OI (0.1.3): duplicates Address 1.<a href="#appendix-D-1.5.1" class="pilcrow">¶</a></p>
 </li>
-        <li class="normal" id="appendix-C-1.6">
-          <p id="appendix-C-1.6.1">Short addresses assigned at join time: assignment is policy.<a href="#appendix-C-1.6.1" class="pilcrow">¶</a></p>
+        <li class="normal" id="appendix-D-1.6">
+          <p id="appendix-D-1.6.1">Short addresses assigned at join time: assignment is policy.<a href="#appendix-D-1.6.1" class="pilcrow">¶</a></p>
 </li>
-        <li class="normal" id="appendix-C-1.7">
-          <p id="appendix-C-1.7.1">Increasing retry interval by default: 30 ms instead of 8 ms to give
-up after 3 retries; kept as an option.<a href="#appendix-C-1.7.1" class="pilcrow">¶</a></p>
+        <li class="normal" id="appendix-D-1.7">
+          <p id="appendix-D-1.7.1">Increasing retry interval by default: 30 ms instead of 8 ms to give
+up after 3 retries; kept as an option.<a href="#appendix-D-1.7.1" class="pilcrow">¶</a></p>
 </li>
-        <li class="normal" id="appendix-C-1.8">
-          <p id="appendix-C-1.8.1">In-order delivery: one retry would delay all later data.<a href="#appendix-C-1.8.1" class="pilcrow">¶</a></p>
+        <li class="normal" id="appendix-D-1.8">
+          <p id="appendix-D-1.8.1">In-order delivery: one retry would delay all later data.<a href="#appendix-D-1.8.1" class="pilcrow">¶</a></p>
 </li>
-        <li class="normal" id="appendix-C-1.9">
-          <p id="appendix-C-1.9.1">ACK_DELAY near 0: more ACK frames, collapse under load.<a href="#appendix-C-1.9.1" class="pilcrow">¶</a></p>
+        <li class="normal" id="appendix-D-1.9">
+          <p id="appendix-D-1.9.1">ACK_DELAY near 0: more ACK frames, collapse under load.<a href="#appendix-D-1.9.1" class="pilcrow">¶</a></p>
 </li>
-        <li class="normal" id="appendix-C-1.10">
-          <p id="appendix-C-1.10.1">Authenticated encryption in the transport (0.1.5 to 0.1.9): it added
+        <li class="normal" id="appendix-D-1.10">
+          <p id="appendix-D-1.10.1">Authenticated encryption in the transport (0.1.5 to 0.1.9): it added
 a handshake, key handling, and about 160 microseconds per radio round
 trip on an ESP32.  It was removed, among other reasons, to keep the
-protocol small; an extension can be defined separately (<a href="#flags" class="auto internal xref">Section 4.6</a>).<a href="#appendix-C-1.10.1" class="pilcrow">¶</a></p>
+protocol small.  Flag 0x10, the former SEC flag, is reserved for a future security
+extension in a separate specification (<a href="#flags" class="auto internal xref">Section 4.6</a>).<a href="#appendix-D-1.10.1" class="pilcrow">¶</a></p>
 </li>
-        <li class="normal" id="appendix-C-1.11">
-          <p id="appendix-C-1.11.1">Assigning values of the Version field to other protocols that use
+        <li class="normal" id="appendix-D-1.11">
+          <p id="appendix-D-1.11.1">Assigning values of the Version field to other protocols that use
 the same OI: one octet shorter, but every new version of each
 protocol would have to be coordinated with all the others, and a
-missed check would give two formats the same value.<a href="#appendix-C-1.11.1" class="pilcrow">¶</a></p>
+missed check would give two formats the same value.<a href="#appendix-D-1.11.1" class="pilcrow">¶</a></p>
 </li>
-        <li class="normal" id="appendix-C-1.12">
-          <p id="appendix-C-1.12.1">A separate OI for each protocol: an OI identifies an organization.<a href="#appendix-C-1.12.1" class="pilcrow">¶</a></p>
+        <li class="normal" id="appendix-D-1.12">
+          <p id="appendix-D-1.12.1">A separate OI for each protocol: an OI identifies an organization.<a href="#appendix-D-1.12.1" class="pilcrow">¶</a></p>
 </li>
       </ul>
 </section>
 </div>
 <div id="open-issues">
-<section id="appendix-D">
+<section id="appendix-E">
       <h2 id="name-open-issues">
-<a href="#appendix-D" class="section-number selfRef">Appendix D. </a><a href="#name-open-issues" class="section-name selfRef">Open Issues</a>
+<a href="#appendix-E" class="section-number selfRef">Appendix E. </a><a href="#name-open-issues" class="section-name selfRef">Open Issues</a>
       </h2>
-<ol start="1" type="1" class="normal type-1" id="appendix-D-1">
-<li id="appendix-D-1.1">
-          <p id="appendix-D-1.1.1">(Resolved in 0.1.11: the Organization Identifier is a Company ID.)<a href="#appendix-D-1.1.1" class="pilcrow">¶</a></p>
+<ol start="1" type="1" class="normal type-1" id="appendix-E-1">
+<li id="appendix-E-1.1">
+          <p id="appendix-E-1.1.1">(Resolved in 0.1.11: the Organization Identifier is a Company ID.)<a href="#appendix-E-1.1.1" class="pilcrow">¶</a></p>
 </li>
-        <li id="appendix-D-1.2">
-          <p id="appendix-D-1.2.1">Power saving (wake windows) and retries to sleeping peers.<a href="#appendix-D-1.2.1" class="pilcrow">¶</a></p>
+        <li id="appendix-E-1.2">
+          <p id="appendix-E-1.2.1">Power saving (wake windows) and retries to sleeping peers.<a href="#appendix-E-1.2.1" class="pilcrow">¶</a></p>
 </li>
-        <li id="appendix-D-1.3">
-          <p id="appendix-D-1.3.1">Per-peer PHY rate.<a href="#appendix-D-1.3.1" class="pilcrow">¶</a></p>
+        <li id="appendix-E-1.3">
+          <p id="appendix-E-1.3.1">Per-peer PHY rate.<a href="#appendix-E-1.3.1" class="pilcrow">¶</a></p>
 </li>
-        <li id="appendix-D-1.4">
-          <p id="appendix-D-1.4.1">An independently written implementation and interoperability
-tests between independent implementations.<a href="#appendix-D-1.4.1" class="pilcrow">¶</a></p>
+        <li id="appendix-E-1.4">
+          <p id="appendix-E-1.4.1">An independently written implementation and interoperability
+tests between independent implementations.<a href="#appendix-E-1.4.1" class="pilcrow">¶</a></p>
 </li>
-        <li id="appendix-D-1.5">
-          <p id="appendix-D-1.5.1">Reliability of group addressed data.<a href="#appendix-D-1.5.1" class="pilcrow">¶</a></p>
+        <li id="appendix-E-1.5">
+          <p id="appendix-E-1.5.1">Reliability of group addressed data.<a href="#appendix-E-1.5.1" class="pilcrow">¶</a></p>
 </li>
-        <li id="appendix-D-1.6">
-          <p id="appendix-D-1.6.1">Rules for accepting more than one wire version.<a href="#appendix-D-1.6.1" class="pilcrow">¶</a></p>
+        <li id="appendix-E-1.6">
+          <p id="appendix-E-1.6.1">Rules for accepting more than one wire version.<a href="#appendix-E-1.6.1" class="pilcrow">¶</a></p>
 </li>
-        <li id="appendix-D-1.7">
-          <p id="appendix-D-1.7.1">Minimum common statistics.<a href="#appendix-D-1.7.1" class="pilcrow">¶</a></p>
+        <li id="appendix-E-1.7">
+          <p id="appendix-E-1.7.1">Minimum common statistics.<a href="#appendix-E-1.7.1" class="pilcrow">¶</a></p>
 </li>
-        <li id="appendix-D-1.8">
-          <p id="appendix-D-1.8.1">Flow control when the lower layer's transmit queue is full.<a href="#appendix-D-1.8.1" class="pilcrow">¶</a></p>
+        <li id="appendix-E-1.8">
+          <p id="appendix-E-1.8.1">Flow control when the lower layer's transmit queue is full.<a href="#appendix-E-1.8.1" class="pilcrow">¶</a></p>
 </li>
-        <li id="appendix-D-1.9">
-          <p id="appendix-D-1.9.1">Coexistence with association to an access point.<a href="#appendix-D-1.9.1" class="pilcrow">¶</a></p>
+        <li id="appendix-E-1.9">
+          <p id="appendix-E-1.9.1">Coexistence with association to an access point.<a href="#appendix-E-1.9.1" class="pilcrow">¶</a></p>
 </li>
-        <li id="appendix-D-1.10">
-          <p id="appendix-D-1.10.1">Conformance of Vendor Specific (Category 127) Action frames between
+        <li id="appendix-E-1.10">
+          <p id="appendix-E-1.10.1">Conformance of Vendor Specific (Category 127) Action frames between
 unassociated stations: IEEE 802.11 may treat them as Class 3
 frames, and some implementations may discard them from unknown
 stations (to be verified).
@@ -4572,57 +5501,57 @@ Action 9), or OCB.  Also the value of Address 3 for individually
 addressed frames (sender or wildcard BSSID).  This is a concern,
 not a decision: it is to be settled by tests with other 802.11
 implementations, not by one platform, and may lead to a new wire
-version (<a href="#oi" class="auto internal xref">Section 4.4</a>).<a href="#appendix-D-1.10.1" class="pilcrow">¶</a></p>
+version (<a href="#oi" class="auto internal xref">Section 4.4</a>).<a href="#appendix-E-1.10.1" class="pilcrow">¶</a></p>
 </li>
-        <li id="appendix-D-1.11">
-          <p id="appendix-D-1.11.1">Retransmission budget and back-off under congestion (<span>[<a href="#RFC8085" class="cite xref">RFC8085</a>]</span>).<a href="#appendix-D-1.11.1" class="pilcrow">¶</a></p>
+        <li id="appendix-E-1.11">
+          <p id="appendix-E-1.11.1">Retransmission budget and back-off under congestion (<span>[<a href="#RFC8085" class="cite xref">RFC8085</a>]</span>).<a href="#appendix-E-1.11.1" class="pilcrow">¶</a></p>
 </li>
-        <li id="appendix-D-1.12">
-          <p id="appendix-D-1.12.1">802.15.4: the values of <a href="#const-154" class="auto internal xref">Section 13.7</a> and the rules for channel
+        <li id="appendix-E-1.12">
+          <p id="appendix-E-1.12.1">802.15.4: the values of <a href="#const-154" class="auto internal xref">Section 13.7</a> and the rules for channel
 access need tests with more than two devices, over longer distances,
-and near Zigbee and Thread networks.<a href="#appendix-D-1.12.1" class="pilcrow">¶</a></p>
+and near Zigbee and Thread networks.<a href="#appendix-E-1.12.1" class="pilcrow">¶</a></p>
 </li>
-        <li id="appendix-D-1.13">
-          <p id="appendix-D-1.13.1">Other lower layers: link addresses are kept at 48 bits so that a
+        <li id="appendix-E-1.13">
+          <p id="appendix-E-1.13.1">Other lower layers: link addresses are kept at 48 bits so that a
 device attached to two lower layers could relay frames between
 them.  Whether such relaying belongs in ta-link or in the upper
-layer is open.<a href="#appendix-D-1.13.1" class="pilcrow">¶</a></p>
+layer is open.<a href="#appendix-E-1.13.1" class="pilcrow">¶</a></p>
 </li>
-        <li id="appendix-D-1.14">
-          <p id="appendix-D-1.14.1">2 Mbit/s: <a href="#over-2m" class="auto internal xref">Section 14</a> needs tests over longer distances, with other radios, and
+        <li id="appendix-E-1.14">
+          <p id="appendix-E-1.14.1">2 Mbit/s: <a href="#over-2m" class="auto internal xref">Section 14</a> needs tests over longer distances, with other radios, and
 near other networks.  With three devices that all send as fast as
 they can, 4 to 11 % of the sends of two of them failed; whether the
-rules of <a href="#access-2m" class="auto internal xref">Section 14.3</a> should cover this load is open.<a href="#appendix-D-1.14.1" class="pilcrow">¶</a></p>
+rules of <a href="#access-2m" class="auto internal xref">Section 14.3</a> should cover this load is open.<a href="#appendix-E-1.14.1" class="pilcrow">¶</a></p>
 </li>
       </ol>
 </section>
 </div>
 <div id="change-log">
-<section id="appendix-E">
+<section id="appendix-F">
       <h2 id="name-change-log">
-<a href="#appendix-E" class="section-number selfRef">Appendix E. </a><a href="#name-change-log" class="section-name selfRef">Change Log</a>
+<a href="#appendix-F" class="section-number selfRef">Appendix F. </a><a href="#name-change-log" class="section-name selfRef">Change Log</a>
       </h2>
-<p id="appendix-E-1">This section is to be removed before publishing as an RFC.<a href="#appendix-E-1" class="pilcrow">¶</a></p>
-<span class="break"></span><dl class="dlParallel" id="appendix-E-2">
-        <dt id="appendix-E-2.1">0.1.1 (2026-12-20):</dt>
-        <dd style="margin-left: 1.5em" id="appendix-E-2.2">
-          <p id="appendix-E-2.2.1">First private draft.<a href="#appendix-E-2.2.1" class="pilcrow">¶</a></p>
+<p id="appendix-F-1">This section is to be removed before publishing as an RFC.<a href="#appendix-F-1" class="pilcrow">¶</a></p>
+<span class="break"></span><dl class="dlParallel" id="appendix-F-2">
+        <dt id="appendix-F-2.1">0.1.1 (2026-12-20):</dt>
+        <dd style="margin-left: 1.5em" id="appendix-F-2.2">
+          <p id="appendix-F-2.2.1">First private draft.<a href="#appendix-F-2.2.1" class="pilcrow">¶</a></p>
 </dd>
         <dd class="break"></dd>
-<dt id="appendix-E-2.3">0.1.2 (2026-12-20):</dt>
-        <dd style="margin-left: 1.5em" id="appendix-E-2.4">
-          <p id="appendix-E-2.4.1">Epoch, jitter, receiver busy, transmit refusal, statistics, event
-log.<a href="#appendix-E-2.4.1" class="pilcrow">¶</a></p>
+<dt id="appendix-F-2.3">0.1.2 (2026-12-20):</dt>
+        <dd style="margin-left: 1.5em" id="appendix-F-2.4">
+          <p id="appendix-F-2.4.1">Epoch, jitter, receiver busy, transmit refusal, statistics, event
+log.<a href="#appendix-F-2.4.1" class="pilcrow">¶</a></p>
 </dd>
         <dd class="break"></dd>
-<dt id="appendix-E-2.5">0.1.3 (2026-12-20):</dt>
-        <dd style="margin-left: 1.5em" id="appendix-E-2.6">
-          <p id="appendix-E-2.6.1">Destination moved from Address 3 to a field after the OI.<a href="#appendix-E-2.6.1" class="pilcrow">¶</a></p>
+<dt id="appendix-F-2.5">0.1.3 (2026-12-20):</dt>
+        <dd style="margin-left: 1.5em" id="appendix-F-2.6">
+          <p id="appendix-F-2.6.1">Destination moved from Address 3 to a field after the OI.<a href="#appendix-F-2.6.1" class="pilcrow">¶</a></p>
 </dd>
         <dd class="break"></dd>
-<dt id="appendix-E-2.7">0.1.4 (2026-12-21, draft-00):</dt>
-        <dd style="margin-left: 1.5em" id="appendix-E-2.8">
-          <p id="appendix-E-2.8.1">Destination field removed; destination is Address 1.  All
+<dt id="appendix-F-2.7">0.1.4 (2026-12-21, draft-00):</dt>
+        <dd style="margin-left: 1.5em" id="appendix-F-2.8">
+          <p id="appendix-F-2.8.1">Destination field removed; destination is Address 1.  All
 individually addressed frames use Address 1 = destination; group
 addressed frames use Address 3 = broadcast.  HA flag and
 link-assisted mode with deferred, aggregated T-ACK and early result.
@@ -4635,24 +5564,24 @@ duplicate record in pseudocode with a retransmission window rule,
 and BUSY_MAX added after review.  Security mechanisms declared out
 of scope, with an applicability statement.  Upper-layer behaviour
 with early result, and the restart quiet time, added.  First
-version in Internet-Draft format.<a href="#appendix-E-2.8.1" class="pilcrow">¶</a></p>
+version in Internet-Draft format.<a href="#appendix-F-2.8.1" class="pilcrow">¶</a></p>
 </dd>
         <dd class="break"></dd>
-<dt id="appendix-E-2.9">0.1.5 (2026-12-23):</dt>
-        <dd style="margin-left: 1.5em" id="appendix-E-2.10">
-          <p id="appendix-E-2.10.1">Optional authenticated encryption (SEC) of individually addressed
+<dt id="appendix-F-2.9">0.1.5 (2026-12-23):</dt>
+        <dd style="margin-left: 1.5em" id="appendix-F-2.10">
+          <p id="appendix-F-2.10.1">Optional authenticated encryption (SEC) of individually addressed
 frames with Ascon-AEAD128: suites, frame format, nonce, session
 handshake and key derivation, reception rules, per-peer policy,
 protected T-ACKs, and replay protection with a 32-bit counter.  The
 SEC flag and CTRL subtypes 0x03 to 0x05 are defined; the wire
 version is unchanged, because receivers of 0.1.4 discard frames with
 SEC set and ignore unknown CTRL subtypes.  Security Considerations
-rewritten; Privacy Considerations added.<a href="#appendix-E-2.10.1" class="pilcrow">¶</a></p>
+rewritten; Privacy Considerations added.<a href="#appendix-F-2.10.1" class="pilcrow">¶</a></p>
 </dd>
         <dd class="break"></dd>
-<dt id="appendix-E-2.11">0.1.6 (2026-12-23):</dt>
-        <dd style="margin-left: 1.5em" id="appendix-E-2.12">
-          <p id="appendix-E-2.12.1">Editorial: ta-link is described as a transport for short-range
+<dt id="appendix-F-2.11">0.1.6 (2026-12-23):</dt>
+        <dd style="margin-left: 1.5em" id="appendix-F-2.12">
+          <p id="appendix-F-2.12.1">Editorial: ta-link is described as a transport for short-range
 radio links, defined in this document over IEEE 802.11.  The title
 and abstract changed; the parts that depend on 802.11 are listed
 (<a href="#scope" class="auto internal xref">Section 2</a>); the requirements on the lower layer are split into
@@ -4660,19 +5589,19 @@ general ones and those for 802.11 (<a href="#lower-80211" class="auto internal x
 address is defined.  The motivation no longer states a latency
 bound, and IEEE 802.15.4 is described as a possible lower layer.
 Open issue 4 updated and 13 added.  Frames and
-procedures are unchanged; the wire version is unchanged.<a href="#appendix-E-2.12.1" class="pilcrow">¶</a></p>
+procedures are unchanged; the wire version is unchanged.<a href="#appendix-F-2.12.1" class="pilcrow">¶</a></p>
 </dd>
         <dd class="break"></dd>
-<dt id="appendix-E-2.13">0.1.7 (2026-12-24):</dt>
-        <dd style="margin-left: 1.5em" id="appendix-E-2.14">
-          <p id="appendix-E-2.14.1">Editorial: the location, release, and license of the reference
+<dt id="appendix-F-2.13">0.1.7 (2026-12-24):</dt>
+        <dd style="margin-left: 1.5em" id="appendix-F-2.14">
+          <p id="appendix-F-2.14.1">Editorial: the location, release, and license of the reference
 implementation added to <a href="#impl-status" class="auto internal xref">Section 15</a>.  Frames and procedures are
-unchanged; the wire version is unchanged.<a href="#appendix-E-2.14.1" class="pilcrow">¶</a></p>
+unchanged; the wire version is unchanged.<a href="#appendix-F-2.14.1" class="pilcrow">¶</a></p>
 </dd>
         <dd class="break"></dd>
-<dt id="appendix-E-2.15">0.1.8 (2026-12-24):</dt>
-        <dd style="margin-left: 1.5em" id="appendix-E-2.16">
-          <p id="appendix-E-2.16.1">New frame format, not interoperable with 0.1.7 and earlier.  The
+<dt id="appendix-F-2.15">0.1.8 (2026-12-24):</dt>
+        <dd style="margin-left: 1.5em" id="appendix-F-2.16">
+          <p id="appendix-F-2.16.1">New frame format, not interoperable with 0.1.7 and earlier.  The
 ta-link header is 7 octets instead of 8: the Magic field (0x7A) is
 removed, because the lower layer identifies ta-link frames.  The EP
 flag (0x20) is removed and reserved; the Epoch field is always
@@ -4686,34 +5615,34 @@ and reserved some values, and those reservations are removed.  The
 lower layer is required to report the exact frame length.  A session
 is replaced before its counter has advanced by 2^31 instead of 2^32,
 because counters are compared as signed values.  The example frames
-are updated.<a href="#appendix-E-2.16.1" class="pilcrow">¶</a></p>
+are updated.<a href="#appendix-F-2.16.1" class="pilcrow">¶</a></p>
 </dd>
         <dd class="break"></dd>
-<dt id="appendix-E-2.17">0.1.9 (2026-12-25):</dt>
-        <dd style="margin-left: 1.5em" id="appendix-E-2.18">
-          <p id="appendix-E-2.18.1">New frame format, not interoperable with 0.1.8 and earlier.  A
+<dt id="appendix-F-2.17">0.1.9 (2026-12-25):</dt>
+        <dd style="margin-left: 1.5em" id="appendix-F-2.18">
+          <p id="appendix-F-2.18.1">New frame format, not interoperable with 0.1.8 and earlier.  A
 Protocol Number (1 octet, 0x01 for ta-link) is added between the OI
 and the ta-link header, so that other protocols can use the same OI
 and each protocol numbers its versions independently.  The ta-link
 header, the procedures, and the SEC computation (nonce and tag) are
 unchanged, and the wire version remains 1.  The example frames are
-updated.<a href="#appendix-E-2.18.1" class="pilcrow">¶</a></p>
+updated.<a href="#appendix-F-2.18.1" class="pilcrow">¶</a></p>
 </dd>
         <dd class="break"></dd>
-<dt id="appendix-E-2.19">0.1.10 (2026-12-27):</dt>
-        <dd style="margin-left: 1.5em" id="appendix-E-2.20">
-          <p id="appendix-E-2.20.1">The optional authenticated encryption (SEC) added in 0.1.5 is
+<dt id="appendix-F-2.19">0.1.10 (2026-12-27):</dt>
+        <dd style="margin-left: 1.5em" id="appendix-F-2.20">
+          <p id="appendix-F-2.20.1">The optional authenticated encryption (SEC) added in 0.1.5 is
 removed, with its section, CTRL subtypes, events, constants, and
 example frames.  Busy and Channel move are always group addressed.
 The SEC flag (0x10) is reserved, and frames in which it is set are
 discarded.  Security and Privacy Considerations are rewritten.
 Frames and procedures without SEC are unchanged; the wire version is
-unchanged.<a href="#appendix-E-2.20.1" class="pilcrow">¶</a></p>
+unchanged.<a href="#appendix-F-2.20.1" class="pilcrow">¶</a></p>
 </dd>
         <dd class="break"></dd>
-<dt id="appendix-E-2.21">0.1.11 (2026-12-30):</dt>
-        <dd style="margin-left: 1.5em" id="appendix-E-2.22">
-          <p id="appendix-E-2.22.1">ta-link over IEEE 802.15.4 added (<a href="#over-154" class="auto internal xref">Section 13</a>), with example frames
+<dt id="appendix-F-2.21">0.1.11 (2026-12-30):</dt>
+        <dd style="margin-left: 1.5em" id="appendix-F-2.22">
+          <p id="appendix-F-2.22.1">ta-link over IEEE 802.15.4 added (<a href="#over-154" class="auto internal xref">Section 13</a>), with example frames
 and design decisions.  Corrected the window rule of <a href="#dup" class="auto internal xref">Section 7</a>: a
 retransmission is not allowed after 32 or more newer sequence numbers;
 the text said more than 32, with which a receiver could deliver a frame
@@ -4724,35 +5653,47 @@ provisional 32:22:E5, so frames do not interoperate with 0.1.10 and
 earlier.  The default T_ack over 802.11 is 2000 microseconds instead of
 800, which was shorter than many T-ACKs take and caused needless
 retransmissions.  Nothing else changes in frames over 802.11; the wire version is
-unchanged.<a href="#appendix-E-2.22.1" class="pilcrow">¶</a></p>
+unchanged.<a href="#appendix-F-2.22.1" class="pilcrow">¶</a></p>
 </dd>
         <dd class="break"></dd>
-<dt id="appendix-E-2.23">0.1.12 (2026-12-31):</dt>
-        <dd style="margin-left: 1.5em" id="appendix-E-2.24">
-          <p id="appendix-E-2.24.1">ta-link at 2 Mbit/s with GMSK added (<a href="#over-2m" class="auto internal xref">Section 14</a>), with an example frame
+<dt id="appendix-F-2.23">0.1.12 (2026-12-31):</dt>
+        <dd style="margin-left: 1.5em" id="appendix-F-2.24">
+          <p id="appendix-F-2.24.1">ta-link at 2 Mbit/s with GMSK added (<a href="#over-2m" class="auto internal xref">Section 14</a>), with an example frame
 and design decisions.  Frames and procedures over 802.11 and over
-802.15.4 are unchanged; the wire version is unchanged.<a href="#appendix-E-2.24.1" class="pilcrow">¶</a></p>
+802.15.4 are unchanged; the wire version is unchanged.<a href="#appendix-F-2.24.1" class="pilcrow">¶</a></p>
+</dd>
+        <dd class="break"></dd>
+<dt id="appendix-F-2.25">0.1.13 (2027-01-01, draft-01):</dt>
+        <dd style="margin-left: 1.5em" id="appendix-F-2.26">
+          <p id="appendix-F-2.26.1">Diagrams added for both acknowledgement modes, the piggybacked acknowledgement, a
+restart, Busy, Channel move, the channel access over 802.15.4 and at 2 Mbit/s, and the results of a send.
+Clarified after a second implementation was written from the text alone: the second octet of Frame
+Control on receipt, when sequence numbers are assigned, TS and PA outside individually addressed DATA
+frames, frames from senders that are not configured peers, sends while the peer is busy, when a send ends while the peer is busy, which sends count for
+PEER_UNRESPONSIVE, repetitions of Channel move, refused further attempts, the RT flag and the PA field in retransmissions, and the
+FCS and Frame Control over 802.15.4.  Flag 0x10, the former SEC flag, is now reserved explicitly for a future security
+extension; it is handled as before.  An appendix with tests of an implementation is added.  The frame formats and the wire version are unchanged.<a href="#appendix-F-2.26.1" class="pilcrow">¶</a></p>
 </dd>
       <dd class="break"></dd>
 </dl>
 </section>
 </div>
 <div id="acknowledgments">
-<section id="appendix-F">
+<section id="appendix-G">
       <h2 id="name-acknowledgments">
 <a href="#name-acknowledgments" class="section-name selfRef">Acknowledgments</a>
       </h2>
-<p id="appendix-F-1">ESP-NOW <span>[<a href="#ESPNOW" class="cite xref">ESPNOW</a>]</span> showed that a connectionless low-latency transport
+<p id="appendix-G-1">ESP-NOW <span>[<a href="#ESPNOW" class="cite xref">ESPNOW</a>]</span> showed that a connectionless low-latency transport
 directly over 802.11 is valuable for musical instruments, and ta-link
 builds on that experience; the wish to offer such a transport under
 open terms, unlike licensed technologies such as Bluetooth, is the
-origin of this work.<a href="#appendix-F-1" class="pilcrow">¶</a></p>
-<p id="appendix-F-2">This protocol was designed and implemented with the help of an AI
-coding assistant.<a href="#appendix-F-2" class="pilcrow">¶</a></p>
+origin of this work.<a href="#appendix-G-1" class="pilcrow">¶</a></p>
+<p id="appendix-G-2">This protocol was designed and implemented with the help of an AI
+coding assistant.<a href="#appendix-G-2" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="authors-addresses">
-<section id="appendix-G">
+<section id="appendix-H">
       <h2 id="name-authors-address">
 <a href="#name-authors-address" class="section-name selfRef">Author's Address</a>
       </h2>

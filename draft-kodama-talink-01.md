@@ -2,11 +2,11 @@
 title: "ta-link: A Low-Latency Connectionless Transport for Short-Range Radio Links"
 abbrev: "ta-link"
 category: exp
-docname: draft-kodama-talink-00
+docname: draft-kodama-talink-01
 submissiontype: IETF
 ipr: trust200902
 v: 3
-date: 2026-12-31
+date: 2027-01-01
 venue:
   github: "tadfmac/ta-link-spec-draft"
   latest: "https://tadfmac.github.io/ta-link-spec-draft/"
@@ -280,7 +280,8 @@ Acknowledged send:
 : A send of an individually addressed DATA frame with the AR flag set.
 
 Outstanding send:
-: An acknowledged send whose result has not yet been decided.
+: An acknowledged send that is not complete: no T-ACK for it has arrived, and it has not ended without
+  one.  With early result ({{la-result}}), its result can already have been reported.
 
 Sender epoch:
 : A one-octet value chosen at random by a TLE each time it starts.
@@ -299,7 +300,7 @@ Three numbers are used, and they are independent of each other:
 
 Specification version:
 : The version of this specification as a document.  This document is
-  specification version 0.1.12.  Earlier private drafts called "v0.1"
+  specification version 0.1.13.  Earlier private drafts called "v0.1"
   to "v0.3" are 0.1.1 to 0.1.3.
 
 Wire version:
@@ -493,6 +494,9 @@ with Address 1 set to the destination.  A receiver MUST take the
 destination from Address 1 and MUST NOT use Address 3 for any
 decision.
 
+The link layer of the sender can change the second octet of Frame Control; for example, it sets
+the Retry bit when it retransmits.  A receiver MUST NOT discard a frame for that reason.
+
 ## Category, Organization Identifier, and Protocol Number {#oi}
 
 Category is 127 (Vendor Specific).  The Organization Identifier (OI)
@@ -554,13 +558,15 @@ Network ID:
   only for discovery: only DATA frames without acknowledgement MAY
   carry it, and every receiver accepts such frames regardless of its
   own Network ID.  ACK and CTRL frames never cross networks
-  ({{rx}}).
+  ({{rx}}).  A TLE sends such frames while 0xFFFF is its own Network ID.
 
 Sequence:
 : Per-sender sequence number.  The sender increments it by one for
   each new DATA or CTRL frame, modulo 2^16, and uses the same value
   for retransmissions and for repetitions of the same CTRL
-  announcement.  The initial value MUST be chosen at random at each
+  announcement.  The number of a DATA frame MUST be assigned when its first attempt is
+  made, not earlier: a send can be deferred for a long time ({{busy}}), and with an old number it could
+  not be retransmitted ({{dup}}).  The initial value MUST be chosen at random at each
   start.  In an ACK frame, this field is the first acknowledged
   sequence number ({{ack-body}}).
 
@@ -569,10 +575,10 @@ Sequence:
 | Mask | Name | Meaning |
 |---|---|---|
 | 0x01 | AR | Acknowledgement requested. DATA only, individually addressed only |
-| 0x02 | TS | Timestamp field present |
-| 0x04 | PA | Piggybacked ACK field present |
+| 0x02 | TS | Timestamp field present. DATA only |
+| 0x04 | PA | Piggybacked ACK field present. DATA only, individually addressed only |
 | 0x08 | RT | DATA: this attempt is a retransmission. ACK: an acknowledged DATA carried RT |
-| 0x10 | - | Reserved. MUST be 0 on send; a frame in which it is set MUST be discarded ({{rx}}) |
+| 0x10 | - | Reserved for a future security extension. MUST be 0 on send; a frame in which it is set MUST be discarded ({{rx}}) |
 | 0x20 | - | Reserved, as 0x80 |
 | 0x40 | HA | DATA with AR only: link-assisted mode ({{modes}}) |
 | 0x80 | - | Reserved. MUST be 0 on send; ignored on receipt |
@@ -580,15 +586,20 @@ Sequence:
 
 Because receivers ignore the reserved flags 0x20 and 0x80, a flag that
 adds a field to the frame cannot be introduced with them without a new
-wire version.  Flag 0x10 is kept for extensions that change what
-follows the header: receivers that do not know such an extension
-discard its frames.
+wire version.
+
+Flag 0x10 is reserved for a future security extension, for example one that authenticates or encrypts frames.
+This document does not define such an extension.  A specification that does sets the flag in the frames that it protects and defines
+what follows the header in them.  Receivers that do not know the extension discard these
+frames and never take protected content for data.  The flag MUST NOT be used for any other purpose.
+It was the SEC flag in specification versions 0.1.5 to 0.1.9.  An extension for another purpose that
+changes what follows the header can use a reserved value of the Type field instead; receivers discard such frames as well.
 
 ## Optional Fields
 
-DATA and CTRL frames carry the following fields after the header, in
-this order.  Timestamp and Piggybacked ACK are present when their flags
-are set; Epoch is always present:
+The following fields come after the header, in this order.  Epoch is always present in DATA and CTRL
+frames.  Timestamp and Piggybacked ACK are present in DATA frames in which their flags
+are set:
 
 | Field | Flag | Octets | Content |
 |---|---|---|---|
@@ -597,8 +608,8 @@ are set; Epoch is always present:
 | Epoch | - | 1 | Sender epoch ({{dup}}) |
 {: title="Optional Fields"}
 
-ACK frames MUST NOT carry any of these fields, and TS and PA MUST be 0
-in them.  Receivers discard ACK frames with TS or PA set ({{rx}}).
+ACK frames MUST NOT carry any of these fields.  TS and PA MUST be 0 in ACK and CTRL
+frames, and receivers discard ACK and CTRL frames in which one of them is set ({{rx}}).
 
 ## Bodies
 
@@ -654,7 +665,7 @@ checked in this order:
 2. Version equals the receiver's wire version.  Frames discarded for
    this reason SHOULD be counted separately ({{mib}}).
 3. Type is DATA, ACK, or CTRL, and the reserved flag 0x10 is clear.
-4. For ACK, TS and PA are clear.
+4. For ACK and CTRL, TS and PA are clear.
 5. Network ID equals the receiver's, or it is 0xFFFF and the frame is
    DATA.
 6. The destination (over 802.11, Address 1) is the receiver's link
@@ -662,7 +673,9 @@ checked in this order:
 7. The frame is long enough for the header, the optional fields
    indicated by the flags, the Epoch field of DATA and CTRL, and the
    minimum body of its type.  For ACK, the list has a valid length ({{ack-body}}).
-   For CTRL, the minimum body is the Subtype octet.
+   For CTRL, the minimum body is the Subtype octet.  The data of a DATA frame can be empty.
+
+A frame that fails a check has no effect: in particular, no T-ACK is sent for it.
 
 The following are not errors and are handled as stated:
 
@@ -672,9 +685,11 @@ The following are not errors and are handled as stated:
 * The reserved flags 0x20 and 0x80 and reserved CTRL subtypes: ignored.
 * A CTRL frame that is too short for the body of its subtype: the
   Epoch field is processed, the rest is ignored.
-* DATA from a sender that is not a configured peer: delivered without
-  duplicate detection, and, if AR is set, acknowledged immediately
-  (deferred acknowledgement needs per-peer state).
+* PA on a group addressed DATA frame, or on a DATA frame with Network ID 0xFFFF: the field is
+  skipped and acknowledges nothing.  The number in it could be for another TLE.
+* DATA or CTRL from a sender that is not a configured peer: processed like a frame from a configured peer, as far as
+  the receiver keeps state for that sender.  Without that state, there is no duplicate
+  detection, DATA with AR set is acknowledged immediately, and repetitions of a CTRL frame can be signalled more than once.
 
 Then, by type:
 
@@ -683,13 +698,13 @@ DATA:
   receiver, send an ACK immediately, even if the frame is a duplicate
   ({{rx-ack}}).  If AR and HA are set and the frame is addressed to
   the receiver, schedule a deferred T-ACK, even if the frame is a
-  duplicate.  If PA is set, process the piggybacked acknowledgement.
+  duplicate.  If PA is set and the frame is addressed to the receiver, process the piggybacked acknowledgement.
   Process the Epoch field ({{dup}}).  Discard the frame if it is a
   duplicate; otherwise deliver it to the upper layer.
 
 ACK:
-: If addressed to the receiver, decide the matching outstanding send
-  for each sequence number.
+: If addressed to the receiver, decide the outstanding send to the source of the ACK frame
+  that matches, for each sequence number.
 
 CTRL:
 : Process the Epoch field, then as in {{busy}} (Busy) or {{chmove}}
@@ -726,7 +741,7 @@ Link-assisted mode (HA set):
 ## Sender Procedure, Immediate Mode
 
 1. Send the DATA frame with AR set and wait for a T-ACK for T_ack
-   plus jitter ({{tack}}).
+   plus jitter ({{tack}}), counted from the moment at which the frame is handed to the lower layer.
 2. If no T-ACK arrives in time, retransmit with the same sequence
    number and RT set, subject to the window rule of {{dup}}.  By default the interval is T_ack plus jitter
    every time (not increased).  An implementation MAY offer, per
@@ -734,6 +749,50 @@ Link-assisted mode (HA set):
    4*T_ack).
 3. Stop when a T-ACK arrives (DELIVERED), when the retry limit is
    reached (NO_ACK), or when the lifetime has passed (EXPIRED).
+
+The sequence diagrams in this document are examples.  Time runs from top to bottom, X marks a frame
+that is lost, and a number such as 10 is a sequence number.  {{fig-imm-ok}} shows a send without
+losses.  L-ACKs are not shown, because they do not matter in this mode.
+
+~~~
+A (sender)                             B (receiver)
+|  upper layer sends                   |
+|-------- DATA 10, AR ---------------->|
+|<------- T-ACK 10 --------------------|  delivers the data
+|  result: DELIVERED                   |
+|                                      |
+~~~
+{: #fig-imm-ok title="Immediate Mode without Losses"}
+
+~~~
+A (sender)                             B (receiver)
+|  upper layer sends                   |
+|-------- DATA 10, AR ---------X       |
+|                                      |
+|  T_ack + jitter has passed           |
+|-------- DATA 10, AR, RT ------------>|
+|<------- T-ACK 10, RT ----------------|  delivers the data
+|  result: DELIVERED, 2 attempts       |
+|                                      |
+~~~
+{: #fig-imm-data title="Immediate Mode, DATA Frame Lost"}
+
+~~~
+A (sender)                             B (receiver)
+|  upper layer sends                   |
+|-------- DATA 10, AR ---------------->|
+|        X--- T-ACK 10 ----------------|  delivers the data
+|                                      |
+|  T_ack + jitter has passed           |
+|-------- DATA 10, AR, RT ------------>|
+|<------- T-ACK 10, RT ----------------|  duplicate: T-ACK again,
+|  result: DELIVERED, 2 attempts       |  but not delivered again
+|                                      |
+~~~
+{: #fig-imm-ack title="Immediate Mode, T-ACK Lost"}
+
+In {{fig-imm-data}} and {{fig-imm-ack}}, A sees the same: no T-ACK.  It therefore does the same in both cases, and B finds
+out by the sequence number whether the data is new ({{dup}}).
 
 ## Sender Procedure, Link-Assisted Mode
 
@@ -756,6 +815,10 @@ L-ACK success:
 
 No status within T_BACKSTOP:
 : Treat as L-ACK failure.
+
+A status that arrives for an earlier attempt, after a later one was made, is ignored.  If the lower layer refuses a further attempt, or the
+first attempt of a deferred send ({{busy}}), in either mode, the attempt counts as one for which no T-ACK arrived.  It ends after the time
+that a TLE waits when nothing is reported: T_ack plus jitter in immediate mode, T_BACKSTOP in link-assisted mode.
 
 ### Result {#la-result}
 
@@ -789,6 +852,60 @@ leaves a lasting effect, such as a MIDI Note Off).  An upper layer
 that needs to know about every loss disables early result and waits
 for the T-ACK.
 
+{{fig-la-ok}} to {{fig-la-drop}} show this mode with early result.  Without early result, DELIVERED is
+reported where the figures say that the send is complete.
+
+~~~
+A (sender)                             B (receiver)
+|-------- DATA 10, AR, HA ------------>|
+|<------- L-ACK -----------------------|  delivers the data;
+|  result: DELIVERED (early)           |  ACK_DELAY starts
+|                                      |
+|-------- DATA 11, AR, HA ------------>|
+|<------- L-ACK -----------------------|  delivers the data
+|  result: DELIVERED (early)           |
+|                                      |  ACK_DELAY has passed
+|<------- T-ACK 10 and 11 -------------|
+|  both sends are complete             |
+|                                      |
+~~~
+{: #fig-la-ok title="Link-Assisted Mode, Two Sends and One T-ACK"}
+
+~~~
+A (sender)                             B (receiver)
+|-------- DATA 10, AR, HA -----X       |
+|  no L-ACK: next attempt at once      |
+|-------- DATA 10, AR, HA, RT -------->|
+|<------- L-ACK -----------------------|  delivers the data;
+|  result: DELIVERED (early)           |  ACK_DELAY starts
+|                                      |
+|                                      |  ACK_DELAY has passed
+|<------- T-ACK 10, RT ----------------|
+|  the send is complete                |
+|                                      |
+~~~
+{: #fig-la-fail title="Link-Assisted Mode, L-ACK Failure"}
+
+~~~
+A (sender)                             B (receiver)
+|-------- DATA 10, AR, HA ------------>|
+|<------- L-ACK -----------------------|  the frame is dropped
+|  result: DELIVERED (early)           |  after the L-ACK
+|                                      |
+|  E2E_WAIT has passed                 |
+|-------- DATA 10, AR, HA, RT -------->|
+|<------- L-ACK -----------------------|  delivers the data;
+|  no second result                    |  ACK_DELAY starts
+|                                      |
+|                                      |  ACK_DELAY has passed
+|<------- T-ACK 10, RT ----------------|
+|  the send is complete                |
+|                                      |
+~~~
+{: #fig-la-drop title="Link-Assisted Mode, Frame Dropped after the L-ACK"}
+
+If A never received a T-ACK in {{fig-la-drop}}, it would count a late loss after the last attempt.
+
 ## Results {#results}
 
 Each accepted send produces exactly one result:
@@ -810,8 +927,30 @@ EXPIRED:
 : The lifetime passed.
 
 TX_FAIL:
-: The lower layer refused the frame.  It has not been transmitted, so
+: The lower layer refused the first attempt, made when the send was requested.  The frame has not been transmitted, so
   the upper layer can resend at once without creating a duplicate.
+
+{{fig-send}} shows how an acknowledged send ends when early result is not used.  Attempts that are
+deferred ({{busy}}) and TX_FAIL are not shown.
+
+~~~
+ send accepted
+      |
+      v
+ +---------+  T-ACK arrives
+ | attempt |------------------------------> DELIVERED
+ +---------+
+   ^     |
+   |     |  no T-ACK in time, or L-ACK failure
+   |     v
+   |  may another attempt be made?
+   |     |     |
+   +-yes-+     +-no: retry limit or
+                     window rule ---------> NO_ACK
+
+ at any time: the lifetime passes --------> EXPIRED
+~~~
+{: #fig-send title="Results of an Acknowledged Send"}
 
 The result carries the tag, the number of attempts, the time the send
 was requested, and the time of the result.
@@ -827,7 +966,7 @@ Immediate T-ACK (HA clear):
 
 Deferred T-ACK (HA set):
 : The receiver keeps, per sender, a list of sequence numbers to
-  acknowledge; a number already in the list is not added again.  The
+  acknowledge; a number already in the list is not added again, but the RT flag of the new frame is noted.  The
   list is sent as one ACK frame when ACK_DELAY has passed since the
   first entry was added or when it holds ACK_AGG_MAX entries,
   whichever comes first.  If the receiver has no room for the list,
@@ -846,11 +985,39 @@ the sequence number in the PA field and remove it from the list.  It
 MUST NOT wait in order to piggyback.  A received PA field is processed
 like an ACK frame with n = 1 and RT clear.
 
+If the lower layer refuses an ACK frame, the TLE does not send it again; the peer recovers by retransmitting.
+
+A further attempt of a DATA frame keeps its PA field, because the earlier attempt may have been lost.
+
+~~~
+A                                      B
+|-------- DATA 10, AR, HA ------------>|
+|<------- L-ACK -----------------------|  delivers the data;
+|  result: DELIVERED (early)           |  ACK_DELAY starts
+|                                      |
+|                                      |  upper layer replies before
+|                                      |  ACK_DELAY has passed
+|<------- DATA 70, AR, HA, PA = 10 ----|
+|-------- L-ACK ---------------------->|  result: DELIVERED (early)
+|  the send of 10 is complete;         |
+|  delivers the data;                  |
+|  ACK_DELAY starts                    |
+|                                      |
+|  ACK_DELAY has passed                |
+|-------- T-ACK 70 ------------------->|  the send of 70 is complete
+|                                      |
+~~~
+{: #fig-piggyback title="A Reply Carries the T-ACK"}
+
+In {{fig-piggyback}}, the reply of B saves one frame.  Had B nothing to send, the T-ACK for 10 would have
+followed in an ACK frame when ACK_DELAY had passed.
+
 ## Limits on Outstanding Sends {#outstanding}
 
 A TLE MAY have up to W outstanding sends to one peer.  W is
 implementation-defined, reported through the service interface, and
-SHOULD be at least 4.
+SHOULD be at least 4.  With early result, a send counts until it is complete ({{la-result}}), not only until
+its result is reported.
 
 If outstanding-send slots are shared among peers, a TLE MUST reserve R
 slots (default 2) for peers that have no outstanding send: a peer with
@@ -858,11 +1025,11 @@ an outstanding send cannot start a new acknowledged send when R or
 fewer slots are free.  This keeps unresponsive peers from blocking all
 others.
 
-## Unresponsive Peers
+## Unresponsive Peers {#unresponsive}
 
-A TLE MUST count, per peer, consecutive NO_ACK results and reset the
-count when a T-ACK arrives.  When the count reaches a value set by the
-upper layer, it signals PEER_UNRESPONSIVE once; when a T-ACK arrives
+A TLE MUST count, per peer, consecutive sends that end without a T-ACK, and reset the
+count when a T-ACK for an outstanding send arrives.  These are NO_ACK results and late losses ({{la-result}}).  A send that ended because its lifetime passed does not count, also with early result.  When the count reaches a value set by the
+upper layer, it signals PEER_UNRESPONSIVE once; when such a T-ACK arrives
 afterwards, it signals PEER_RESPONSIVE.  What to do is decided by the
 upper layer.
 
@@ -916,6 +1083,28 @@ A TLE chooses its epoch at random at each start and MUST NOT store it
 in non-volatile memory.  When a receiver sees a different epoch from a
 known sender, it MUST set the duplicate record for that sender to not
 valid before processing the frame, and signal PEER_RESTARTED.
+A Busy that the sender announced before ({{busy}}) ends as well.
+
+~~~
+A                                      B
+|-------- DATA 10, epoch 5A ---------->|  A is known, epoch 5A
+|<------- T-ACK 10 --------------------|
+|                                      |
+|  A restarts: new epoch, new          |
+|  sequence numbers; sends nothing     |
+|  until T_BACKSTOP has passed         |
+|  since its last frame                |
+|                                      |
+|-------- DATA 9, epoch C3 ----------->|  epoch differs: duplicate
+|<------- T-ACK 9 ---------------------|  record not valid,
+|                                      |  PEER_RESTARTED;
+|                                      |  delivers the data
+|                                      |
+~~~
+{: #fig-restart title="A Sender Restarts"}
+
+In {{fig-restart}}, A happens to start again with a number that B has already received before the restart.
+B delivers the data all the same, because the epoch differs.  A learns nothing of this; its send succeeds as usual.
 
 Without the epoch, a restarted sender whose new sequence numbers fall
 in the previous window (about 0.05% of restarts) would lose up to 32
@@ -933,7 +1122,7 @@ T_BACKSTOP for transmit status.  An old-epoch frame therefore cannot
 arrive after a new-epoch frame, and a late ACK from before the restart
 cannot match a new send.  Restarting a device normally takes longer
 than T_BACKSTOP; an implementation that can stop and start the TLE
-without restarting the device has to wait.
+without restarting the device has to wait, and sends no T-ACKs either during this time.
 
 # Timing {#timing}
 
@@ -973,7 +1162,8 @@ configured fixed value if set; otherwise, per peer, the smoothed time
 from L-ACK success to T-ACK plus four times its variation plus 500
 microseconds, bounded below by ACK_DELAY + 500 microseconds and above
 by 30 ms; before the first sample, ACK_DELAY + 4000 microseconds.
-Samples are taken only from first attempts acknowledged without RT.
+Samples are taken only from sends with a single attempt, acknowledged without RT.  The
+smoothing is that of {{RFC6298}}.
 
 ## Receiver Busy {#busy}
 
@@ -984,14 +1174,39 @@ mode is T_ack * (retry limit + 1), about 8 ms with the defaults.
 Upper layers SHOULD perform long suspensions when not communicating.
 
 Before an unavoidable suspension, a TLE MAY send a group addressed
-Busy with the duration (default 2 repetitions, same sequence number),
+Busy with the duration (by default 2 times in total, same sequence number),
 and a Busy with 0 when it ends.  The duration MUST NOT exceed BUSY_MAX
 (1000 ms); a longer suspension is announced again before the previous
 duration ends.  A receiver MUST treat a larger value as BUSY_MAX.  A TLE MUST process Busy: on a non-zero
 duration, it MUST defer attempts to that peer until the duration ends,
 a Busy with 0 arrives, or a DATA frame arrives from that peer.
-Deferred time is not counted as attempts; lifetimes still apply.  The
+This applies to attempts of acknowledged sends; other DATA frames and ACK frames can be sent.  The DATA frame that ends the
+wait can also be a duplicate or group addressed.
+Deferred time is not counted as attempts; lifetimes still apply.  A send does not end with NO_ACK, or as a late loss, while the peer
+is busy.  If one would have ended so, for any reason, it ends at once when the peer is available again, unless its T-ACK has arrived by then.  The
 announcement is signalled as PEER_BUSY.
+
+~~~
+A                                      B
+|<------- Busy, 50 ms, to all ---------|
+|<------- the same again --------------|
+|  PEER_BUSY                           |  stops processing
+|                                      |
+|  upper layer sends to B:             |
+|  the attempt is deferred             |
+|                                      |
+|                                      |  available again
+|<------- Busy, 0 ms, to all ----------|
+|<------- the same again --------------|
+|  PEER_BUSY                           |
+|-------- DATA 10, AR ---------------->|
+|<------- T-ACK 10 --------------------|  delivers the data
+|                                      |
+~~~
+{: #fig-busy title="A Receiver Is Busy"}
+
+In {{fig-busy}}, the send of A uses no attempt while B is busy.  If both frames with 0 were lost, A would
+send when the 50 ms have passed.
 
 ## Transmit Refusal
 
@@ -1014,6 +1229,26 @@ the same sequence number, and moves itself
 after the delay.  A receiving TLE signals CH_MOVE_ANNOUNCED.  Whether
 to move is decided by the upper layer; by default the receiver moves
 after the delay, and the upper layer can disable this.
+If another Channel move arrives before the delay has passed, it replaces the earlier one.  A frame with
+the same source and sequence number is a repetition, not another Channel move, and does not start the delay again; a receiver SHOULD recognise
+it also if the source is not a configured peer.  The copies SHOULD be sent without pauses between them,
+because all contain the same delay.  A TLE that cannot use the new channel stays on its channel
+and signals no CH_CHANGED.
+
+~~~
+A (channel 1)                          B (channel 1)
+|---- Move, 11, 100 ms, to all --X    |
+|---- the same again ----------------->|  CH_MOVE_ANNOUNCED
+|---- the same again ----------------->|  ignored: same number
+|                                      |
+|  100 ms have passed                  |  100 ms have passed
+|  channel 11                          |  channel 11
+|                                      |
+~~~
+{: #fig-move title="A Channel Move"}
+
+In {{fig-move}}, B misses the first copy and acts on the second.  A device that hears none of the copies
+stays on the old channel.
 
 ## Channel Survey
 
@@ -1028,11 +1263,12 @@ realised (calls, callbacks, queues) is implementation-specific.
 DATA.request:
 : destination, data, acknowledgement (yes/no), retry limit, lifetime,
   tag, timestamp (yes/no).  Returns accepted, or refused (invalid
-  argument, too long, full, lower layer refused).
+  argument, too long, full, lower layer refused).  The destination need not be a
+  configured peer; the TLE then keeps the state it needs for the send, or refuses it as full.  If the lower layer refused, DATA.confirm with TX_FAIL MAY be issued as well.
 
 DATA.confirm:
 : tag, result ({{results}}), attempts, request time, result time.
-  Issued exactly once per accepted request.
+  Issued exactly once per accepted request.  When a peer is removed, its outstanding sends end with NO_ACK.
 
 DATA.indication:
 : source, group addressed (yes/no), data, sequence number, RSSI,
@@ -1042,7 +1278,9 @@ EVENT.indication:
 : event, peer (if any), value.  Events: CH_MOVE_ANNOUNCED, CH_CHANGED,
   STALL_SUSPECTED (the lower layer has not completed a transmission
   for a configured time), TX_REFUSED, CLOCK_BACK, PEER_UNRESPONSIVE,
-  PEER_RESPONSIVE, PEER_RESTARTED, PEER_BUSY.
+  PEER_RESPONSIVE, PEER_RESTARTED, PEER_BUSY.  The value of
+  CH_MOVE_ANNOUNCED is the new channel and the delay, that of CH_CHANGED the channel, and that of PEER_BUSY
+  the time in ms.
 
 Control:
 : START, STOP (releases the radio), PEER add/remove with per-peer
@@ -1145,6 +1383,13 @@ header.
 | Source | Extended address of the sending TLE |
 {: title="MAC Header Fields over 802.15.4"}
 
+In the order of transmission, the two octets of Frame Control are 61 DC in a frame with the AR bit, 41 DC in an individually
+addressed frame without it, and 41 D8 in a group addressed frame.  A receiver ignores the frame pending bit (0x10 of the first
+octet).  The reserved bit (0x80 of the first octet) is always sent as 0; a receiver MAY either ignore it or discard a frame in which it is 1.  A frame in which any other bit differs from these values fails check 1 of {{rx-154}}.
+
+The FCS is the 16-bit CRC of {{IEEE802.15.4}}: polynomial x^16 + x^12 + x^5 + 1, initial value 0, the least significant bit of each octet
+first, no inversion of the result, low octet first.  Radios usually add and check it in hardware.
+
 The AR bit of the Frame Control field asks the link layer of the
 receiver for an L-ACK.  It is not the AR flag of ta-link.  It MUST be 1
 in individually addressed DATA frames, and MUST be 0 in ACK
@@ -1197,7 +1442,7 @@ Network ID 0xFFFF requires.
 
 A frame has at most 127 octets from the Frame Control field to the FCS.
 The maximum upper-layer data length is therefore 92 octets, or 88 when
-the Timestamp field is present.  A sender uses the Piggybacked ACK field
+the Timestamp field is present.  These limits also apply to group addressed frames, whose header is shorter.  A sender uses the Piggybacked ACK field
 only if the frame stays within the limit.  ta-link does not divide data
 into several frames.
 
@@ -1228,6 +1473,28 @@ sends by itself.
   acknowledgement; it is not reported as TX_FAIL.  Other frames are
   dropped; the result of a DATA frame without the AR flag of ta-link
   is still SENT.
+
+~~~
+First attempt, channel busy:
+
+channel  [      frames of other devices      ]
+         |        |             |                   |
+A        check    check         check               check  [ DATA ]
+         busy     busy          busy                clear
+         |<------>|<----------->|<----------------->|
+           BE = 2     BE = 3           BE = 4
+
+Further attempt, channel clear:
+
+         |<------>|
+A          BE = 2 check  [ DATA, RT ]
+                  clear
+~~~
+{: #fig-access title="Channel Access over 802.15.4"}
+
+{{fig-access}} shows one attempt that finds the channel busy three times, and the start of a further attempt.
+Each delay is random: with BE of 2, 3, and 4, it is at most 0.96 ms, 2.24 ms, and 4.8 ms.  The second part is
+the same after a missing T-ACK and after an L-ACK failure.
 
 Leaving out the delay before the first attempt lowers the latency by
 about 1 ms on average compared with the default of {{IEEE802.15.4}}.
@@ -1268,7 +1535,7 @@ has arrived; these occupy the channel further and can keep it congested.
 Two rules therefore apply in both modes:
 
 * E2E_WAIT and T_ack use the values of {{const-154}}.
-* The wait for a T-ACK SHOULD be doubled with each further attempt of
+* The wait for a T-ACK, including its jitter, SHOULD be doubled with each further attempt of
   the same send, up to 8 times the value for the first attempt.
 
 In immediate mode, the following applies in addition:
@@ -1362,9 +1629,8 @@ In the PHR and the PSDU, the least significant bit of each octet is
 transmitted first.  The fields before the PSDU are not whitened; this includes the PHR.
 A receiver discards a frame whose bit 7 of the PHR is 1.
 
-The FCS has 2 octets and is calculated as in {{over-154}}, before
-whitening.  Its polynomial is x^16 + x^12 + x^5 + 1, and its initial
-value is 0.
+The FCS has 2 octets and is calculated as in {{frame-154}}, before
+whitening.
 
 The PSDU, including the FCS, is whitened: each bit is combined by
 exclusive or with the next bit of a sequence that starts anew for each
@@ -1427,15 +1693,31 @@ start of the next one, unless stated otherwise.
   when a DATA frame with the AR flag for this TLE arrives.  Without this rule, the TLE whose
   radio starts faster can keep the channel to itself for as long as it has data waiting.
 
+~~~
+          end of DATA
+             |
+A  [ DATA ]  |               [ next frame ]
+B            |   [ T-ACK ]
+C            |   sends nothing               |  may send
+             |                               |
+             |<-->|  T-ACK starts within 400 us
+             |<---------- 500 us ----------->|
+~~~
+{: #fig-room title="Room for the T-ACK"}
+
+In {{fig-room}}, A sends a DATA frame with the AR flag to B, and C hears it.  A can send its next frame before the 500
+microseconds are over, because the T-ACK has arrived; C waits for the whole time.
+
 One transmission takes at most about 7 ms with these values.
 
 ## Acknowledgement {#ack-2m}
 
 Without L-ACKs, link-assisted mode cannot be used.  All
-sends use immediate mode ({{modes}}), and the HA flag is 0.
+sends use immediate mode ({{modes}}), and the HA flag is 0.  If a DATA frame with HA arrives all the same,
+its T-ACK is sent immediately.
 
 T_ack is counted from the end of the transmission of the DATA frame, and
-round-trip samples ({{tack}}) are measured from the same point.  The wait for a T-ACK
+round-trip samples ({{tack}}) are measured from the same point.  The wait for a T-ACK, including its jitter,
 SHOULD be doubled with each further attempt of the same send, up to 8
 times the value for the first attempt.  If the lower layer reports
 nothing within T_BACKSTOP, the attempt has failed.
@@ -1605,7 +1887,17 @@ Conformance:
 Maturity:
 : Experimental.  One implementation of the core on several platforms; the
   tests between them cover different chips, drivers, and processors,
-  but not independently written code.
+  but not independently written code.  A second implementation, for tests only, was written from the text of this document
+  without reference to the code of the first.  Both were connected on a computer, in simulated time, with
+  losses, restarts, and Busy: every send ended with one result, nothing was delivered twice, and no undelivered data was reported as DELIVERED.  The same AI model
+  wrote both, so this does not replace a test between implementations of different origin.
+
+Known differences:
+: The released core, ta-link 0.1.6, is older than this version of the specification and differs from it in
+  these points.  It assigns the sequence number of a deferred send when the send is requested, so such a send
+  can end after one attempt.  It processes the PA field of group addressed DATA frames and of DATA frames with Network ID 0xFFFF.  It
+  answers a DATA frame that has AR but is too short to hold the Epoch field with a T-ACK, and processes the Epoch field of a CTRL frame without a
+  Subtype.  It accepts CTRL frames with TS or PA set.  Its own frames are not affected by the last four.
 
 # Security Considerations {#security}
 
@@ -1648,7 +1940,7 @@ adds octets and processing time to every frame, which directly
 increases the round-trip time.  An upper layer can protect its own
 data end to end, with data origin authentication and replay
 protection, but it cannot protect T-ACKs, Busy, Channel move, and the
-Epoch field, which are not visible to it.
+Epoch field, which are not visible to it.  Flag 0x10 is reserved for a future extension that protects frames in the transport ({{flags}}).
 
 Applicability: ta-link MUST NOT be used where loss or delay of data
 can cause harm to people or property, for example safety-related
@@ -1799,6 +2091,400 @@ B1 D2 DD BA 8F 1B 12 75 C3 16 1C B8 C9 2A 05 AA 40 E9 EC B6
 04 DC 2D 9E 9D 62 D0 5E 56 28 38 8A F3 59 53 2D 1D D6
 ~~~
 
+# Tests of an Implementation {#tests}
+
+This appendix helps to check an implementation.  The tests follow from the rules of this document and add none;
+if a test and the text differ, the text is right.
+
+## How to Read the Tests
+
+Each test starts with a newly started implementation under test, A, with the link address 02:00:00:00:00:01 and the Network ID 0x4D4C.
+B (02:00:00:00:00:02) and C (02:00:00:00:00:03) are its configured peers.  The values are those for 802.11 ({{timing}}), with
+jitter disabled.  A follows Channel moves.  A does not use link-assisted mode except in {{tests-link}}, and uses early result only
+where the test says so.
+
+Each line starts with the time in milliseconds.  The rest is one of these:
+
+* "B>A" and octets: A receives this frame from B.  The octets start with the ta-link header.  "*" is the broadcast address.
+* "A>B" and octets: A sends this frame.
+* "do": the tester does this; for example, the upper layer requests a send, or the lower layer reports an L-ACK.
+* "=": A signals this to its upper layer, for example received data, a result with the number of attempts, or an event.
+  "data B -" is a DATA frame without data.
+
+\[S] stands for the first sequence number that A assigns, as two octets, \[S+1] for the next one, and \[E] for the
+epoch of A.  \[S+1..] in a line for several frames means that the number increases by one from frame to frame, starting with \[S+1].
+Everything that A does is listed, except SENT results.  The order of lines with the same time is not specified.
+A real implementation does everything slightly later than listed.
+
+Over 802.11, a tester should also set the Retry bit in the frames to A, and put any address into Address 3 ({{machdr}}): neither changes the
+outcome.
+
+## Receiving {#tests-rx}
+
+<!-- tests:rx -->
+~~~
+R1: DATA with AR; the same frame again; a retransmission of it
+      0  B>A 01 01 01 4C 4D 10 00 5A 64
+      0  A>B 01 02 00 4C 4D 10 00
+      0  = data B 64
+      1  B>A 01 01 01 4C 4D 10 00 5A 64
+      1  A>B 01 02 00 4C 4D 10 00
+      2  B>A 01 01 09 4C 4D 10 00 5A 64
+      2  A>B 01 02 08 4C 4D 10 00
+~~~
+
+~~~
+R2: No AR, number 0; empty data; Timestamp field; reserved flags
+     0x20 and 0x80
+      0  B>A 01 01 00 4C 4D 00 00 5A 64
+      0  = data B 64
+      1  B>A 01 01 01 4C 4D 11 00 5A
+      1  A>B 01 02 00 4C 4D 11 00
+      1  = data B -
+      2  B>A 01 01 02 4C 4D 12 00 78 56 34 12 5A 64
+      2  = data B 64
+      3  B>A 01 01 A0 4C 4D 13 00 5A 64
+      3  = data B 64
+~~~
+
+~~~
+R3: Discarded: version, type, flag 0x10, Network ID, destination
+      0  B>A 02 01 01 4C 4D 10 00 5A 64
+      1  B>A 01 04 01 4C 4D 11 00 5A 64
+      2  B>A 01 01 11 4C 4D 12 00 5A 64
+      3  B>A 01 01 01 4C 4E 13 00 5A 64
+      4  B>C 01 01 01 4C 4D 14 00 5A 64
+~~~
+
+~~~
+R4: Discarded: too short for Epoch, for Timestamp and Epoch, for
+     Piggybacked ACK and Epoch, for the header
+      0  B>A 01 01 01 4C 4D 10 00
+      1  B>A 01 01 03 4C 4D 11 00 78 56 34 12
+      2  B>A 01 01 05 4C 4D 12 00 34 12
+      3  B>A 01 01 01 4C 4D 13
+~~~
+
+~~~
+R5: No T-ACK: group addressed, Network ID 0xFFFF
+      0  B>* 01 01 01 4C 4D 10 00 5A 64
+      0  = data B 64
+      1  B>A 01 01 01 FF FF 11 00 5A 64
+      1  = data B 64
+~~~
+
+~~~
+R6: Duplicate window: older, the same again, 32 later, 32 older than
+     the newest
+      0  B>A 01 01 00 4C 4D 10 00 5A 61
+      0  = data B 61
+      1  B>A 01 01 00 4C 4D 0F 00 5A 62
+      1  = data B 62
+      2  B>A 01 01 00 4C 4D 0F 00 5A 62
+      3  B>A 01 01 00 4C 4D 30 00 5A 63
+      3  = data B 63
+      4  B>A 01 01 00 4C 4D 11 00 5A 64
+      4  = data B 64
+      5  B>A 01 01 00 4C 4D 10 00 5A 61
+      5  = data B 61
+~~~
+
+~~~
+R7: The sequence number wraps
+      0  B>A 01 01 00 4C 4D FF FF 5A 61
+      0  = data B 61
+      1  B>A 01 01 00 4C 4D 00 00 5A 62
+      1  = data B 62
+      2  B>A 01 01 00 4C 4D FF FF 5A 61
+~~~
+
+~~~
+R8: Another epoch: the same number is new data
+      0  B>A 01 01 00 4C 4D 10 00 5A 61
+      0  = data B 61
+      1  B>A 01 01 00 4C 4D 10 00 5B 62
+      1  = event PEER_RESTARTED B
+      1  = data B 62
+~~~
+
+~~~
+R9: Deferred T-ACK: one ACK frame for two frames with HA
+      0  B>A 01 01 41 4C 4D 10 00 5A 61
+      0  = data B 61
+      1  B>A 01 01 49 4C 4D 11 00 5A 62
+      1  = data B 62
+      2  A>B 01 02 08 4C 4D 10 00 11 00
+~~~
+
+~~~
+R10: CTRL: Busy twice, then discarded or ignored: PA set, no
+     Subtype, unknown Subtype, Network ID 0xFFFF
+      0  B>* 01 03 00 4C 4D 10 00 5A 02 01 00
+      0  = event PEER_BUSY B
+      0  B>* 01 03 00 4C 4D 10 00 5A 02 01 00
+      5  B>* 01 03 04 4C 4D 11 00 34 12 5A 02 01 00
+      6  B>* 01 03 00 4C 4D 12 00 5B
+      7  B>* 01 03 00 4C 4D 13 00 5A 7F 01 00
+      8  B>* 01 03 00 FF FF 14 00 5A 02 01 00
+~~~
+
+~~~
+R11: Eight numbers for one ACK frame: it is sent at once
+      0  B>A 01 01 41 4C 4D 10 00 5A 61
+      0  = data B 61
+      0  B>A 01 01 41 4C 4D 11 00 5A 61
+      0  = data B 61
+      0  B>A 01 01 41 4C 4D 12 00 5A 61
+      0  = data B 61
+      0  B>A 01 01 41 4C 4D 13 00 5A 61
+      0  = data B 61
+      0  B>A 01 01 41 4C 4D 14 00 5A 61
+      0  = data B 61
+      0  B>A 01 01 41 4C 4D 15 00 5A 61
+      0  = data B 61
+      0  B>A 01 01 41 4C 4D 16 00 5A 61
+      0  = data B 61
+      0  B>A 01 01 41 4C 4D 17 00 5A 61
+      0  = data B 61
+      0  A>B 01 02 00 4C 4D 10 00 11 00 12 00 13 00
+             14 00 15 00 16 00 17 00
+~~~
+<!-- end -->
+
+## Sending in Immediate Mode, Busy, and Channel Move {#tests-tx}
+
+<!-- tests:tx -->
+~~~
+S1: No T-ACK: three further attempts, then NO_ACK
+      0  do send B 64 retries 3
+      0  A>B 01 01 01 4C 4D [S] [E] 64
+      2  A>B 01 01 09 4C 4D [S] [E] 64
+      4  A>B 01 01 09 4C 4D [S] [E] 64
+      6  A>B 01 01 09 4C 4D [S] [E] 64
+      8  = result NO_ACK after 4
+~~~
+
+~~~
+S2: T-ACKs that do not match: from another device, other number, TS
+     set, odd length; then one that does
+      0  do send B 64 retries 3
+      0  A>B 01 01 01 4C 4D [S] [E] 64
+    0.2  C>A 01 02 00 4C 4D [S]
+    0.4  B>A 01 02 00 4C 4D [S+1]
+    0.6  B>A 01 02 02 4C 4D [S] 00 00 00 00
+    0.8  B>A 01 02 00 4C 4D [S] 00
+      2  A>B 01 01 09 4C 4D [S] [E] 64
+    2.5  B>A 01 02 00 4C 4D [S+1] [S]
+    2.5  = result DELIVERED after 2
+~~~
+
+~~~
+S3: Piggybacked ACK: not in a group addressed frame, not with
+     Network ID 0xFFFF; in a frame to A
+      0  do send B 64 retries 3
+      0  A>B 01 01 01 4C 4D [S] [E] 64
+    0.5  B>* 01 01 04 4C 4D 10 00 [S] 5A 61
+    0.5  = data B 61
+      1  B>A 01 01 04 FF FF 11 00 [S] 5A 62
+      1  = data B 62
+    1.5  B>A 01 01 04 4C 4D 12 00 [S] 5A 63
+    1.5  = result DELIVERED after 1
+    1.5  = data B 63
+~~~
+
+~~~
+S4: The lifetime of 3 ms ends
+      0  do send B 64 retries 3 lifetime 3
+      0  A>B 01 01 01 4C 4D [S] [E] 64
+      2  A>B 01 01 09 4C 4D [S] [E] 64
+      3  = result EXPIRED after 2
+~~~
+
+~~~
+S5: Window rule: 32 further numbers, no further attempt
+      0  do send B 64 retries 3
+      0  A>B 01 01 01 4C 4D [S] [E] 64
+      1  do 32 group sends 7A
+      1  = 32 frames A>* 01 01 00 4C 4D [S+1..] [E] 7A
+      2  = result NO_ACK after 1
+~~~
+
+~~~
+S6: Busy for 10 ms: the send waits, and gets its number when it is
+     first attempted
+      0  B>* 01 03 00 4C 4D 10 00 5A 02 0A 00
+      0  = event PEER_BUSY B
+      1  do send B 64 retries 3
+      2  do 40 group sends 7A
+      2  = 40 frames A>* 01 01 00 4C 4D [S+0..] [E] 7A
+     10  A>B 01 01 01 4C 4D [S+40] [E] 64
+     12  A>B 01 01 09 4C 4D [S+40] [E] 64
+   12.5  B>A 01 02 08 4C 4D [S+40]
+   12.5  = result DELIVERED after 2
+~~~
+
+~~~
+S7: Busy ends early: with a Busy of 0 ms, and with a DATA frame
+      0  B>* 01 03 00 4C 4D 10 00 5A 02 64 00
+      0  = event PEER_BUSY B
+      1  do send B 61 retries 0
+      3  B>* 01 03 00 4C 4D 11 00 5A 02 00 00
+      3  = event PEER_BUSY B
+      3  A>B 01 01 01 4C 4D [S] [E] 61
+      5  = result NO_ACK after 1
+      6  B>* 01 03 00 4C 4D 12 00 5A 02 64 00
+      6  = event PEER_BUSY B
+      7  do send B 62 retries 0
+      8  B>* 01 01 00 4C 4D 13 00 5A 63
+      8  = data B 63
+      8  A>B 01 01 01 4C 4D [S+1] [E] 62
+     10  = result NO_ACK after 1
+~~~
+
+~~~
+S8: A Busy longer than BUSY_MAX ends after 1000 ms
+      0  B>* 01 03 00 4C 4D 10 00 5A 02 60 EA
+      0  = event PEER_BUSY B
+      1  do send B 64 retries 0
+   1000  A>B 01 01 01 4C 4D [S] [E] 64
+   1002  = result NO_ACK after 1
+~~~
+
+~~~
+S9: Peer busy when the last wait ends: NO_ACK when it is available
+     again
+      0  do send B 64 retries 0
+      0  A>B 01 01 01 4C 4D [S] [E] 64
+      1  B>* 01 03 00 4C 4D 10 00 5A 02 0A 00
+      1  = event PEER_BUSY B
+     11  = result NO_ACK after 1
+~~~
+
+~~~
+S10: Limit 2: PEER_UNRESPONSIVE once, after the second send without
+     a T-ACK; then a T-ACK
+      0  do send B 61 retries 0
+      0  A>B 01 01 01 4C 4D [S] [E] 61
+      2  = result NO_ACK after 1
+      3  do send B 62 retries 0
+      3  A>B 01 01 01 4C 4D [S+1] [E] 62
+      5  = result NO_ACK after 1
+      5  = event PEER_UNRESPONSIVE B
+      6  do send B 63 retries 0
+      6  A>B 01 01 01 4C 4D [S+2] [E] 63
+      8  = result NO_ACK after 1
+      9  do send B 64 retries 0
+      9  A>B 01 01 01 4C 4D [S+3] [E] 64
+    9.5  B>A 01 02 00 4C 4D [S+3]
+    9.5  = result DELIVERED after 1
+    9.5  = event PEER_RESPONSIVE B
+~~~
+
+~~~
+S11: Channel move: the second copy changes nothing
+      0  B>* 01 03 00 4C 4D 10 00 5A 01 0B 64 00
+      0  = event CH_MOVE_ANNOUNCED B
+      5  B>* 01 03 00 4C 4D 10 00 5A 01 0B 64 00
+    100  = channel 11
+    100  = event CH_CHANGED
+~~~
+
+~~~
+S12: A announces Busy for 14 ms, then moves to channel 11 after 50
+     ms
+      0  do busy 14
+      0  = 2 times A>* 01 03 00 4C 4D [S] [E] 02 0E 00
+      1  do move 11 50
+      1  = 3 times A>* 01 03 00 4C 4D [S+1] [E] 01 0B 32 00
+     51  = channel 11
+     51  = event CH_CHANGED
+~~~
+<!-- end -->
+
+## Sending in Link-Assisted Mode {#tests-link}
+
+These tests apply to implementations that offer link-assisted mode for sending.  Every implementation has to receive frames with the
+HA flag (tests R9 and R11).
+
+<!-- tests:link -->
+~~~
+L1: The L-ACK fails, then succeeds, then the T-ACK arrives
+      0  do send B 64 retries 3
+      0  A>B 01 01 41 4C 4D [S] [E] 64
+    0.3  do L-ACK failure
+    0.3  A>B 01 01 49 4C 4D [S] [E] 64
+    0.6  do L-ACK success
+    2.6  B>A 01 02 08 4C 4D [S]
+    2.6  = result DELIVERED after 2
+~~~
+
+~~~
+L2: L-ACK success without a T-ACK: the next attempt after E2E_WAIT;
+     the last L-ACK fails
+      0  do send B 64 retries 1
+      0  A>B 01 01 41 4C 4D [S] [E] 64
+    0.3  do L-ACK success
+    6.3  A>B 01 01 49 4C 4D [S] [E] 64
+    6.6  do L-ACK failure
+    6.6  = result NO_ACK after 2
+~~~
+
+~~~
+L3: No transmit status: the next attempt after T_BACKSTOP
+      0  do send B 64 retries 1
+      0  A>B 01 01 41 4C 4D [S] [E] 64
+     30  A>B 01 01 49 4C 4D [S] [E] 64
+     60  = result NO_ACK after 2
+~~~
+
+~~~
+L4: Early result: one result only, although the T-ACK never arrives
+      0  do send B 64 retries 1
+      0  A>B 01 01 41 4C 4D [S] [E] 64
+    0.3  do L-ACK success
+    0.3  = result DELIVERED after 1
+    6.3  A>B 01 01 49 4C 4D [S] [E] 64
+    6.6  do L-ACK success
+~~~
+
+~~~
+L5: The T-ACK that is waiting goes with a DATA frame to the same
+     peer
+      0  B>A 01 01 41 4C 4D 10 00 5A 61
+      0  = data B 61
+      1  do send B 64 retries 3
+      1  A>B 01 01 45 4C 4D [S] 10 00 [E] 64
+    1.3  do L-ACK success
+    1.5  B>A 01 02 00 4C 4D [S]
+    1.5  = result DELIVERED after 1
+~~~
+<!-- end -->
+
+## Checklist
+
+| What to check | Section | How |
+|---|---|---|
+| Frame format and octet order; reserved flags 0 | {{header}} | {{examples}} |
+| Reception checks; a discarded frame has no effect | {{rx}} | R1 to R5, R10 |
+| T-ACK for every DATA with AR, also for a duplicate | {{rx}} | R1, R9, R11 |
+| Duplicates, epoch change | {{dup}} | R6 to R8 |
+| Each accepted send has exactly one result | {{results}} | All S and L tests |
+| Retries, lifetime, window rule | {{modes}}, {{dup}} | S1, S2, S4, S5 |
+| Piggybacked ACK | {{piggyback}} | S3, L5 |
+| Busy is announced, and obeyed for at most 1000 ms | {{busy}} | S6 to S9, S12 |
+| Link-assisted mode, if offered | {{modes}} | L1 to L5 |
+| Unresponsive peers; Channel move | {{unresponsive}}, {{chmove}} | S10 to S12 |
+| First sequence number and epoch differ after each start; epoch not stored | {{header}}, {{dup}} | Start it several times and compare the first frames |
+| No frame within T_BACKSTOP after the last frame before a restart | {{dup}} | Stop and start it at once |
+| Peers that do not answer do not block sends to others | {{outstanding}} | Send to several absent peers and to one that is present |
+| Over 802.15.4: frames, FCS, times, ACK frames first | {{over-154}} | {{examples}}; record the frames with a third radio |
+| At 2 Mbit/s: whitening, and the times of 130, 400, 500, and 700 microseconds | {{over-2m}} | {{examples}}; record the frames with a third radio |
+{: title="Checklist for an Implementation"}
+
+These tests do not replace a test with another implementation over the air, with losses in both directions, restarts of both
+devices, and several devices at the same time.  In such a test, count for each numbered message how often it was delivered and which result
+was reported: nothing may be delivered twice while neither device restarts, and a message that was never delivered may be reported as DELIVERED only with early result ({{la-result}}).
+
 # Design Rationale and Impact on the Upper Layer
 
 | Decision | Benefit to the upper layer | Cost or caution |
@@ -1852,7 +2538,8 @@ B1 D2 DD BA 8F 1B 12 75 C3 16 1C B8 C9 2A 05 AA 40 E9 EC B6
 * Authenticated encryption in the transport (0.1.5 to 0.1.9): it added
   a handshake, key handling, and about 160 microseconds per radio round
   trip on an ESP32.  It was removed, among other reasons, to keep the
-  protocol small; an extension can be defined separately ({{flags}}).
+  protocol small.  Flag 0x10, the former SEC flag, is reserved for a future security
+  extension in a separate specification ({{flags}}).
 * Assigning values of the Version field to other protocols that use
   the same OI: one octet shorter, but every new version of each
   protocol would have to be coordinated with all the others, and a
@@ -2002,6 +2689,16 @@ B1 D2 DD BA 8F 1B 12 75 C3 16 1C B8 C9 2A 05 AA 40 E9 EC B6
 : ta-link at 2 Mbit/s with GMSK added ({{over-2m}}), with an example frame
   and design decisions.  Frames and procedures over 802.11 and over
   802.15.4 are unchanged; the wire version is unchanged.
+
+0.1.13 (2027-01-01, draft-01):
+: Diagrams added for both acknowledgement modes, the piggybacked acknowledgement, a
+  restart, Busy, Channel move, the channel access over 802.15.4 and at 2 Mbit/s, and the results of a send.
+  Clarified after a second implementation was written from the text alone: the second octet of Frame
+  Control on receipt, when sequence numbers are assigned, TS and PA outside individually addressed DATA
+  frames, frames from senders that are not configured peers, sends while the peer is busy, when a send ends while the peer is busy, which sends count for
+  PEER_UNRESPONSIVE, repetitions of Channel move, refused further attempts, the RT flag and the PA field in retransmissions, and the
+  FCS and Frame Control over 802.15.4.  Flag 0x10, the former SEC flag, is now reserved explicitly for a future security
+  extension; it is handled as before.  An appendix with tests of an implementation is added.  The frame formats and the wire version are unchanged.
 
 # Acknowledgments
 {:numbered="false"}
